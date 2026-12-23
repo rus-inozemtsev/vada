@@ -1,0 +1,243 @@
+import type { Locale } from "@/lib/locales";
+
+/** Texts of the bookmark manager. */
+interface ManagerMessages {
+  account: string;
+  add: string;
+  addBookmark: string;
+  address: string;
+  all: string;
+  cancel: string;
+  deleteBookmark: string;
+  deleteFolder: string;
+  edit: string;
+  empty: string;
+  exists: string;
+  failed: string;
+  folder: string;
+  folders: string;
+  invalidUrl: string;
+  loading: string;
+  more: string;
+  name: string;
+  newFolder: string;
+  noFolder: string;
+  notFound: string;
+  parent: string;
+  remove: string;
+  save: string;
+  search: string;
+  subfolder: string;
+  topLevel: string;
+}
+
+/** Texts of the website in one language. */
+export interface Messages {
+  title: string;
+  description: string;
+  headline: string;
+  lead: string;
+  start: string;
+  signIn: string;
+  download: string;
+  languages: string;
+  ornament: string;
+  features: { title: string; text: string }[];
+  manager: ManagerMessages;
+}
+
+/** Texts of the website in each language. */
+export const messages: Record<Locale, Messages> = {
+  be: {
+    title: "Vada — менеджар закладак",
+    description:
+      "Адны закладкі для ўсіх браўзераў, акаўнтаў і прылад. З дрэвам папак і пошукам.",
+    headline: "Адны закладкі для ўсіх браўзераў і\u00a0акаўнтаў",
+    lead: "Праца ў адным браўзеры, асабістае ў другім, яшчэ тры профілі ў трэцім. Закладкі ў Vada агульныя для ўсіх і заўсёды пад рукой.",
+    start: "Пачаць",
+    signIn: "Увайсці",
+    download: "Спампаваць для Mac",
+    languages: "Мова",
+    ornament: "Арнамент «Вада»: тры хвалі з чырвоных крыжыкаў",
+    features: [
+      {
+        title: "Любы браўзер, любы акаўнт",
+        text: "Закладкі жывуць у Vada, а не ў профілі браўзера. Перайшлі ў іншы, і нічога не згубілася.",
+      },
+      {
+        title: "Адно спалучэнне клавіш",
+        text: "На Mac націсніце ⌃⌥⌘D, і адкрытая старонка ўжо ў закладках.",
+      },
+      {
+        title: "На ўсіх прыладах",
+        text: "Закладкі адкрываюцца на сайце з тэлефона, планшэта і любога камп’ютара.",
+      },
+      {
+        title: "Лёгка знайсці",
+        text: "Папкі ўнутры папак і пошук па назве і адрасе.",
+      },
+    ],
+    manager: {
+      account: "Акаўнт",
+      add: "Дадаць",
+      addBookmark: "Новая закладка",
+      address: "Адрас",
+      all: "Усе закладкі",
+      cancel: "Скасаваць",
+      deleteBookmark: "Выдаліць закладку? Вярнуць яе будзе нельга.",
+      deleteFolder:
+        "Выдаліць папку? Закладкі і папкі з яе пяройдуць на ўзровень вышэй.",
+      edit: "Змяніць",
+      empty: "Тут пакуль пуста.",
+      exists: "Такая закладка ўжо ёсць.",
+      failed: "Не атрымалася. Паспрабуйце яшчэ раз.",
+      folder: "Папка",
+      folders: "Папкі",
+      invalidUrl: "Праверце адрас: ён павінен пачынацца з http або https.",
+      loading: "Загрузка…",
+      more: "Паказаць яшчэ",
+      name: "Назва",
+      newFolder: "Новая папка",
+      noFolder: "Без папкі",
+      notFound: "Нічога не знайшлося.",
+      parent: "Унутры папкі",
+      remove: "Выдаліць",
+      save: "Захаваць",
+      search: "Пошук па ўсіх закладках",
+      subfolder: "Папка ўнутры",
+      topLevel: "На верхнім узроўні",
+    },
+  },
+  ru: {
+    title: "Vada — менеджер закладок",
+    description:
+      "Одни закладки для всех браузеров, аккаунтов и устройств. С деревом папок и поиском.",
+    headline: "Одни закладки для всех браузеров и\u00a0аккаунтов",
+    lead: "Работа в одном браузере, личное в другом, ещё три профиля в третьем. Закладки в Vada общие для всех и всегда под рукой.",
+    start: "Начать",
+    signIn: "Войти",
+    download: "Скачать для Mac",
+    languages: "Язык",
+    ornament: "Орнамент «Вада»: три волны из красных крестиков",
+    features: [
+      {
+        title: "Любой браузер, любой аккаунт",
+        text: "Закладки живут в Vada, а не в профиле браузера. Перешли в другой, и ничего не потерялось.",
+      },
+      {
+        title: "Одно сочетание клавиш",
+        text: "На Mac нажмите ⌃⌥⌘D, и открытая страница уже в закладках.",
+      },
+      {
+        title: "На всех устройствах",
+        text: "Закладки открываются на сайте с телефона, планшета и любого компьютера.",
+      },
+      {
+        title: "Легко найти",
+        text: "Папки внутри папок и поиск по названию и адресу.",
+      },
+    ],
+    manager: {
+      account: "Аккаунт",
+      add: "Добавить",
+      addBookmark: "Новая закладка",
+      address: "Адрес",
+      all: "Все закладки",
+      cancel: "Отмена",
+      deleteBookmark: "Удалить закладку? Вернуть её будет нельзя.",
+      deleteFolder:
+        "Удалить папку? Закладки и папки из неё перейдут на уровень выше.",
+      edit: "Изменить",
+      empty: "Здесь пока пусто.",
+      exists: "Такая закладка уже есть.",
+      failed: "Не получилось. Попробуйте ещё раз.",
+      folder: "Папка",
+      folders: "Папки",
+      invalidUrl: "Проверьте адрес: он должен начинаться с http или https.",
+      loading: "Загрузка…",
+      more: "Показать ещё",
+      name: "Название",
+      newFolder: "Новая папка",
+      noFolder: "Без папки",
+      notFound: "Ничего не нашлось.",
+      parent: "Внутри папки",
+      remove: "Удалить",
+      save: "Сохранить",
+      search: "Поиск по всем закладкам",
+      subfolder: "Папка внутри",
+      topLevel: "На верхнем уровне",
+    },
+  },
+  en: {
+    title: "Vada — bookmark manager",
+    description:
+      "One set of bookmarks for all your browsers, accounts and devices. With nested folders and search.",
+    headline: "One set of bookmarks for every browser and\u00a0account",
+    lead: "Work in one browser, personal in another, three more profiles in a third. Vada keeps one set of bookmarks for all of them, always at hand.",
+    start: "Get started",
+    signIn: "Sign in",
+    download: "Download for Mac",
+    languages: "Language",
+    ornament: "The “Vada” ornament: three waves of red cross-stitches",
+    features: [
+      {
+        title: "Any browser, any account",
+        text: "Bookmarks live in Vada, not in a browser profile. Switch to another one and nothing is lost.",
+      },
+      {
+        title: "One shortcut",
+        text: "On a Mac, press ⌃⌥⌘D and the open page is in your bookmarks.",
+      },
+      {
+        title: "On all your devices",
+        text: "Open your bookmarks on the website from a phone, a tablet or any computer.",
+      },
+      {
+        title: "Easy to find",
+        text: "Folders inside folders, and search by title and address.",
+      },
+    ],
+    manager: {
+      account: "Account",
+      add: "Add",
+      addBookmark: "New bookmark",
+      address: "Address",
+      all: "All bookmarks",
+      cancel: "Cancel",
+      deleteBookmark: "Delete this bookmark? You cannot undo this.",
+      deleteFolder:
+        "Delete this folder? Its bookmarks and folders will move one level up.",
+      edit: "Edit",
+      empty: "Nothing here yet.",
+      exists: "This bookmark already exists.",
+      failed: "Something went wrong. Please try again.",
+      folder: "Folder",
+      folders: "Folders",
+      invalidUrl: "Check the address: it has to start with http or https.",
+      loading: "Loading…",
+      more: "Show more",
+      name: "Name",
+      newFolder: "New folder",
+      noFolder: "No folder",
+      notFound: "Nothing found.",
+      parent: "Inside folder",
+      remove: "Delete",
+      save: "Save",
+      search: "Search all bookmarks",
+      subfolder: "Folder inside",
+      topLevel: "At the top level",
+    },
+  },
+};
+
+/** Returns the text of an API error for the user. */
+export function errorText(texts: ManagerMessages, code: string): string {
+  switch (code) {
+    case "invalid_url":
+      return texts.invalidUrl;
+    case "bookmark_exists":
+      return texts.exists;
+    default:
+      return texts.failed;
+  }
+}

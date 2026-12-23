@@ -1,0 +1,10 @@
+# Overrides for running the whole service on a developer's computer.
+# @see https://docs.docker.com/compose/how-tos/multiple-compose-files/merge/
+services:
+  vada-web:
+    ports:
+      - "127.0.0.1:3200:3000"
+
+networks:
+  dokploy-network: !override
+    name: vada-local

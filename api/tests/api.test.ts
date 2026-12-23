@@ -1,0 +1,181 @@
+/**
+ * @see https://bun.sh/docs/test
+ * @see https://elysiajs.com/patterns/unit-test.html
+ * @see https://github.com/panva/jose/blob/main/docs/jwt/sign/classes/SignJWT.md
+ */
+import { afterAll, beforeAll, expect, test } from "bun:test";
+import { migrate } from "drizzle-orm/bun-sql/migrator";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
+
+const ORIGIN = "https://vada.test";
+const ISSUER = "https://auth.test/api/auth";
+
+const { publicKey, privateKey } = await generateKeyPair("EdDSA");
+
+/** Auth API that knows one session and one public key. */
+const authServer = Bun.serve({
+  port: 0,
+  routes: {
+    "/api/auth/jwks": async () =>
+      Response.json({
+        keys: [{ ...(await exportJWK(publicKey)), kid: "k", alg: "EdDSA" }],
+      }),
+    "/api/auth/get-session": (request) => {
+      const user = request.headers.get("cookie")?.match(/session=(\w+)/)?.[1];
+      return Response.json(user ? { user: { id: user } } : null);
+    },
+  },
+});
+
+process.env.AUTH_API_URL = authServer.url.href;
+process.env.AUTH_ISSUER = ISSUER;
+process.env.PUBLIC_URL = ORIGIN;
+
+const { app } = await import("../src/app");
+const { db } = await import("../src/db/client");
+
+/** Sends a request to the application on behalf of a user of the website. */
+async function call(
+  user: string,
+  method: string,
+  path: string,
+  body?: unknown,
+  headers: Record<string, string> = {
+    cookie: `session=${user}`,
+    origin: ORIGIN,
+  },
+) {
+  const response = await app.handle(
+    new Request(`${ORIGIN}/api${path}`, {
+      method,
+      headers: { "content-type": "application/json", ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+  );
+  const text = await response.text();
+  return { status: response.status, body: text ? JSON.parse(text) : null };
+}
+
+/** Signs an access token. */
+function signToken(audience: string, typ = "at+jwt") {
+  return new SignJWT({ azp: "vada-desktop" })
+    .setProtectedHeader({ alg: "EdDSA", kid: "k", typ })
+    .setSubject("tokenuser")
+    .setIssuer(ISSUER)
+    .setAudience(audience)
+    .setExpirationTime("5m")
+    .sign(privateKey);
+}
+
+beforeAll(() => migrate(db, { migrationsFolder: "drizzle" }));
+afterAll(() => authServer.stop(true));
+
+test("rejects requests without a user", async () => {
+  expect((await call("", "GET", "/folders", undefined, {})).status).toBe(401);
+});
+
+test("rejects a cookie on a change from another origin", async () => {
+  const headers = { cookie: "session=a", origin: "https://other.test" };
+  const body = { url: "https://a.test" };
+  expect((await call("a", "POST", "/bookmarks", body, headers)).status).toBe(
+    401,
+  );
+});
+
+test("accepts only access tokens issued for this service", async () => {
+  const send = async (token: string) =>
+    (
+      await call("", "GET", "/bookmarks", undefined, {
+        authorization: `Bearer ${token}`,
+      })
+    ).status;
+  expect(await send(await signToken(ORIGIN))).toBe(200);
+  expect(await send(await signToken("https://other.test"))).toBe(401);
+  expect(await send(await signToken(ORIGIN, "JWT"))).toBe(401);
+  expect(await send("garbage")).toBe(401);
+});
+
+test("saves an address once and only web addresses", async () => {
+  const user = `u${Date.now()}`;
+  const first = await call(user, "POST", "/bookmarks", {
+    url: "https://example.com",
+    title: "Example",
+  });
+  expect(first.status).toBe(201);
+  const second = await call(user, "POST", "/bookmarks", {
+    url: "https://example.com/",
+  });
+  expect(second.status).toBe(200);
+  expect(second.body.id).toBe(first.body.id);
+  const bad = await call(user, "POST", "/bookmarks", {
+    url: "javascript:alert(1)",
+  });
+  expect(bad.status).toBe(422);
+});
+
+test("searches by all words and treats wildcards as text", async () => {
+  const user = `s${Date.now()}`;
+  await call(user, "POST", "/bookmarks", {
+    url: "https://a.test/льон",
+    title: "Белы Лён 100%",
+  });
+  await call(user, "POST", "/bookmarks", {
+    url: "https://b.test",
+    title: "Чырвоны мак",
+  });
+  const find = async (q: string) =>
+    (await call(user, "GET", `/bookmarks?q=${encodeURIComponent(q)}`)).body
+      .items.length;
+  expect(await find("лён a.test")).toBe(1);
+  expect(await find("лён b.test")).toBe(0);
+  expect(await find("%")).toBe(1);
+  expect(await find("")).toBe(2);
+});
+
+test("keeps the tree valid and isolated between users", async () => {
+  const user = `t${Date.now()}`;
+  const create = async (name: string, parentId: string | null) =>
+    (await call(user, "POST", "/folders", { name, parentId })).body.id;
+  const top = await create("top", null);
+  const middle = await create("middle", top);
+  const bottom = await create("bottom", middle);
+  const move = await call(user, "PATCH", `/folders/${top}`, {
+    parentId: bottom,
+  });
+  expect(move.status).toBe(409);
+  const foreign = await call("other", "POST", "/bookmarks", {
+    url: "https://x.test",
+    folderId: top,
+  });
+  expect(foreign.status).toBe(404);
+  expect((await call("other", "DELETE", `/folders/${top}`)).status).toBe(404);
+
+  await call(user, "POST", "/bookmarks", {
+    url: "https://m.test",
+    folderId: middle,
+  });
+  expect((await call(user, "DELETE", `/folders/${middle}`)).status).toBe(204);
+  const list = await call(user, "GET", `/bookmarks?folder=${top}`);
+  expect(list.body.items).toHaveLength(1);
+  const tree = await call(user, "GET", "/folders");
+  expect(
+    tree.body.find((folder: { id: string }) => folder.id === bottom).parentId,
+  ).toBe(top);
+});
+
+test("edits and deletes a bookmark", async () => {
+  const user = `e${Date.now()}`;
+  const { body } = await call(user, "POST", "/bookmarks", {
+    url: "https://e.test/1",
+    title: "One",
+  });
+  await call(user, "POST", "/bookmarks", { url: "https://e.test/2" });
+  const path = `/bookmarks/${body.id}`;
+  expect(
+    (await call(user, "PATCH", path, { url: "https://e.test/2" })).status,
+  ).toBe(409);
+  const renamed = await call(user, "PATCH", path, { title: " " });
+  expect(renamed.body.title).toBe("https://e.test/1");
+  expect((await call(user, "DELETE", path)).status).toBe(204);
+  expect((await call(user, "DELETE", path)).status).toBe(404);
+});
