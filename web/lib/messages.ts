@@ -53,6 +53,8 @@ export interface Messages {
   download: string;
   languages: string;
   ornament: string;
+  /** Texts of the message about cookies. */
+  cookies: { title: string; text: string; more: string; close: string };
   features: { title: string; text: string }[];
   manager: ManagerMessages;
 }
@@ -70,6 +72,12 @@ export const messages: Record<Locale, Messages> = {
     download: "Спампаваць для Mac",
     languages: "Мова",
     ornament: "Арнамент «Вада»: тры хвалі з чырвоных крыжыкаў",
+    cookies: {
+      title: "Паведамленне пра cookie",
+      text: "Мы ставім cookie толькі для ўваходу. Рэкламы і аналітыкі ў нас няма.",
+      more: "Падрабязней",
+      close: "Зразумела",
+    },
     features: [
       {
         title: "Любы браўзер, любы акаўнт",
@@ -140,6 +148,12 @@ export const messages: Record<Locale, Messages> = {
     download: "Скачать для Mac",
     languages: "Язык",
     ornament: "Орнамент «Вада»: три волны из красных крестиков",
+    cookies: {
+      title: "Сообщение о cookie",
+      text: "Мы ставим cookie только для входа. Рекламы и аналитики у нас нет.",
+      more: "Подробнее",
+      close: "Понятно",
+    },
     features: [
       {
         title: "Любой браузер, любой аккаунт",
@@ -210,6 +224,12 @@ export const messages: Record<Locale, Messages> = {
     download: "Download for Mac",
     languages: "Language",
     ornament: "The “Vada” ornament: three waves of red cross-stitches",
+    cookies: {
+      title: "Cookie notice",
+      text: "We set cookies only for signing in. We have no ads and no analytics.",
+      more: "Learn more",
+      close: "Got it",
+    },
     features: [
       {
         title: "Any browser, any account",

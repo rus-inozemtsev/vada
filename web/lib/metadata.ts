@@ -5,28 +5,63 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { publicUrl } from "@/lib/env";
-import { LOCALES, type Locale } from "@/lib/locales";
+import { isLegalDocument, legalPage, legalTexts } from "@/lib/legal";
+import { type Locale, localePaths } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 
+/** Color of the browser interface around the page. */
+export const THEME_COLOR = "#fff7ed";
+
+/** Title and description of a page. */
+interface PageTexts {
+  title: string;
+  description: string;
+}
+
 /**
- * Builds the metadata of the home page in one language.
+ * Builds the metadata of a page in one language.
  *
  * - waits for a request to read the public address
  * - sets the canonical address and the addresses in the other languages
  * - fills the preview card
  */
-export async function homeMetadata(locale: Locale): Promise<Metadata> {
+async function pageMetadata(
+  locale: Locale,
+  { title, description }: PageTexts,
+  page?: string,
+): Promise<Metadata> {
   await connection();
-  const { title, description } = messages[locale];
-  const url = LOCALES[locale];
+  const paths = localePaths(page);
+  const url = paths[locale];
   return {
     metadataBase: publicUrl(),
     title,
     description,
     alternates: {
       canonical: url,
-      languages: { ...LOCALES, "x-default": LOCALES.be },
+      languages: { ...paths, "x-default": paths.en },
     },
     openGraph: { type: "website", siteName: "Vada", url, title, description },
   };
+}
+
+/** Builds the metadata of the home page in one language. */
+export function homeMetadata(locale: Locale): Promise<Metadata> {
+  return pageMetadata(locale, messages[locale]);
+}
+
+/** Builds the metadata of a legal page. Returns no metadata if there is no such document. */
+export async function legalMetadata(
+  locale: Locale,
+  document: string,
+): Promise<Metadata> {
+  if (!isLegalDocument(document)) {
+    return {};
+  }
+  const { title, description } = legalTexts[locale][document];
+  return pageMetadata(
+    locale,
+    { title: `${title} · Vada`, description },
+    legalPage(document),
+  );
 }

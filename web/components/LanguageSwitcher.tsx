@@ -2,19 +2,22 @@
  * @see https://nextjs.org/docs/app/api-reference/components/link
  */
 import Link from "next/link";
-import { LOCALES, type Locale } from "@/lib/locales";
+import { type Locale, localePaths } from "@/lib/locales";
 
 /** Links to the page in each language. */
 export function LanguageSwitcher({
   current,
   label,
+  page,
 }: {
   current: Locale;
   label: string;
+  /** Path of the page without the language. */
+  page?: string;
 }) {
   return (
     <nav aria-label={label} className="flex gap-3">
-      {Object.entries(LOCALES).map(([locale, path]) => (
+      {Object.entries(localePaths(page)).map(([locale, path]) => (
         <Link
           key={locale}
           href={path}

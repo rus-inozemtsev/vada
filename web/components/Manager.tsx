@@ -193,7 +193,7 @@ export function Manager({
   });
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-6 py-6">
+    <div className="mx-auto w-full max-w-5xl flex-1 px-6 py-6">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-2">
         <span className="mr-auto">
           <Brand locale={locale} />
