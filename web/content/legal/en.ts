@@ -7,12 +7,12 @@ export const en: LegalTexts = {
     description: "What data Vada receives and what happens to it.",
     date: "Effective from 24 December 2026.",
     intro:
-      "Vada has no ads and no analytics. We store what you save and what we need to let you sign in.",
+      "Vada has no ads and no analytics. The Mac app works without an account and keeps bookmarks on your computer. If you sign in, we store your bookmarks and what we need to let you sign in.",
     sections: [
       {
         heading: "Your bookmarks",
         paragraphs: [
-          "We store them on our server so that you can open them on any device:",
+          "Without an account, the bookmarks of the Mac app stay on your computer and we do not receive them. With an account, we store them on our server so that you can open them on any device:",
         ],
         items: [
           "the address and the title of each page, its folder and the time you added it;",
@@ -20,7 +20,7 @@ export const en: LegalTexts = {
         ],
         notes: [
           "Only you see your bookmarks in Vada. They are not end-to-end encrypted, so do not save addresses that contain passwords or secret keys.",
-          "When you delete a bookmark or a folder, we delete its record from the database.",
+          "When you delete a bookmark or a folder, we delete its record from the database. The app sends the deletion at the next connection.",
         ],
       },
       {
@@ -37,7 +37,8 @@ export const en: LegalTexts = {
       {
         heading: "The Mac app",
         items: [
-          "The app reads the address and the title of the open page only when you press the shortcut or choose to save the page in the menu. It sends them to our server.",
+          "The app reads the address and the title of the open page only when you press the shortcut or choose to save the page in the menu. It saves them in a file on your computer.",
+          "If you are signed in, the app sends its bookmarks and folders to our server and receives the changes you made on other devices. After you sign out, the bookmarks stay on the computer, and new ones are not sent.",
           "In Safari and Chromium browsers it asks macOS for the Automation permission. In other browsers it asks for the Accessibility permission, copies the address through the clipboard and then puts back what was there.",
           "The key that keeps you signed in is in the macOS keychain. The settings are in a file on your computer.",
           "At the start and at regular intervals, the app asks GitHub whether there is a new version and downloads it from there when you agree. GitHub receives your IP address and handles it under its [privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).",
@@ -54,7 +55,7 @@ export const en: LegalTexts = {
       {
         heading: "Deleting your data",
         paragraphs: [
-          "You can delete bookmarks and folders yourself. There is no button that deletes the account yet: [write to us](https://github.com/rus-inozemtsev/vada/issues) and we will delete it with all its data.",
+          "You can delete bookmarks and folders yourself. The bookmarks of the Mac app are in the folder ~/Library/Application Support/by.plotno.vada: delete it to remove them from the computer. There is no button that deletes the account yet: [write to us](https://github.com/rus-inozemtsev/vada/issues) and we will delete it with all its data.",
         ],
       },
       {
@@ -81,13 +82,13 @@ export const en: LegalTexts = {
       {
         heading: "The service and its code",
         paragraphs: [
-          "Vada is free. Its source code is public in [our GitHub account](https://github.com/rus-inozemtsev).",
+          "Vada is free. Its source code is public in [our GitHub account](https://github.com/rus-inozemtsev) under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). These terms do not limit the rights that the license gives you.",
         ],
       },
       {
         heading: "Your account",
         items: [
-          "You need a plotno account to save bookmarks. Give an email that you can open: we send the confirmation there.",
+          "The Mac app works without an account. You need a plotno account to use the website and to have the same bookmarks on all your devices. Give an email that you can open: we send the confirmation there.",
           "Keep your password secret. You are responsible for what is done under your account.",
         ],
       },

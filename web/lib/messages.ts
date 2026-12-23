@@ -85,15 +85,23 @@ export const messages: Record<Locale, Messages> = {
       },
       {
         title: "Усё з клавіятуры",
-        text: "На Mac націсніце ⌃⌥⌘L, і старонка ўжо ў закладках. На сайце пошук, папкі і закладкі таксама працуюць без мышы.",
+        text: "На Mac націсніце ⌃⌥⌘L, і старонка ўжо ў закладках. У праграме і на сайце пошук, папкі і закладкі таксама працуюць без мышы.",
+      },
+      {
+        title: "Без інтэрнэту і рэгістрацыі",
+        text: "Праграма для Mac захоўвае закладкі на вашым камп’ютары. Захоўваць, шукаць і правіць іх можна без сеткі і без акаўнта.",
       },
       {
         title: "На ўсіх прыладах",
-        text: "Закладкі адкрываюцца на сайце з тэлефона, планшэта і любога камп’ютара.",
+        text: "З акаўнтам тыя ж закладкі адкрываюцца на сайце з тэлефона, планшэта і любога камп’ютара.",
       },
       {
         title: "Лёгка знайсці",
         text: "Папкі ўнутры папак і пошук па назве і адрасе.",
+      },
+      {
+        title: "Адкрыты код",
+        text: "Код сэрвісу і праграмы адкрыты па ліцэнзіі Apache 2.0.",
       },
     ],
     manager: {
@@ -161,15 +169,23 @@ export const messages: Record<Locale, Messages> = {
       },
       {
         title: "Всё с клавиатуры",
-        text: "На Mac нажмите ⌃⌥⌘L, и страница уже в закладках. На сайте поиск, папки и закладки тоже работают без мыши.",
+        text: "На Mac нажмите ⌃⌥⌘L, и страница уже в закладках. В приложении и на сайте поиск, папки и закладки тоже работают без мыши.",
+      },
+      {
+        title: "Без интернета и регистрации",
+        text: "Приложение для Mac хранит закладки на вашем компьютере. Сохранять, искать и править их можно без сети и без аккаунта.",
       },
       {
         title: "На всех устройствах",
-        text: "Закладки открываются на сайте с телефона, планшета и любого компьютера.",
+        text: "С аккаунтом те же закладки открываются на сайте с телефона, планшета и любого компьютера.",
       },
       {
         title: "Легко найти",
         text: "Папки внутри папок и поиск по названию и адресу.",
+      },
+      {
+        title: "Открытый код",
+        text: "Код сервиса и приложения открыт по лицензии Apache 2.0.",
       },
     ],
     manager: {
@@ -237,15 +253,23 @@ export const messages: Record<Locale, Messages> = {
       },
       {
         title: "Keyboard friendly",
-        text: "On a Mac, press ⌃⌥⌘L and the page is in your bookmarks. On the website, search, folders and bookmarks work without a mouse too.",
+        text: "On a Mac, press ⌃⌥⌘L and the page is in your bookmarks. In the app and on the website, search, folders and bookmarks work without a mouse too.",
+      },
+      {
+        title: "Offline, no sign-up",
+        text: "The Mac app keeps your bookmarks on your computer. Save, search and edit them without a network or an account.",
       },
       {
         title: "On all your devices",
-        text: "Open your bookmarks on the website from a phone, a tablet or any computer.",
+        text: "With an account, the same bookmarks open on the website from a phone, a tablet or any computer.",
       },
       {
         title: "Easy to find",
         text: "Folders inside folders, and search by title and address.",
+      },
+      {
+        title: "Open source",
+        text: "The code of the service and the app is open under the Apache 2.0 license.",
       },
     ],
     manager: {

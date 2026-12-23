@@ -6,7 +6,7 @@ import { Footer } from "@/components/Footer";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Waves } from "@/components/Waves";
 import { authPageUrl } from "@/lib/env";
-import { LOCALES, type Locale } from "@/lib/locales";
+import type { Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 import { PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
 
@@ -17,7 +17,6 @@ const DOWNLOAD_URL =
 /** Page for visitors who are not signed in. */
 export function Landing({ locale }: { locale: Locale }) {
   const texts = messages[locale];
-  const path = LOCALES[locale];
   return (
     <div className="mx-auto flex min-h-svh w-full max-w-5xl flex-col px-6 py-6">
       <header className="flex flex-wrap items-center gap-x-6 gap-y-2">
@@ -25,7 +24,7 @@ export function Landing({ locale }: { locale: Locale }) {
           <Brand locale={locale} />
         </span>
         <LanguageSwitcher current={locale} label={texts.languages} />
-        <a href={authPageUrl("/sign-in", path)} className={TEXT_BUTTON}>
+        <a href={authPageUrl("/sign-in", locale)} className={TEXT_BUTTON}>
           {texts.signIn}
         </a>
       </header>
@@ -38,7 +37,7 @@ export function Landing({ locale }: { locale: Locale }) {
             <p className="max-w-xl text-xl">{texts.lead}</p>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
-                href={authPageUrl("/sign-up", path)}
+                href={authPageUrl("/sign-up", locale)}
                 className={PRIMARY_BUTTON}
               >
                 {texts.start}

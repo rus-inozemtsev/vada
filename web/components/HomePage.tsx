@@ -17,7 +17,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
         locale={locale}
         account={session.account}
         initialFolders={session.folders}
-        accountUrl={accountUrl()}
+        accountUrl={accountUrl(locale)}
       />
       <div className="mx-auto w-full max-w-5xl px-6 py-6">
         <Footer locale={locale} />
