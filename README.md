@@ -65,4 +65,4 @@ DATABASE_URL=postgres://user:password@localhost:5432/test bun test
 
 ## Deployment
 
-Compose `vada` in Dokploy, project plotno.by, branch `main`. The variables are described in `.env.example`.
+Compose `vada` in Dokploy, project plotno.by, branch `main`. A push to `main` deploys the service through a GitHub webhook. The variables are described in `.env.example`.
