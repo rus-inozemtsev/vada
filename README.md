@@ -23,6 +23,8 @@ Accounts belong to [plotno-auth](https://github.com/rus-inozemtsev/plotno-auth).
 
 | Request                     | Action                                                                                            |
 | --------------------------- | ------------------------------------------------------------------------------------------------- |
+| `GET /api/me`               | Name and email of the user                                                                        |
+| `POST /api/sign-out`        | Ends the session on all sites of `*.plotno.by`                                                    |
 | `GET /api/folders`          | All folders of the user                                                                           |
 | `POST /api/folders`         | Creates a folder: `name`, `parentId`                                                              |
 | `PATCH /api/folders/:id`    | Renames or moves a folder                                                                         |

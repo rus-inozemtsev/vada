@@ -22,8 +22,18 @@ const authServer = Bun.serve({
       }),
     "/api/auth/get-session": (request) => {
       const user = request.headers.get("cookie")?.match(/session=(\w+)/)?.[1];
-      return Response.json(user ? { user: { id: user } } : null);
+      return Response.json(
+        user ? { user: { id: user, name: "Ann", email: "a@a.test" } } : null,
+      );
     },
+    "/api/auth/sign-out": (request) =>
+      new Response("{}", {
+        status: request.headers.get("origin") === ORIGIN ? 200 : 403,
+        headers: [
+          ["set-cookie", "session=; Max-Age=0"],
+          ["set-cookie", "data=; Max-Age=0"],
+        ],
+      }),
   },
 });
 
@@ -178,4 +188,22 @@ test("edits and deletes a bookmark", async () => {
   expect(renamed.body.title).toBe("https://e.test/1");
   expect((await call(user, "DELETE", path)).status).toBe(204);
   expect((await call(user, "DELETE", path)).status).toBe(404);
+});
+
+test("returns the user and passes on the cookies of the sign-out", async () => {
+  const me = await call("a", "GET", "/me");
+  expect(me.body).toEqual({ name: "Ann", email: "a@a.test" });
+  const response = await app.handle(
+    new Request(`${ORIGIN}/api/sign-out`, {
+      method: "POST",
+      headers: { cookie: "session=a", origin: ORIGIN },
+    }),
+  );
+  expect(response.status).toBe(204);
+  expect(response.headers.getSetCookie()).toHaveLength(2);
+  const foreign = await call("a", "POST", "/sign-out", undefined, {
+    cookie: "session=a",
+    origin: "https://other.test",
+  });
+  expect(foreign.status).toBe(401);
 });

@@ -9,6 +9,7 @@ import {
   BookmarkDialog,
   type BookmarkValues,
 } from "@/components/BookmarkDialog";
+import { AccountMenu } from "@/components/AccountMenu";
 import { BookmarkRow } from "@/components/BookmarkRow";
 import { Brand } from "@/components/Brand";
 import { FolderDialog, type FolderValues } from "@/components/FolderDialog";
@@ -20,7 +21,7 @@ import type { DroppedItem } from "@/lib/drag";
 import type { Locale } from "@/lib/locales";
 import { errorText, messages } from "@/lib/messages";
 import { FIELD, PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
-import type { Bookmark, Folder, Section } from "@/lib/types";
+import type { Account, Bookmark, Folder, Section } from "@/lib/types";
 import { useBookmarks } from "@/lib/use-bookmarks";
 import { useDebounced } from "@/lib/use-debounced";
 
@@ -35,12 +36,18 @@ type Form =
 /** Properties of the bookmark manager. */
 interface ManagerProps {
   locale: Locale;
+  account: Account;
   initialFolders: Folder[];
   accountUrl: string;
 }
 
 /** Bookmarks of the user with the folder tree and the search. */
-export function Manager({ locale, initialFolders, accountUrl }: ManagerProps) {
+export function Manager({
+  locale,
+  account,
+  initialFolders,
+  accountUrl,
+}: ManagerProps) {
   const texts = messages[locale].manager;
   const [selected, setSelected] = useState<Section>("all");
   const [search, setSearch] = useState("");
@@ -82,6 +89,12 @@ export function Manager({ locale, initialFolders, accountUrl }: ManagerProps) {
     }
     await refresh();
   };
+
+  const signOut = () =>
+    run(async () => {
+      await send("POST", "/api/sign-out");
+      window.location.reload();
+    });
 
   const saveBookmark = async (
     bookmark: Bookmark | undefined,
@@ -145,9 +158,12 @@ export function Manager({ locale, initialFolders, accountUrl }: ManagerProps) {
           <Brand />
         </span>
         <LanguageSwitcher current={locale} label={messages[locale].languages} />
-        <a href={accountUrl} className={TEXT_BUTTON}>
-          {texts.account}
-        </a>
+        <AccountMenu
+          account={account}
+          accountUrl={accountUrl}
+          texts={texts}
+          onSignOut={signOut}
+        />
       </header>
 
       <div className="mt-10 grid gap-x-12 gap-y-6 md:grid-cols-[15rem_minmax(0,1fr)]">

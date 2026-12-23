@@ -2,17 +2,18 @@ import { Landing } from "@/components/Landing";
 import { Manager } from "@/components/Manager";
 import { accountUrl } from "@/lib/env";
 import type { Locale } from "@/lib/locales";
-import { getFolders } from "@/lib/session";
+import { getSession } from "@/lib/session";
 
 /** Home page: the bookmarks of a signed-in visitor, or the landing page. */
 export async function HomePage({ locale }: { locale: Locale }) {
-  const folders = await getFolders();
+  const session = await getSession();
   return (
     <div lang={locale}>
-      {folders ? (
+      {session ? (
         <Manager
           locale={locale}
-          initialFolders={folders}
+          account={session.account}
+          initialFolders={session.folders}
           accountUrl={accountUrl()}
         />
       ) : (

@@ -27,6 +27,7 @@ interface ManagerMessages {
   remove: string;
   save: string;
   search: string;
+  signOut: string;
   subfolder: string;
   topLevel: string;
 }
@@ -104,6 +105,7 @@ export const messages: Record<Locale, Messages> = {
       remove: "Выдаліць",
       save: "Захаваць",
       search: "Пошук па ўсіх закладках",
+      signOut: "Выйсці",
       subfolder: "Папка ўнутры",
       topLevel: "На верхнім узроўні",
     },
@@ -164,6 +166,7 @@ export const messages: Record<Locale, Messages> = {
       remove: "Удалить",
       save: "Сохранить",
       search: "Поиск по всем закладкам",
+      signOut: "Выйти",
       subfolder: "Папка внутри",
       topLevel: "На верхнем уровне",
     },
@@ -224,6 +227,7 @@ export const messages: Record<Locale, Messages> = {
       remove: "Delete",
       save: "Save",
       search: "Search all bookmarks",
+      signOut: "Sign out",
       subfolder: "Folder inside",
       topLevel: "At the top level",
     },

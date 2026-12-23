@@ -5,6 +5,7 @@
 import { sql } from "drizzle-orm";
 import { Elysia } from "elysia";
 import { db } from "./db/client";
+import { accountRoutes } from "./routes/account";
 import { bookmarkRoutes } from "./routes/bookmarks";
 import { folderRoutes } from "./routes/folders";
 
@@ -24,4 +25,6 @@ export const app = new Elysia()
     await db.execute(sql`select 1`);
     return { status: "ok" };
   })
-  .group("/api", (api) => api.use(folderRoutes).use(bookmarkRoutes));
+  .group("/api", (api) =>
+    api.use(accountRoutes).use(folderRoutes).use(bookmarkRoutes),
+  );

@@ -22,3 +22,9 @@ export interface BookmarkPage {
 
 /** Selected section: all bookmarks, bookmarks outside folders, or the identifier of a folder. */
 export type Section = "all" | "none" | (string & {});
+
+/** Name and email of the signed-in user. */
+export interface Account {
+  name: string | null;
+  email: string | null;
+}

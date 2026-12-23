@@ -10,17 +10,24 @@ import { env } from "./env";
 /** Methods that do not change data. */
 const SAFE_METHODS = ["GET", "HEAD"];
 
+/** User who sent a request. The name and the email are known only for a session cookie. */
+interface User {
+  id: string;
+  name: string | null;
+  email: string | null;
+}
+
 /** Public keys of the auth service. */
 const keys = createRemoteJWKSet(new URL("/api/auth/jwks", env.authApiUrl));
 
 /**
- * Returns the identifier of the user to whom an access token belongs.
+ * Returns the user to whom an access token belongs.
  *
  * - verifies the signature, the issuer, the audience and the type of the token
  * - returns null if the token is not valid
  * - throws an error if the keys of the auth service are not available
  */
-async function verifyToken(token: string): Promise<string | null> {
+async function verifyToken(token: string): Promise<User | null> {
   try {
     const { payload } = await jwtVerify(token, keys, {
       issuer: env.authIssuer,
@@ -28,7 +35,7 @@ async function verifyToken(token: string): Promise<string | null> {
       typ: "at+jwt",
       requiredClaims: ["sub", "exp", "azp"],
     });
-    return payload.sub ?? null;
+    return payload.sub ? { id: payload.sub, name: null, email: null } : null;
   } catch (error) {
     const isRejected =
       error instanceof errors.JWTClaimValidationFailed ||
@@ -47,13 +54,13 @@ async function verifyToken(token: string): Promise<string | null> {
 }
 
 /**
- * Returns the identifier of the user to whom a session cookie belongs.
+ * Returns the user to whom a session cookie belongs.
  *
  * - sends the cookies to the auth API
  * - throws an error if the API answers with an error
- * - returns the identifier, or null if there is no valid session
+ * - returns the user, or null if there is no valid session
  */
-async function verifyCookie(cookie: string): Promise<string | null> {
+async function verifyCookie(cookie: string): Promise<User | null> {
   const response = await fetch(
     new URL("/api/auth/get-session?disableRefresh=true", env.authApiUrl),
     { headers: { cookie } },
@@ -61,8 +68,12 @@ async function verifyCookie(cookie: string): Promise<string | null> {
   if (!response.ok) {
     throw new Error(`Auth API answered with status ${response.status}`);
   }
-  const session = (await response.json()) as { user: { id: string } } | null;
-  return session?.user.id ?? null;
+  const session = (await response.json()) as { user: User } | null;
+  if (!session) {
+    return null;
+  }
+  const { id, name, email } = session.user;
+  return { id, name, email };
 }
 
 /**
@@ -72,7 +83,7 @@ async function verifyCookie(cookie: string): Promise<string | null> {
  * - otherwise verifies the session cookie
  * - rejects a cookie on a changing request from another origin
  */
-async function findUser(request: Request): Promise<string | null> {
+async function findUser(request: Request): Promise<User | null> {
   const [scheme, token] =
     request.headers.get("authorization")?.split(" ") ?? [];
   if (scheme?.toLowerCase() === "bearer" && token) {
@@ -85,15 +96,15 @@ async function findUser(request: Request): Promise<string | null> {
   return cookie && isTrusted ? verifyCookie(cookie) : null;
 }
 
-/** Plugin that gives routes the identifier of the user and rejects requests without one. */
+/** Plugin that gives routes the user and rejects requests without one. */
 export const userPlugin = new Elysia({ name: "user" }).macro({
   signedIn: {
     async resolve({ request, status }) {
-      const userId = await findUser(request);
-      if (!userId) {
+      const user = await findUser(request);
+      if (!user) {
         return status(401, { error: "unauthorized" });
       }
-      return { userId };
+      return { user, userId: user.id };
     },
   },
 });
