@@ -45,10 +45,16 @@ docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 
 ## Checks
 
-Run in `api` and in `web`:
+Install the pre-commit hook once. It runs the linter, the formatter and the type checker of Bun in `api` and in `web`:
 
 ```bash
-bun lint && bun fmt --check && bun check
+bun install
+```
+
+Run the same checks by hand:
+
+```bash
+bun run check
 ```
 
 The tests of the API need an empty Postgres database:

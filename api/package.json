@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "bun run --watch src/index.ts"
+    "dev": "bun run --watch src/index.ts",
+    "check": "bun lint && bun fmt --check && bun check"
   },
   "packageManager": "bun@1.5.0",
   "dependencies": {
