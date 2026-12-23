@@ -37,6 +37,15 @@ Accounts belong to [plotno-auth](https://github.com/rus-inozemtsev/plotno-auth).
 | `POST /api/bookmarks`       | Saves an address: `url`, `title`, `folderId`. Answers 201, or 200 if the address is saved already |
 | `PATCH /api/bookmarks/:id`  | Changes a bookmark                                                                                |
 | `DELETE /api/bookmarks/:id` | Deletes a bookmark                                                                                |
+| `POST /api/sync`            | Saves the changes of a device and answers with all folders and bookmarks                          |
+
+### Synchronization
+
+An application with its own copy of the bookmarks sends its changes to `POST /api/sync`: `folders`, `bookmarks`, `deletedFolders` and `deletedBookmarks`. It creates the identifiers itself, as UUIDs.
+
+- A repeated request changes nothing.
+- A new folder joins an existing one with the same name and parent. A new bookmark is left out if its address is saved already.
+- The answer has the full state, and the application puts it in place of its copy.
 
 ## Run locally
 
@@ -66,6 +75,10 @@ The tests of the API need an empty Postgres database:
 ```bash
 DATABASE_URL=postgres://user:password@localhost:5432/test bun test
 ```
+
+## License
+
+[Apache License 2.0](LICENSE)
 
 ## Deployment
 

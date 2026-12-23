@@ -20,7 +20,7 @@ const NO_FOLDER = "none";
 const PROTOCOLS = ["http:", "https:"];
 
 /** Fields of a bookmark that the API returns. */
-const fields = {
+export const bookmarkFields = {
   id: bookmarks.id,
   folderId: bookmarks.folderId,
   url: bookmarks.url,
@@ -40,7 +40,7 @@ const paramsSchema = t.Object({ id: t.String({ format: "uuid" }) });
  * - returns null if it is not a web address
  * - returns the normalized text
  */
-function normalizeUrl(value: string): string | null {
+export function normalizeUrl(value: string): string | null {
   const url = URL.parse(value.trim());
   return url && PROTOCOLS.includes(url.protocol) ? url.href : null;
 }
@@ -91,7 +91,7 @@ export const bookmarkRoutes = new Elysia({ prefix: "/bookmarks" })
     "/",
     async ({ userId, query }) => {
       const rows = await db
-        .select(fields)
+        .select(bookmarkFields)
         .from(bookmarks)
         .where(
           and(
@@ -135,12 +135,12 @@ export const bookmarkRoutes = new Elysia({ prefix: "/bookmarks" })
           .insert(bookmarks)
           .values({ userId, folderId, url, title: body.title?.trim() || url })
           .onConflictDoNothing()
-          .returning(fields);
+          .returning(bookmarkFields);
         if (created) {
           return status(201, created);
         }
         const [existing] = await tx
-          .select(fields)
+          .select(bookmarkFields)
           .from(bookmarks)
           .where(sameAddress(userId, url));
         return existing;
@@ -187,7 +187,7 @@ export const bookmarkRoutes = new Elysia({ prefix: "/bookmarks" })
                 : body.title.trim() || sql`coalesce(${url ?? null}, url)`,
           })
           .where(ownBookmark(userId, params.id))
-          .returning(fields);
+          .returning(bookmarkFields);
         return bookmark ?? status(404, { error: "bookmark_not_found" });
       });
     },

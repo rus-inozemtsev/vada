@@ -207,3 +207,95 @@ test("returns the user and passes on the cookies of the sign-out", async () => {
   });
   expect(foreign.status).toBe(401);
 });
+
+test("merges the bookmarks of a device without losses and duplicates", async () => {
+  const user = `d${Date.now()}`;
+  const id = () => crypto.randomUUID();
+  const sync = (changes: object, owner = user) =>
+    call(owner, "POST", "/sync", {
+      folders: [],
+      bookmarks: [],
+      deletedFolders: [],
+      deletedBookmarks: [],
+      ...changes,
+    });
+  const { body: work } = await call(user, "POST", "/folders", {
+    name: "Work",
+    parentId: null,
+  });
+  await call(user, "POST", "/bookmarks", {
+    url: "https://same.test",
+    title: "Saved on the website",
+  });
+
+  const [localWork, inner, bookmark] = [id(), id(), id()];
+  const changes = {
+    folders: [
+      { id: inner, parentId: localWork, name: "Inner" },
+      { id: localWork, parentId: null, name: "Work" },
+    ],
+    bookmarks: [
+      {
+        id: bookmark,
+        folderId: inner,
+        url: "https://new.test",
+        title: "New",
+        createdAt: 1_000,
+      },
+      {
+        id: id(),
+        folderId: localWork,
+        url: "https://same.test/",
+        title: "Saved on the device",
+        createdAt: 2_000,
+      },
+      {
+        id: id(),
+        folderId: null,
+        url: "javascript:alert(1)",
+        title: "",
+        createdAt: 3_000,
+      },
+    ],
+  };
+  const first = await sync(changes);
+  expect(first.status).toBe(200);
+  expect(first.body.folders).toEqual([
+    { id: inner, parentId: work.id, name: "Inner" },
+    { id: work.id, parentId: null, name: "Work" },
+  ]);
+  expect(first.body.bookmarks).toHaveLength(2);
+  expect(first.body.bookmarks[0].title).toBe("Saved on the website");
+  expect(first.body.bookmarks[0].folderId).toBe(work.id);
+  expect(first.body.bookmarks[1]).toEqual({
+    id: bookmark,
+    folderId: inner,
+    url: "https://new.test/",
+    title: "New",
+    createdAt: 1_000,
+  });
+  expect((await sync(changes)).body).toEqual(first.body);
+
+  const foreign = await sync(changes, `${user}x`);
+  expect(foreign.body.bookmarks).toHaveLength(2);
+  expect(foreign.body.folders).toHaveLength(2);
+  expect(foreign.body.folders[0].id).not.toBe(inner);
+  expect((await sync({})).body).toEqual(first.body);
+
+  const cycle = await sync({
+    folders: [{ id: work.id, parentId: inner, name: "Job" }],
+  });
+  expect(cycle.body.folders).toContainEqual({
+    id: work.id,
+    parentId: null,
+    name: "Job",
+  });
+
+  const last = await sync({
+    deletedFolders: [inner],
+    deletedBookmarks: [first.body.bookmarks[0].id],
+  });
+  expect(last.body.folders).toHaveLength(1);
+  expect(last.body.bookmarks).toHaveLength(1);
+  expect(last.body.bookmarks[0].folderId).toBe(work.id);
+});

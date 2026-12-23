@@ -11,7 +11,7 @@ import { bookmarks, folders } from "../db/schema";
 import { userPlugin } from "../user";
 
 /** Fields of a folder that the API returns. */
-const fields = {
+export const folderFields = {
   id: folders.id,
   parentId: folders.parentId,
   name: folders.name,
@@ -80,6 +80,35 @@ async function isInside(
   return rows.length > 0;
 }
 
+/**
+ * Deletes a folder and keeps its contents.
+ *
+ * - returns false if the user has no such folder
+ * - moves the folders and the bookmarks from the folder one level up
+ * - deletes the folder
+ */
+export async function removeFolder(
+  tx: Transaction,
+  userId: string,
+  id: string,
+): Promise<boolean> {
+  const [folder] = await tx
+    .select(folderFields)
+    .from(folders)
+    .where(ownFolder(userId, id));
+  if (!folder) {
+    return false;
+  }
+  const { parentId } = folder;
+  await tx.update(folders).set({ parentId }).where(eq(folders.parentId, id));
+  await tx
+    .update(bookmarks)
+    .set({ folderId: parentId })
+    .where(eq(bookmarks.folderId, id));
+  await tx.delete(folders).where(eq(folders.id, id));
+  return true;
+}
+
 /** Routes of the folder tree. */
 export const folderRoutes = new Elysia({ prefix: "/folders" })
   .use(userPlugin)
@@ -87,7 +116,7 @@ export const folderRoutes = new Elysia({ prefix: "/folders" })
     "/",
     ({ userId }) =>
       db
-        .select(fields)
+        .select(folderFields)
         .from(folders)
         .where(eq(folders.userId, userId))
         .orderBy(asc(folders.name), asc(folders.id)),
@@ -107,7 +136,7 @@ export const folderRoutes = new Elysia({ prefix: "/folders" })
             parentId: body.parentId,
             name: body.name.trim(),
           })
-          .returning(fields);
+          .returning(folderFields);
         return status(201, folder);
       }),
     {
@@ -131,7 +160,7 @@ export const folderRoutes = new Elysia({ prefix: "/folders" })
           .update(folders)
           .set({ name: body.name?.trim(), parentId: body.parentId })
           .where(ownFolder(userId, params.id))
-          .returning(fields);
+          .returning(folderFields);
         return folder ?? status(404, { error: "folder_not_found" });
       }),
     {
@@ -146,23 +175,9 @@ export const folderRoutes = new Elysia({ prefix: "/folders" })
     "/:id",
     ({ userId, params, status }) =>
       changeTree(userId, async (tx) => {
-        const [folder] = await tx
-          .select(fields)
-          .from(folders)
-          .where(ownFolder(userId, params.id));
-        if (!folder) {
+        if (!(await removeFolder(tx, userId, params.id))) {
           return status(404, { error: "folder_not_found" });
         }
-        const { id, parentId } = folder;
-        await tx
-          .update(folders)
-          .set({ parentId })
-          .where(eq(folders.parentId, id));
-        await tx
-          .update(bookmarks)
-          .set({ folderId: parentId })
-          .where(eq(bookmarks.folderId, id));
-        await tx.delete(folders).where(eq(folders.id, id));
         return status(204);
       }),
     { signedIn: true, params: paramsSchema },
