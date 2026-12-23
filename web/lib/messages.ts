@@ -67,7 +67,7 @@ export const messages: Record<Locale, Messages> = {
       },
       {
         title: "Адно спалучэнне клавіш",
-        text: "На Mac націсніце ⌃⌥⌘D, і адкрытая старонка ўжо ў закладках.",
+        text: "На Mac націсніце ⌃⌥⌘L, і адкрытая старонка ўжо ў закладках.",
       },
       {
         title: "На ўсіх прыладах",
@@ -128,7 +128,7 @@ export const messages: Record<Locale, Messages> = {
       },
       {
         title: "Одно сочетание клавиш",
-        text: "На Mac нажмите ⌃⌥⌘D, и открытая страница уже в закладках.",
+        text: "На Mac нажмите ⌃⌥⌘L, и открытая страница уже в закладках.",
       },
       {
         title: "На всех устройствах",
@@ -189,7 +189,7 @@ export const messages: Record<Locale, Messages> = {
       },
       {
         title: "One shortcut",
-        text: "On a Mac, press ⌃⌥⌘D and the open page is in your bookmarks.",
+        text: "On a Mac, press ⌃⌥⌘L and the open page is in your bookmarks.",
       },
       {
         title: "On all your devices",
