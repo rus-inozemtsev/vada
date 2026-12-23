@@ -1,4 +1,4 @@
-# vada
+# Vada
 
 Bookmark manager with a folder tree and search, available at <https://vada.plotno.by>. The Mac app that saves the open page with a shortcut is in [vada-desktop](https://github.com/rus-inozemtsev/vada-desktop).
 

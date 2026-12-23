@@ -15,7 +15,7 @@ export function Brand({ locale }: { locale: Locale }) {
         className="inline-flex items-center gap-2.5 font-heading text-xl font-semibold tracking-tight"
       >
         <Waves className="size-8" />
-        vada
+        Vada
       </Link>
       <StudioLink locale={locale} />
     </span>
