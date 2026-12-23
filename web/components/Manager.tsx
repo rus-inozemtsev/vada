@@ -15,15 +15,23 @@ import { Brand } from "@/components/Brand";
 import { FolderDialog, type FolderValues } from "@/components/FolderDialog";
 import { FolderTree } from "@/components/FolderTree";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { ShortcutsDialog } from "@/components/ShortcutsDialog";
 import { SectionButton } from "@/components/SectionButton";
 import { ApiError, load, send } from "@/lib/api";
 import type { DroppedItem } from "@/lib/drag";
+import {
+  focusAfterRemoval,
+  focusedBookmark,
+  focusedSection,
+  focusSection,
+} from "@/lib/focus";
 import type { Locale } from "@/lib/locales";
 import { errorText, messages } from "@/lib/messages";
 import { FIELD, PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
 import type { Account, Bookmark, Folder, Section } from "@/lib/types";
 import { useBookmarks } from "@/lib/use-bookmarks";
 import { useDebounced } from "@/lib/use-debounced";
+import { useShortcuts } from "@/lib/use-shortcuts";
 
 /** Pause in typing after which the search starts, in milliseconds. */
 const SEARCH_DELAY = 250;
@@ -31,7 +39,8 @@ const SEARCH_DELAY = 250;
 /** Open form. */
 type Form =
   | { kind: "bookmark"; bookmark?: Bookmark }
-  | { kind: "folder"; folder?: Folder };
+  | { kind: "folder"; folder?: Folder }
+  | { kind: "shortcuts" };
 
 /** Properties of the bookmark manager. */
 interface ManagerProps {
@@ -128,7 +137,11 @@ export function Manager({
 
   const removeBookmark = (bookmark: Bookmark) => {
     if (window.confirm(texts.deleteBookmark)) {
-      void run(() => send("DELETE", `/api/bookmarks/${bookmark.id}`));
+      const moveFocus = focusAfterRemoval(bookmark.id);
+      void run(async () => {
+        await send("DELETE", `/api/bookmarks/${bookmark.id}`);
+        moveFocus();
+      });
     }
   };
 
@@ -136,7 +149,9 @@ export function Manager({
     if (window.confirm(texts.deleteFolder)) {
       void run(async () => {
         await send("DELETE", `/api/folders/${removed.id}`);
-        select(removed.parentId ?? "all");
+        const next = removed.parentId ?? "all";
+        select(next);
+        focusSection(next);
       });
     }
   };
@@ -150,6 +165,32 @@ export function Manager({
       );
     }
   };
+
+  /** Runs an action with the bookmark or the folder that has the focus. */
+  const withFocused = (
+    onBookmark: (bookmark: Bookmark) => void,
+    onFolder: (folder: Folder) => void,
+  ) => {
+    const bookmark = list.bookmarks.find(({ id }) => id === focusedBookmark());
+    const focusedFolder = folders.find(({ id }) => id === focusedSection());
+    if (bookmark) {
+      onBookmark(bookmark);
+    } else if (focusedFolder) {
+      onFolder(focusedFolder);
+    }
+  };
+
+  useShortcuts({
+    onAddBookmark: () => setForm({ kind: "bookmark" }),
+    onAddFolder: () => setForm({ kind: "folder" }),
+    onEdit: () =>
+      withFocused(
+        (bookmark) => setForm({ kind: "bookmark", bookmark }),
+        (edited) => setForm({ kind: "folder", folder: edited }),
+      ),
+    onRemove: () => withFocused(removeBookmark, removeFolder),
+    onShowHelp: () => setForm({ kind: "shortcuts" }),
+  });
 
   return (
     <div className="mx-auto w-full max-w-5xl px-6 py-6">
@@ -182,12 +223,14 @@ export function Manager({
           >
             <div className="flex flex-col">
               <SectionButton
+                section="all"
                 isCurrent={!query && section === "all"}
                 onSelect={() => select("all")}
               >
                 {texts.all}
               </SectionButton>
               <SectionButton
+                section="none"
                 isCurrent={!query && section === "none"}
                 onSelect={() => select("none")}
                 onDropItem={(item) => drop(item, null)}
@@ -208,6 +251,14 @@ export function Manager({
             >
               {folder ? texts.subfolder : texts.newFolder}
             </button>
+            <button
+              type="button"
+              aria-keyshortcuts="?"
+              onClick={() => setForm({ kind: "shortcuts" })}
+              className={`ml-2.5 hidden self-start text-muted md:block ${TEXT_BUTTON}`}
+            >
+              {texts.shortcuts}
+            </button>
           </nav>
         </aside>
 
@@ -215,6 +266,8 @@ export function Manager({
           <div className="flex gap-3">
             <input
               type="search"
+              data-search
+              aria-keyshortcuts="/"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder={texts.search}
@@ -312,6 +365,9 @@ export function Manager({
           onSave={(values) => saveBookmark(form.bookmark, values)}
           onClose={() => setForm(null)}
         />
+      )}
+      {form?.kind === "shortcuts" && (
+        <ShortcutsDialog texts={texts} onClose={() => setForm(null)} />
       )}
       {form?.kind === "folder" && (
         <FolderDialog

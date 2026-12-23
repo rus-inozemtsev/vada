@@ -17,6 +17,15 @@ interface ManagerMessages {
   folder: string;
   folders: string;
   invalidUrl: string;
+  /** Descriptions of the keys. */
+  keys: {
+    close: string;
+    done: string;
+    move: string;
+    open: string;
+    search: string;
+    switchList: string;
+  };
   loading: string;
   more: string;
   name: string;
@@ -27,6 +36,7 @@ interface ManagerMessages {
   remove: string;
   save: string;
   search: string;
+  shortcuts: string;
   signOut: string;
   subfolder: string;
   topLevel: string;
@@ -52,7 +62,7 @@ export const messages: Record<Locale, Messages> = {
   be: {
     title: "Vada — менеджар закладак",
     description:
-      "Адны закладкі для ўсіх браўзераў, акаўнтаў і прылад. З дрэвам папак і пошукам.",
+      "Адны закладкі для ўсіх браўзераў, акаўнтаў і прылад. З дрэвам папак, пошукам і кіраваннем з клавіятуры.",
     headline: "Адны закладкі для ўсіх браўзераў і\u00a0акаўнтаў",
     lead: "Праца ў адным браўзеры, асабістае ў другім, яшчэ тры профілі ў трэцім. Закладкі ў Vada агульныя для ўсіх і заўсёды пад рукой.",
     start: "Пачаць",
@@ -66,8 +76,8 @@ export const messages: Record<Locale, Messages> = {
         text: "Закладкі жывуць у Vada, а не ў профілі браўзера. Перайшлі ў іншы, і нічога не згубілася.",
       },
       {
-        title: "Адно спалучэнне клавіш",
-        text: "На Mac націсніце ⌃⌥⌘L, і адкрытая старонка ўжо ў закладках.",
+        title: "Усё з клавіятуры",
+        text: "На Mac націсніце ⌃⌥⌘L, і старонка ўжо ў закладках. На сайце пошук, папкі і закладкі таксама працуюць без мышы.",
       },
       {
         title: "На ўсіх прыладах",
@@ -95,6 +105,14 @@ export const messages: Record<Locale, Messages> = {
       folder: "Папка",
       folders: "Папкі",
       invalidUrl: "Праверце адрас: ён павінен пачынацца з http або https.",
+      keys: {
+        close: "Закрыць акно",
+        done: "Гатова",
+        move: "Рухацца па спісе",
+        open: "Адкрыць",
+        search: "Пошук",
+        switchList: "Перайсці да папак або закладак",
+      },
       loading: "Загрузка…",
       more: "Паказаць яшчэ",
       name: "Назва",
@@ -105,6 +123,7 @@ export const messages: Record<Locale, Messages> = {
       remove: "Выдаліць",
       save: "Захаваць",
       search: "Пошук па ўсіх закладках",
+      shortcuts: "Клавішы",
       signOut: "Выйсці",
       subfolder: "Папка ўнутры",
       topLevel: "На верхнім узроўні",
@@ -113,7 +132,7 @@ export const messages: Record<Locale, Messages> = {
   ru: {
     title: "Vada — менеджер закладок",
     description:
-      "Одни закладки для всех браузеров, аккаунтов и устройств. С деревом папок и поиском.",
+      "Одни закладки для всех браузеров, аккаунтов и устройств. С деревом папок, поиском и управлением с клавиатуры.",
     headline: "Одни закладки для всех браузеров и\u00a0аккаунтов",
     lead: "Работа в одном браузере, личное в другом, ещё три профиля в третьем. Закладки в Vada общие для всех и всегда под рукой.",
     start: "Начать",
@@ -127,8 +146,8 @@ export const messages: Record<Locale, Messages> = {
         text: "Закладки живут в Vada, а не в профиле браузера. Перешли в другой, и ничего не потерялось.",
       },
       {
-        title: "Одно сочетание клавиш",
-        text: "На Mac нажмите ⌃⌥⌘L, и открытая страница уже в закладках.",
+        title: "Всё с клавиатуры",
+        text: "На Mac нажмите ⌃⌥⌘L, и страница уже в закладках. На сайте поиск, папки и закладки тоже работают без мыши.",
       },
       {
         title: "На всех устройствах",
@@ -156,6 +175,14 @@ export const messages: Record<Locale, Messages> = {
       folder: "Папка",
       folders: "Папки",
       invalidUrl: "Проверьте адрес: он должен начинаться с http или https.",
+      keys: {
+        close: "Закрыть окно",
+        done: "Готово",
+        move: "Двигаться по списку",
+        open: "Открыть",
+        search: "Поиск",
+        switchList: "Перейти к папкам или закладкам",
+      },
       loading: "Загрузка…",
       more: "Показать ещё",
       name: "Название",
@@ -166,6 +193,7 @@ export const messages: Record<Locale, Messages> = {
       remove: "Удалить",
       save: "Сохранить",
       search: "Поиск по всем закладкам",
+      shortcuts: "Клавиши",
       signOut: "Выйти",
       subfolder: "Папка внутри",
       topLevel: "На верхнем уровне",
@@ -174,7 +202,7 @@ export const messages: Record<Locale, Messages> = {
   en: {
     title: "Vada — bookmark manager",
     description:
-      "One set of bookmarks for all your browsers, accounts and devices. With nested folders and search.",
+      "One set of bookmarks for all your browsers, accounts and devices. With nested folders, search and full keyboard control.",
     headline: "One set of bookmarks for every browser and\u00a0account",
     lead: "Work in one browser, personal in another, three more profiles in a third. Vada keeps one set of bookmarks for all of them, always at hand.",
     start: "Get started",
@@ -188,8 +216,8 @@ export const messages: Record<Locale, Messages> = {
         text: "Bookmarks live in Vada, not in a browser profile. Switch to another one and nothing is lost.",
       },
       {
-        title: "One shortcut",
-        text: "On a Mac, press ⌃⌥⌘L and the open page is in your bookmarks.",
+        title: "Keyboard friendly",
+        text: "On a Mac, press ⌃⌥⌘L and the page is in your bookmarks. On the website, search, folders and bookmarks work without a mouse too.",
       },
       {
         title: "On all your devices",
@@ -217,6 +245,14 @@ export const messages: Record<Locale, Messages> = {
       folder: "Folder",
       folders: "Folders",
       invalidUrl: "Check the address: it has to start with http or https.",
+      keys: {
+        close: "Close the window",
+        done: "Done",
+        move: "Move through the list",
+        open: "Open",
+        search: "Search",
+        switchList: "Go to the folders or the bookmarks",
+      },
       loading: "Loading…",
       more: "Show more",
       name: "Name",
@@ -227,6 +263,7 @@ export const messages: Record<Locale, Messages> = {
       remove: "Delete",
       save: "Save",
       search: "Search all bookmarks",
+      shortcuts: "Keyboard shortcuts",
       signOut: "Sign out",
       subfolder: "Folder inside",
       topLevel: "At the top level",

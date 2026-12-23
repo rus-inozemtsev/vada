@@ -5,36 +5,38 @@
 
 import { type ReactNode, useState } from "react";
 import { allowDrop, type DroppedItem, readDrop, startDrag } from "@/lib/drag";
+import type { Section } from "@/lib/types";
 
 /** Properties of the section button. */
 interface SectionButtonProps {
+  section: Section;
   isCurrent: boolean;
   onSelect: () => void;
   /** Handles an item that is dropped on the button. Without it nothing can be dropped. */
   onDropItem?: (item: DroppedItem) => void;
-  /** Identifier of the folder that can be dragged by the button. */
-  folderId?: string;
   children: ReactNode;
 }
 
 /** Button that opens a section and accepts dragged bookmarks and folders. */
 export function SectionButton({
+  section,
   isCurrent,
   onSelect,
   onDropItem,
-  folderId,
   children,
 }: SectionButtonProps) {
   const [isTarget, setIsTarget] = useState(false);
+  const isFolder = section !== "all" && section !== "none";
   return (
     <button
       type="button"
+      data-section={section}
       aria-current={isCurrent ? "true" : undefined}
       onClick={onSelect}
-      draggable={folderId !== undefined}
+      draggable={isFolder}
       onDragStart={(event) => {
-        if (folderId) {
-          startDrag(event, { kind: "folder", id: folderId });
+        if (isFolder) {
+          startDrag(event, { kind: "folder", id: section });
         }
       }}
       onDragOver={(event) => {

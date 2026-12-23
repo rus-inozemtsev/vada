@@ -34,10 +34,11 @@ export function BookmarkRow({
       <div className="min-w-0 flex-1 basis-64">
         <a
           href={bookmark.url}
+          data-bookmark={bookmark.id}
           target="_blank"
           rel="noopener noreferrer"
           draggable={false}
-          className="block truncate hover:text-danger"
+          className="block truncate rounded outline-none hover:text-danger focus-visible:text-danger focus-visible:ring-2 focus-visible:ring-foreground/30"
         >
           {bookmark.title}
         </a>

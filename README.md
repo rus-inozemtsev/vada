@@ -12,6 +12,10 @@ Bookmark manager with a folder tree and search, available at <https://vada.plotn
 
 Only `vada-web` has a public domain. The services share no files, so each of them can move to another server: run it there and change the address in the variable.
 
+## Keyboard
+
+Every action of the bookmark manager has a key. The list opens with `?` and is defined in `web/lib/use-shortcuts.ts`. Moving an item to another folder works in its edit form, which opens with `E`.
+
 ## Sign-in
 
 Accounts belong to [plotno-auth](https://github.com/rus-inozemtsev/plotno-auth).

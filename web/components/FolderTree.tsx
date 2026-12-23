@@ -48,10 +48,10 @@ function FolderNode({ folder, ...tree }: FolderNodeProps) {
           <span className="w-6 shrink-0" />
         )}
         <SectionButton
+          section={folder.id}
           isCurrent={tree.section === folder.id}
           onSelect={() => tree.onSelect(folder.id)}
           onDropItem={(item) => tree.onDropItem(item, folder.id)}
-          folderId={folder.id}
         >
           {folder.name}
         </SectionButton>
