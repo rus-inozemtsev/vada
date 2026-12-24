@@ -20,7 +20,7 @@ import previewRu from "@/images/preview-ru.png";
 import { messages } from "@/lib/messages";
 
 /** Color of the browser interface around the page. */
-export const THEME_COLOR = "#fff7ed";
+export const THEME_COLOR = "oklch(98% 0.016 73.684)";
 
 /** Preview pictures of the site by language. */
 const PREVIEWS: Record<Locale, StaticImageData> = {
