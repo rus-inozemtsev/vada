@@ -6,6 +6,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { docsUrl } from "@/lib/docs";
 import { appLink, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
+import { TOUCH_AREA } from "@/lib/styles";
 
 /** Properties of the header. */
 interface SiteHeaderProps {
@@ -34,7 +35,7 @@ export function SiteHeader({ locale, page }: SiteHeaderProps) {
       <div className="flex w-full items-center md:ml-8 md:w-auto md:flex-1">
         <a
           href={docsUrl(locale)}
-          className="lowercase underline-offset-4 hover:underline"
+          className={`rounded-sm lowercase underline-offset-4 outline-none hover:underline focus-visible:ring-3 focus-visible:ring-foreground/30 ${TOUCH_AREA}`}
         >
           {docs}
         </a>

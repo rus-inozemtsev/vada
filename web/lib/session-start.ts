@@ -13,12 +13,9 @@ import type { Session } from "@/lib/types";
  * - connects the data to the account of the signed-in user
  * - asks the browser to keep the data of the user
  */
-async function prepare(session: Session | null): Promise<void> {
-  if (session) {
-    const { user, contents } = session;
-    await changeLibrary((data) => connectAccount(data, user, contents));
-    void navigator.storage?.persist?.();
-  }
+async function prepare({ user, contents }: Session): Promise<void> {
+  await changeLibrary((data) => connectAccount(data, user, contents));
+  void navigator.storage?.persist?.();
 }
 
 /**
@@ -33,7 +30,7 @@ export function startSession(session: Session | null): () => void {
   const controller = new AbortController();
   const { signal } = controller;
   const stopTabs = watchTabs();
-  prepare(session)
+  Promise.resolve(session && prepare(session))
     .then(sync)
     .catch((error) => console.error("Failed to open the bookmarks:", error));
   window.addEventListener("online", () => void sync(), { signal });
