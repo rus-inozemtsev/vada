@@ -27,7 +27,7 @@ const LINK_CLASS =
 export function Footer({ locale }: { locale: Locale }) {
   const year = new Date().getFullYear();
   return (
-    <footer className="flex flex-col gap-4 text-base text-muted lg:flex-row lg:items-baseline lg:gap-5">
+    <footer className="flex flex-col gap-6 text-base text-muted lg:flex-row lg:items-baseline lg:gap-5">
       <p>
         <Link href={LOCALES[locale]} className={LINK_CLASS}>
           {messages[locale].title}

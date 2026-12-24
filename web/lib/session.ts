@@ -32,6 +32,12 @@ async function request<T>(path: string, cookie: string): Promise<T | null> {
   return response.json();
 }
 
+/** Returns the account of the visitor, or null if the visitor is not signed in. */
+export async function getAccount(): Promise<Account | null> {
+  const cookie = (await headers()).get("cookie");
+  return cookie ? request<Account>("/api/me", cookie) : null;
+}
+
 /**
  * Returns the account and the folders of the visitor.
  *

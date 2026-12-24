@@ -9,7 +9,7 @@ import { DOWNLOAD_URL } from "@/lib/download";
 import { authPageUrl } from "@/lib/env";
 import { type Locale, localePath } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
+import { BRAND_BUTTON, TEXT_BUTTON } from "@/lib/styles";
 
 /** Properties of the landing page. */
 interface LandingProps {
@@ -26,17 +26,17 @@ export function Landing({ locale, menu }: LandingProps) {
       <SiteHeader locale={locale} menu={menu} />
       <main className="flex flex-1 flex-col justify-center gap-16 py-16">
         <section className="grid items-center gap-10 md:grid-cols-[1fr_auto] md:gap-16">
-          <div className="flex flex-col items-start gap-6">
+          <div>
             <h1 className="text-4xl leading-tight text-balance sm:text-5xl sm:leading-tight">
               {texts.headline}
             </h1>
-            <p className="max-w-xl text-xl">{texts.lead}</p>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <p className="mt-4 max-w-xl text-xl">{texts.lead}</p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <a
                 href={
                   menu ? localePath(locale) : authPageUrl("/sign-up", locale)
                 }
-                className={PRIMARY_BUTTON}
+                className={BRAND_BUTTON}
               >
                 {menu ? texts.openBookmarks : texts.start}
               </a>
@@ -49,15 +49,15 @@ export function Landing({ locale, menu }: LandingProps) {
             </div>
           </div>
           <Waves
-            className="order-first size-40 md:order-none md:size-72"
+            className="order-first size-40 rounded-[32px] bg-brand-tile p-4 text-brand-stitch md:order-none md:size-72 md:rounded-[48px] md:p-7"
             label={texts.ornament}
             isAnimated
           />
         </section>
         <ul className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
           {texts.features.map(({ title, text }) => (
-            <li key={title} className="border-t border-line pt-4">
-              <h2 className="text-xl">{title}</h2>
+            <li key={title} className="border-t-2 border-brand-line pt-4">
+              <h2 className="text-xl text-brand-text">{title}</h2>
               <p className="mt-1">{text}</p>
             </li>
           ))}

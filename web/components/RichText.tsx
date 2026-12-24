@@ -13,7 +13,7 @@ export function RichText({ text }: { text: string }) {
       <a
         key={match.index}
         href={match[2]}
-        className="border-b border-foreground/25 hover:border-foreground"
+        className="border-b border-foreground/25 hover:border-brand-text"
       >
         {match[1]}
       </a>,

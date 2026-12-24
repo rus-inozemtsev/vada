@@ -80,7 +80,7 @@ export function AccountMenu({
       >
         <span
           aria-hidden="true"
-          className="grid size-6 shrink-0 place-items-center rounded-full bg-mark text-xs font-semibold text-background uppercase"
+          className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background uppercase"
         >
           {name[0]}
         </span>
