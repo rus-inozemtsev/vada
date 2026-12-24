@@ -36,7 +36,7 @@ export function SearchField({ label, hasBorder = false }: SearchFieldProps) {
         placeholder={label}
         aria-label={label}
         maxLength={200}
-        className="peer w-full min-w-0 text-ellipsis text-foreground outline-none placeholder:text-muted pointer-coarse:text-base"
+        className="peer w-full min-w-0 text-ellipsis text-foreground outline-none placeholder:text-muted pointer-coarse:text-base [&::-webkit-search-cancel-button]:grayscale"
       />
       {!hasBorder && (
         <Keys className="ui-key peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden pointer-coarse:hidden">

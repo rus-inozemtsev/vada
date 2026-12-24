@@ -41,6 +41,7 @@ export function LanguageButtons({
         <button
           key={locale}
           type="button"
+          tabIndex={0}
           lang={locale}
           aria-pressed={locale === current}
           onClick={() => void changeLanguage(locale)}

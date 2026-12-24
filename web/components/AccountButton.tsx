@@ -40,7 +40,7 @@ export function AccountButton({
         popoverTarget={ACCOUNT_MENU}
         aria-label={name ?? label}
         title={name ?? label}
-        className="grid size-control shrink-0 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-foreground/30 md:hidden pointer-coarse:size-touch"
+        className="grid size-control shrink-0 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-foreground/30 md:hidden pointer-coarse:-mr-1.5 pointer-coarse:size-touch"
       >
         {circle}
       </button>

@@ -17,7 +17,7 @@ const SECTIONS = "button[data-section]";
 const CURRENT_SECTION = `${SECTIONS}[aria-current=true]`;
 
 /** Selector of the items of an open menu. */
-const MENU_ITEMS = ".ui-menu:popover-open .ui-menu-item";
+const MENU_ITEMS = ".ui-menu:popover-open :is(a, button)";
 
 /** Selector of the button that returns a deleted item. */
 const UNDO = "button[data-undo]";
@@ -79,6 +79,24 @@ export function focusedSection(): string | undefined {
     .section;
 }
 
+/** Tells whether a menu is open. */
+export function isMenuOpen(): boolean {
+  return findVisible(MENU_ITEMS).length > 0;
+}
+
+/**
+ * Returns the position of the next or the previous item of a menu.
+ *
+ * - starts from the nearest edge if no item has the focus
+ * - continues from the other edge after the last item in the direction
+ */
+export function stepInMenu(index: number, step: 1 | -1, count: number): number {
+  if (index === -1) {
+    return step === 1 ? 0 : count - 1;
+  }
+  return (index + step + count) % count;
+}
+
 /**
  * Moves the focus to the next or the previous item of the list that has it.
  *
@@ -90,12 +108,8 @@ export function focusedSection(): string | undefined {
 export function moveFocus(step: 1 | -1): void {
   const menu = findVisible(MENU_ITEMS);
   if (menu.length > 0) {
-    const item = menu.findIndex(
-      (element) => element === document.activeElement,
-    );
-    menu
-      .at(item === -1 && step === 1 ? 0 : (item + step) % menu.length)
-      ?.focus();
+    const current = menu.findIndex((item) => item === document.activeElement);
+    menu[stepInMenu(current, step, menu.length)].focus();
     return;
   }
   const bookmark = focusedBookmark();
@@ -111,9 +125,10 @@ export function moveFocus(step: 1 | -1): void {
   }
 }
 
-/** Moves the focus to the first or the last item of the list that has it. */
+/** Moves the focus to the first or the last item of the open menu or of the list that has it. */
 export function moveFocusToEdge(edge: "first" | "last"): void {
-  const items = findVisible(focusedSection() ? SECTIONS : BOOKMARKS);
+  const list = focusedSection() ? SECTIONS : BOOKMARKS;
+  const items = findVisible(isMenuOpen() ? MENU_ITEMS : list);
   items.at(edge === "first" ? 0 : -1)?.focus();
 }
 

@@ -9,7 +9,7 @@ import { useVisibleBookmarks } from "@/lib/visible-bookmarks";
 interface AddButtonProps {
   initial: Contents | null;
   initialSection: Section;
-  className: string;
+  className?: string;
   children: ReactNode;
 }
 
@@ -17,7 +17,7 @@ interface AddButtonProps {
 export function AddButton({
   initial,
   initialSection,
-  className,
+  className = "",
   children,
 }: AddButtonProps) {
   const { contents, query, bookmarks } = useVisibleBookmarks(

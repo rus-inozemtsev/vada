@@ -7,6 +7,7 @@ import {
   focusBookmarks,
   focusSearch,
   focusSections,
+  isMenuOpen,
   moveFocus,
   moveFocusToEdge,
 } from "@/lib/focus";
@@ -90,8 +91,10 @@ export function useShortcuts(actions: ShortcutActions): void {
             KeyF: actions.onAddFolder,
             ArrowDown: () => moveFocus(1),
             ArrowUp: () => moveFocus(-1),
-            ArrowLeft: () => focusSections() || actions.onShowSections(),
-            ArrowRight: focusBookmarks,
+            ...(!isMenuOpen() && {
+              ArrowLeft: () => focusSections() || actions.onShowSections(),
+              ArrowRight: focusBookmarks,
+            }),
             Home: () => moveFocusToEdge("first"),
             End: () => moveFocusToEdge("last"),
             Escape: actions.onEscape,

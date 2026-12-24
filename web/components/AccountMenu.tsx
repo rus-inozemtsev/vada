@@ -9,6 +9,7 @@ import { InstallButton } from "@/components/InstallButton";
 import { LanguageButtons } from "@/components/LanguageButtons";
 import { SignOutButton } from "@/components/SignOutButton";
 import { docsUrl } from "@/lib/docs";
+import { DOWNLOAD_URL } from "@/lib/download";
 import {
   ACCOUNT_PATH,
   type Locale,
@@ -26,7 +27,8 @@ interface AccountMenuProps {
 
 /** Menu with the account, the settings, the keys, the installation, the documentation and the languages. */
 export function AccountMenu({ locale, isSignedIn }: AccountMenuProps) {
-  const { docs, languages, manager, device, signIn } = messages[locale];
+  const { docs, download, languages, manager, device, signIn } =
+    messages[locale];
   return (
     <div id={ACCOUNT_MENU} popover="auto" className={MENU}>
       <AccountGate isSignedIn={isSignedIn} audience="user">
@@ -46,6 +48,9 @@ export function AccountMenu({ locale, isSignedIn }: AccountMenuProps) {
         <span className="mr-auto">{manager.shortcuts}</span>
         <Keys className={HINT}>?</Keys>
       </ActionButton>
+      <a href={DOWNLOAD_URL} className="ui-menu-item md:hidden">
+        {download}
+      </a>
       <InstallButton label={device.install} />
       <a href={docsUrl(locale)} className="ui-menu-item">
         {docs}
@@ -53,6 +58,9 @@ export function AccountMenu({ locale, isSignedIn }: AccountMenuProps) {
       <a href={localePath(locale)} className="ui-menu-item">
         {manager.about}
       </a>
+      <div className="my-1.5 border-t border-line px-3 pt-2.5 pb-1">
+        <LanguageButtons current={locale} label={languages} />
+      </div>
       <AccountGate isSignedIn={isSignedIn} audience="user">
         <SignOutButton
           label={manager.signOut}
@@ -61,9 +69,6 @@ export function AccountMenu({ locale, isSignedIn }: AccountMenuProps) {
           className="ui-menu-item"
         />
       </AccountGate>
-      <div className="mt-1.5 border-t border-line px-3 pt-2.5 pb-1.5">
-        <LanguageButtons current={locale} label={languages} />
-      </div>
     </div>
   );
 }

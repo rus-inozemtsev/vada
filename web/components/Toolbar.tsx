@@ -24,13 +24,13 @@ interface ToolbarProps {
 export function Toolbar({ texts, children, ...data }: ToolbarProps) {
   return (
     <div
-      data-tauri-drag-region
+      data-tauri-drag-region="deep"
       className="flex h-11 shrink-0 items-center gap-3 border-line px-4 md:h-bar md:border-b"
     >
       <SectionHeading {...data} texts={texts} />
       <div className="ml-auto flex shrink-0 items-center gap-4 max-md:hidden">
         {children}
-        <AddButton {...data} className="">
+        <AddButton {...data}>
           <Icon name="add" />
           {texts.add}
         </AddButton>

@@ -15,7 +15,7 @@ interface SettingsDialogProps {
   isSignedIn: boolean;
 }
 
-/** Window with the state of the synchronization and the data of this browser. */
+/** Window with the state of the synchronization, the theme and the data of this browser. */
 export function SettingsDialog({ locale, isSignedIn }: SettingsDialogProps) {
   const { manager: texts, device, signIn } = messages[locale];
   return (

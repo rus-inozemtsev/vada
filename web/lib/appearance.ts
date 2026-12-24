@@ -16,10 +16,14 @@ import {
 /** Callbacks that run after the user chooses a theme. */
 const listeners = new Set<() => void>();
 
-/** Returns the stored theme, or the default one. */
+/** Returns the stored theme, or the default one if there is no theme or the storage is not available. */
 export function getTheme(): Theme {
-  const stored = localStorage.getItem(THEME_KEY);
-  return THEMES.find((theme) => theme === stored) ?? DEFAULT_THEME;
+  try {
+    const stored = localStorage.getItem(THEME_KEY);
+    return THEMES.find((theme) => theme === stored) ?? DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
 }
 
 /** Applies the colors of the theme to the document and to the browser interface around it. */
@@ -34,13 +38,22 @@ function applyTheme(): void {
     ?.setAttribute("content", THEME_COLORS[isLight ? "light" : "dark"]);
 }
 
-/** Saves the theme and applies it. */
-export function setTheme(theme: Theme): void {
-  localStorage.setItem(THEME_KEY, theme);
+/** Applies the stored theme and tells the listeners about it. */
+function showChoice(): void {
   applyTheme();
   for (const listener of listeners) {
     listener();
   }
+}
+
+/** Saves the theme and applies it. */
+export function setTheme(theme: Theme): void {
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch (error) {
+    console.error("Failed to save the theme:", error);
+  }
+  showChoice();
 }
 
 /** Calls the listener after every choice of a theme and returns a function that stops it. */
@@ -66,6 +79,6 @@ export function watchTheme(): () => void {
   const { signal } = controller;
   applyTheme();
   matchMedia(LIGHT_SCHEME).addEventListener("change", applyTheme, { signal });
-  window.addEventListener("storage", applyTheme, { signal });
+  window.addEventListener("storage", showChoice, { signal });
   return () => controller.abort();
 }

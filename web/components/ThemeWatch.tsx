@@ -1,3 +1,6 @@
+/**
+ * @see https://react.dev/reference/react/useEffect
+ */
 "use client";
 
 import { useEffect } from "react";

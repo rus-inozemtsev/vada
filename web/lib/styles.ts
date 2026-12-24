@@ -15,4 +15,4 @@ export const TOUCH_AREA =
 
 /** Styles of the menu of the account. It opens above the side panel, or under the header of a narrow screen. */
 export const MENU =
-  "ui-menu fixed inset-auto w-60 max-md:top-[calc(env(safe-area-inset-top)+3.25rem)] max-md:right-[calc(env(safe-area-inset-right)+1rem)] md:bottom-21 md:left-[calc(env(safe-area-inset-left)+0.5rem)]";
+  "ui-menu fixed inset-auto max-h-[calc(100dvh-env(safe-area-inset-top)-6.25rem)] w-60 overflow-y-auto overscroll-contain max-md:top-[calc(env(safe-area-inset-top)+3.25rem)] max-md:right-[calc(env(safe-area-inset-right)+1rem)] md:bottom-21 md:left-[calc(env(safe-area-inset-left)+0.5rem)]";

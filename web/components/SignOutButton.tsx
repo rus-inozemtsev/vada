@@ -33,7 +33,12 @@ export function SignOutButton({
   );
   return (
     <form action={submit}>
-      <button type="submit" disabled={isPending} className={className}>
+      <button
+        type="submit"
+        tabIndex={0}
+        disabled={isPending}
+        className={className}
+      >
         {label}
       </button>
       {hasFailed && (

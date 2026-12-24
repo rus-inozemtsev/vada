@@ -25,7 +25,12 @@ export function InstallButton({ label }: { label: string }) {
     dialog.showModal();
   };
   return (
-    <button type="button" onClick={install} className="ui-menu-item">
+    <button
+      type="button"
+      tabIndex={0}
+      onClick={install}
+      className="ui-menu-item"
+    >
       {label}
     </button>
   );
