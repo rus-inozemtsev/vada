@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "@/components/Icon";
 import { SectionButton } from "@/components/SectionButton";
 import type { DroppedItem } from "@/lib/drag";
 import type { Folder, Section } from "@/lib/types";
@@ -26,38 +27,30 @@ function FolderNode({ folder, ...tree }: FolderNodeProps) {
     ({ parentId }) => parentId === folder.id,
   );
   return (
-    <li>
-      <div className="flex items-center">
-        {hasChildren ? (
+    <li className="flex flex-col gap-px">
+      <div className="flex items-center gap-px">
+        <SectionButton
+          section={folder.id}
+          icon="folder"
+          label={folder.name}
+          isCurrent={tree.section === folder.id}
+          onSelect={() => tree.onSelect(folder.id)}
+          onDropItem={(item) => tree.onDropItem(item, folder.id)}
+        />
+        {hasChildren && (
           <button
             type="button"
             aria-expanded={isOpen}
             aria-label={folder.name}
             onClick={() => setIsOpen(!isOpen)}
-            className="grid size-6 shrink-0 place-items-center rounded text-muted hover:text-foreground"
+            className="grid size-8 shrink-0 place-items-center rounded-lg text-muted outline-none hover:bg-line/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-foreground/40 focus-visible:ring-inset pointer-coarse:size-11"
           >
-            <svg
-              viewBox="0 0 10 10"
-              aria-hidden="true"
-              className={`size-2.5 fill-none stroke-current stroke-2 ${isOpen ? "rotate-90" : ""}`}
-            >
-              <path d="M3 1l4 4-4 4" />
-            </svg>
+            <Icon name="chevron" className={isOpen ? "rotate-90" : ""} />
           </button>
-        ) : (
-          <span className="w-6 shrink-0" />
         )}
-        <SectionButton
-          section={folder.id}
-          isCurrent={tree.section === folder.id}
-          onSelect={() => tree.onSelect(folder.id)}
-          onDropItem={(item) => tree.onDropItem(item, folder.id)}
-        >
-          {folder.name}
-        </SectionButton>
       </div>
       {hasChildren && isOpen && (
-        <div className="pl-4">
+        <div className="ml-4 border-l border-line pl-1.5">
           <FolderTree {...tree} parentId={folder.id} />
         </div>
       )}
@@ -68,7 +61,7 @@ function FolderNode({ folder, ...tree }: FolderNodeProps) {
 /** List of the folders of one parent with their subfolders. */
 export function FolderTree({ parentId = null, ...tree }: FolderTreeProps) {
   return (
-    <ul>
+    <ul className="flex flex-col gap-px">
       {tree.folders
         .filter((folder) => folder.parentId === parentId)
         .map((folder) => (

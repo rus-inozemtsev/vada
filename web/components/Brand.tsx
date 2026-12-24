@@ -12,7 +12,7 @@ export function Brand({ locale }: { locale: Locale }) {
     <span className="inline-flex items-center gap-2">
       <Link
         href={LOCALES[locale]}
-        className="inline-flex items-center gap-2.5 font-heading text-xl font-semibold tracking-tight"
+        className="inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight"
       >
         <Waves className="size-8" />
         Vada

@@ -9,10 +9,18 @@ interface ManagerMessages {
   address: string;
   all: string;
   cancel: string;
+  clearSearch: string;
   deleteBookmark: string;
+  deleteBookmarkHint: string;
   deleteFolder: string;
+  deleteFolderHint: string;
+  emptyFolder: string;
+  emptyFolderHint: string;
+  emptyHint: string;
+  emptyTitle: string;
+  notFound: string;
+  notFoundHint: string;
   edit: string;
-  empty: string;
   exists: string;
   failed: string;
   folder: string;
@@ -32,7 +40,6 @@ interface ManagerMessages {
   name: string;
   newFolder: string;
   noFolder: string;
-  notFound: string;
   parent: string;
   remove: string;
   save: string;
@@ -115,11 +122,19 @@ export const messages: Record<Locale, Messages> = {
       address: "Адрас",
       all: "Усе закладкі",
       cancel: "Скасаваць",
-      deleteBookmark: "Выдаліць закладку? Вярнуць яе будзе нельга.",
-      deleteFolder:
-        "Выдаліць папку? Закладкі і папкі з яе пяройдуць на ўзровень вышэй.",
+      clearSearch: "Ачысціць пошук",
+      deleteBookmark: "Выдаліць закладку?",
+      deleteBookmarkHint: "Вярнуць яе будзе нельга.",
+      deleteFolder: "Выдаліць папку?",
+      deleteFolderHint: "Закладкі і папкі з яе пяройдуць на ўзровень вышэй.",
+      emptyFolder: "Тут пакуль пуста",
+      emptyFolderHint: "Дадайце закладку або перацягніце яе сюды са спіса.",
+      emptyHint:
+        "Дадайце першую старонку ўручную або ўсталюйце праграму для Mac: яна захоўвае адкрытую старонку па ⌃⌥⌘L.",
+      emptyTitle: "Тут будуць вашы закладкі",
+      notFound: "Нічога не знайшлося",
+      notFoundHint: "Паспрабуйце іншае слова з назвы або адраса.",
       edit: "Змяніць",
-      empty: "Тут пакуль пуста.",
       exists: "Такая закладка ўжо ёсць.",
       failed: "Не атрымалася. Паспрабуйце яшчэ раз.",
       folder: "Папка",
@@ -138,7 +153,6 @@ export const messages: Record<Locale, Messages> = {
       name: "Назва",
       newFolder: "Новая папка",
       noFolder: "Без папкі",
-      notFound: "Нічога не знайшлося.",
       parent: "Унутры папкі",
       remove: "Выдаліць",
       save: "Захаваць",
@@ -201,11 +215,19 @@ export const messages: Record<Locale, Messages> = {
       address: "Адрес",
       all: "Все закладки",
       cancel: "Отмена",
-      deleteBookmark: "Удалить закладку? Вернуть её будет нельзя.",
-      deleteFolder:
-        "Удалить папку? Закладки и папки из неё перейдут на уровень выше.",
+      clearSearch: "Очистить поиск",
+      deleteBookmark: "Удалить закладку?",
+      deleteBookmarkHint: "Вернуть её будет нельзя.",
+      deleteFolder: "Удалить папку?",
+      deleteFolderHint: "Закладки и папки из неё перейдут на уровень выше.",
+      emptyFolder: "Здесь пока пусто",
+      emptyFolderHint: "Добавьте закладку или перетащите её сюда из списка.",
+      emptyHint:
+        "Добавьте первую страницу вручную или установите приложение для Mac: оно сохраняет открытую страницу по ⌃⌥⌘L.",
+      emptyTitle: "Здесь будут ваши закладки",
+      notFound: "Ничего не нашлось",
+      notFoundHint: "Попробуйте другое слово из названия или адреса.",
       edit: "Изменить",
-      empty: "Здесь пока пусто.",
       exists: "Такая закладка уже есть.",
       failed: "Не получилось. Попробуйте ещё раз.",
       folder: "Папка",
@@ -224,7 +246,6 @@ export const messages: Record<Locale, Messages> = {
       name: "Название",
       newFolder: "Новая папка",
       noFolder: "Без папки",
-      notFound: "Ничего не нашлось.",
       parent: "Внутри папки",
       remove: "Удалить",
       save: "Сохранить",
@@ -287,11 +308,19 @@ export const messages: Record<Locale, Messages> = {
       address: "Address",
       all: "All bookmarks",
       cancel: "Cancel",
-      deleteBookmark: "Delete this bookmark? You cannot undo this.",
-      deleteFolder:
-        "Delete this folder? Its bookmarks and folders will move one level up.",
+      clearSearch: "Clear the search",
+      deleteBookmark: "Delete this bookmark?",
+      deleteBookmarkHint: "You cannot undo this.",
+      deleteFolder: "Delete this folder?",
+      deleteFolderHint: "Its bookmarks and folders will move one level up.",
+      emptyFolder: "Nothing here yet",
+      emptyFolderHint: "Add a bookmark or drag one here from the list.",
+      emptyHint:
+        "Add the first page by hand, or get the Mac app: it saves the open page with ⌃⌥⌘L.",
+      emptyTitle: "Your bookmarks will be here",
+      notFound: "Nothing found",
+      notFoundHint: "Try another word from the title or the address.",
       edit: "Edit",
-      empty: "Nothing here yet.",
       exists: "This bookmark already exists.",
       failed: "Something went wrong. Please try again.",
       folder: "Folder",
@@ -310,7 +339,6 @@ export const messages: Record<Locale, Messages> = {
       name: "Name",
       newFolder: "New folder",
       noFolder: "No folder",
-      notFound: "Nothing found.",
       parent: "Inside folder",
       remove: "Delete",
       save: "Save",

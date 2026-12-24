@@ -24,10 +24,19 @@ const LINK_CLASS =
  * - shows links to the Mac app, to the legal pages and to the GitHub account
  * - shows the years of the product
  */
-export function Footer({ locale }: { locale: Locale }) {
+export function Footer({
+  locale,
+  isCompact = false,
+}: {
+  locale: Locale;
+  /** Uses the small font of the bookmark manager. */
+  isCompact?: boolean;
+}) {
   const year = new Date().getFullYear();
   return (
-    <footer className="flex flex-col gap-4 text-base text-muted lg:flex-row lg:items-baseline lg:gap-5">
+    <footer
+      className={`flex flex-col gap-4 text-muted lg:flex-row lg:items-baseline lg:gap-5 ${isCompact ? "text-xs" : "text-base"}`}
+    >
       <p>
         <Link href={LOCALES[locale]} className={LINK_CLASS}>
           {messages[locale].title}

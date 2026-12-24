@@ -5,7 +5,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Messages } from "@/lib/messages";
-import { PRIMARY_BUTTON } from "@/lib/styles";
+import { ACTION_BUTTON, KEY } from "@/lib/styles";
 
 /** Properties of the list of keys. */
 interface ShortcutsDialogProps {
@@ -42,23 +42,21 @@ export function ShortcutsDialog({ texts, onClose }: ShortcutsDialogProps) {
       ref={ref}
       onClose={onClose}
       aria-label={texts.shortcuts}
-      className="m-auto w-full max-w-md rounded-2xl bg-background p-6 text-foreground backdrop:bg-foreground/30"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-background p-5 text-sm text-foreground shadow-xl backdrop:bg-foreground/30 sm:p-6"
     >
-      <h2 className="text-2xl">{texts.shortcuts}</h2>
+      <h2 className="text-lg">{texts.shortcuts}</h2>
       <dl className="my-5 grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-2.5">
         {rows.map(([key, action]) => (
           <div key={key} className="contents">
             <dt>
-              <kbd className="rounded-md border border-line bg-white px-2 py-0.5 font-heading text-sm font-semibold">
-                {key}
-              </kbd>
+              <kbd className={KEY}>{key}</kbd>
             </dt>
             <dd>{action}</dd>
           </div>
         ))}
       </dl>
       <form method="dialog">
-        <button type="submit" className={PRIMARY_BUTTON}>
+        <button type="submit" className={ACTION_BUTTON}>
           {keys.done}
         </button>
       </form>

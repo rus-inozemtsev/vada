@@ -1,8 +1,13 @@
+/**
+ * @see https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Intl/DateTimeFormat
+ * @see https://tailwindcss.com/docs/hover-focus-and-other-states#styling-based-on-parent-state
+ */
 "use client";
 
+import { IconButton } from "@/components/IconButton";
 import { startDrag } from "@/lib/drag";
+import type { Locale } from "@/lib/locales";
 import type { Messages } from "@/lib/messages";
-import { TEXT_BUTTON } from "@/lib/styles";
 import type { Bookmark } from "@/lib/types";
 
 /** Properties of the bookmark row. */
@@ -10,50 +15,71 @@ interface BookmarkRowProps {
   bookmark: Bookmark;
   /** Name of the folder to show next to the address. */
   folderName?: string;
+  locale: Locale;
   texts: Messages["manager"];
   onEdit: () => void;
   onRemove: () => void;
+}
+
+/** Formats a date without the year if it is the current one. */
+function formatDate(value: string | number, locale: Locale): string {
+  const date = new Date(value);
+  const isCurrentYear = date.getFullYear() === new Date().getFullYear();
+  return date.toLocaleDateString(locale, {
+    day: "numeric",
+    month: "short",
+    year: isCurrentYear ? undefined : "numeric",
+  });
 }
 
 /** Bookmark with its address and actions. It can be dragged to a folder. */
 export function BookmarkRow({
   bookmark,
   folderName,
+  locale,
   texts,
   onEdit,
   onRemove,
 }: BookmarkRowProps) {
+  const host = new URL(bookmark.url).hostname.replace(/^www\./, "");
   return (
     <li
       draggable
       onDragStart={(event) =>
         startDrag(event, { kind: "bookmark", id: bookmark.id })
       }
-      className="flex flex-wrap items-baseline gap-x-5 gap-y-1 border-b border-line py-3"
+      className="group relative flex items-center gap-3 rounded-lg px-3 py-2 focus-within:bg-hover/70 hover:bg-hover/70"
     >
-      <div className="min-w-0 flex-1 basis-64">
+      <span
+        aria-hidden="true"
+        className="grid size-9 shrink-0 place-items-center rounded-lg border border-line bg-white font-semibold text-danger uppercase"
+      >
+        {host[0]}
+      </span>
+      <div className="min-w-0 flex-1">
         <a
           href={bookmark.url}
           data-bookmark={bookmark.id}
           target="_blank"
           rel="noopener noreferrer"
           draggable={false}
-          className="block truncate rounded outline-none hover:text-danger focus-visible:text-danger focus-visible:ring-2 focus-visible:ring-foreground/30"
+          className="block truncate font-medium outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-foreground/40 focus-visible:after:ring-inset"
         >
           {bookmark.title}
         </a>
-        <p className="truncate text-base text-muted">
-          {new URL(bookmark.url).hostname}
+        <p className="truncate text-muted">
+          {host}
           {folderName && ` · ${folderName}`}
         </p>
       </div>
-      <div className="flex gap-4 text-muted">
-        <button type="button" onClick={onEdit} className={TEXT_BUTTON}>
-          {texts.edit}
-        </button>
-        <button type="button" onClick={onRemove} className={TEXT_BUTTON}>
-          {texts.remove}
-        </button>
+      <div className="relative grid shrink-0 items-center justify-items-end *:[grid-area:1/1]">
+        <time className="text-xs text-muted tabular-nums group-focus-within:invisible group-hover:invisible max-sm:hidden pointer-coarse:hidden">
+          {formatDate(bookmark.createdAt, locale)}
+        </time>
+        <div className="flex opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
+          <IconButton icon="edit" label={texts.edit} onClick={onEdit} />
+          <IconButton icon="remove" label={texts.remove} onClick={onRemove} />
+        </div>
       </div>
     </li>
   );

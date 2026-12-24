@@ -13,11 +13,15 @@ import {
 } from "react";
 import { ApiError } from "@/lib/api";
 import { errorText, type Messages } from "@/lib/messages";
-import { PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
+import { ACTION_BUTTON, DANGER_BUTTON, QUIET_BUTTON } from "@/lib/styles";
 
 /** Properties of the dialog. */
 interface DialogProps {
   title: string;
+  /** Text of the main button. Without it the button says that the form is saved. */
+  submitLabel?: string;
+  /** Whether the form deletes something. */
+  isDangerous?: boolean;
   texts: Messages["manager"];
   onSubmit: (data: FormData) => Promise<void>;
   onClose: () => void;
@@ -27,6 +31,8 @@ interface DialogProps {
 /** Modal form that closes after a successful submission and shows an error otherwise. */
 export function Dialog({
   title,
+  submitLabel,
+  isDangerous = false,
   texts,
   onSubmit,
   onClose,
@@ -57,31 +63,35 @@ export function Dialog({
       ref={ref}
       onClose={onClose}
       aria-label={title}
-      className="m-auto w-full max-w-md rounded-2xl bg-background p-6 text-foreground backdrop:bg-foreground/30"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-background p-5 text-sm text-foreground shadow-xl backdrop:bg-foreground/30 sm:p-6"
     >
       <form
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           const data = new FormData(event.currentTarget);
           startTransition(() => submit(data));
         }}
       >
-        <h2 className="text-2xl">{title}</h2>
+        <h2 className="text-lg">{title}</h2>
         {children}
         {error && (
           <p role="alert" className="text-danger">
             {error}
           </p>
         )}
-        <div className="flex items-center gap-5">
-          <button type="submit" disabled={isPending} className={PRIMARY_BUTTON}>
-            {texts.save}
+        <div className="mt-2 flex items-center gap-2">
+          <button
+            type="submit"
+            disabled={isPending}
+            className={`${ACTION_BUTTON} ${isDangerous ? DANGER_BUTTON : ""}`}
+          >
+            {submitLabel ?? texts.save}
           </button>
           <button
             type="button"
             onClick={() => ref.current?.close()}
-            className={TEXT_BUTTON}
+            className={QUIET_BUTTON}
           >
             {texts.cancel}
           </button>

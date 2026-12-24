@@ -7,10 +7,11 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { DOWNLOAD_URL } from "@/lib/download";
 import { ABOUT_PAGE, type Locale, localePath } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { TEXT_BUTTON } from "@/lib/styles";
+import { QUIET_BUTTON } from "@/lib/styles";
 import type { Account } from "@/lib/types";
 
 /** Styles of a menu item. */
@@ -25,14 +26,15 @@ interface AccountMenuProps {
   onSignOut: () => void;
 }
 
-/** Name of the signed-in user that opens a menu with the account page, the Mac app, the landing page and the sign-out. */
+/** Name of the signed-in user that opens a menu with the account page, the Mac app, the landing page, the sign-out and the languages. */
 export function AccountMenu({
   locale,
   account,
   accountUrl,
   onSignOut,
 }: AccountMenuProps) {
-  const { download, manager: texts } = messages[locale];
+  const { download, languages, manager: texts } = messages[locale];
+  const name = account.name?.trim() || account.email || texts.account;
   const ref = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -57,11 +59,17 @@ export function AccountMenu({
   return (
     <details ref={ref} className="relative">
       <summary
-        className={`max-w-48 cursor-pointer list-none truncate [&::-webkit-details-marker]:hidden ${TEXT_BUTTON}`}
+        className={`max-w-56 cursor-pointer list-none [&::-webkit-details-marker]:hidden ${QUIET_BUTTON}`}
       >
-        {account.name?.trim() || account.email || texts.account}
+        <span
+          aria-hidden="true"
+          className="grid size-6 shrink-0 place-items-center rounded-full bg-danger text-xs font-semibold text-background uppercase"
+        >
+          {name[0]}
+        </span>
+        <span className="truncate max-sm:sr-only">{name}</span>
       </summary>
-      <div className="absolute right-0 z-10 mt-2 w-max min-w-40 rounded-xl border border-line bg-background p-1.5 shadow-lg">
+      <div className="absolute right-0 z-20 mt-1 w-max min-w-48 rounded-xl border border-line bg-background p-1.5 shadow-lg">
         <a href={accountUrl} className={ITEM}>
           {texts.account}
         </a>
@@ -74,6 +82,9 @@ export function AccountMenu({
         <button type="button" onClick={onSignOut} className={ITEM}>
           {texts.signOut}
         </button>
+        <div className="mt-1.5 border-t border-line px-3 pt-2.5 pb-1.5">
+          <LanguageSwitcher current={locale} label={languages} />
+        </div>
       </div>
     </details>
   );

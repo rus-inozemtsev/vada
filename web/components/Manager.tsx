@@ -3,7 +3,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import useSWR from "swr";
 import {
   BookmarkDialog,
@@ -12,12 +12,17 @@ import {
 import { AccountMenu } from "@/components/AccountMenu";
 import { BookmarkRow } from "@/components/BookmarkRow";
 import { Brand } from "@/components/Brand";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { EmptyState } from "@/components/EmptyState";
 import { FolderDialog, type FolderValues } from "@/components/FolderDialog";
 import { FolderTree } from "@/components/FolderTree";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { Icon } from "@/components/Icon";
+import { IconButton } from "@/components/IconButton";
 import { ShortcutsDialog } from "@/components/ShortcutsDialog";
 import { SectionButton } from "@/components/SectionButton";
+import { Waves } from "@/components/Waves";
 import { ApiError, load, send } from "@/lib/api";
+import { DOWNLOAD_URL } from "@/lib/download";
 import type { DroppedItem } from "@/lib/drag";
 import {
   focusAfterRemoval,
@@ -27,7 +32,7 @@ import {
 } from "@/lib/focus";
 import type { Locale } from "@/lib/locales";
 import { errorText, messages } from "@/lib/messages";
-import { FIELD, PRIMARY_BUTTON, TEXT_BUTTON } from "@/lib/styles";
+import { ACTION_BUTTON, FIELD, KEY, QUIET_BUTTON } from "@/lib/styles";
 import type { Account, Bookmark, Folder, Section } from "@/lib/types";
 import { useBookmarks } from "@/lib/use-bookmarks";
 import { useDebounced } from "@/lib/use-debounced";
@@ -40,6 +45,12 @@ const SEARCH_DELAY = 250;
 type Form =
   | { kind: "bookmark"; bookmark?: Bookmark }
   | { kind: "folder"; folder?: Folder }
+  | {
+      kind: "removal";
+      title: string;
+      text: string;
+      onConfirm: () => Promise<void>;
+    }
   | { kind: "shortcuts" };
 
 /** Properties of the bookmark manager. */
@@ -48,6 +59,7 @@ interface ManagerProps {
   account: Account;
   initialFolders: Folder[];
   accountUrl: string;
+  footer: ReactNode;
 }
 
 /** Bookmarks of the user with the folder tree and the search. */
@@ -56,6 +68,7 @@ export function Manager({
   account,
   initialFolders,
   accountUrl,
+  footer,
 }: ManagerProps) {
   const texts = messages[locale].manager;
   const [selected, setSelected] = useState<Section>("all");
@@ -135,25 +148,33 @@ export function Manager({
     }
   };
 
-  const removeBookmark = (bookmark: Bookmark) => {
-    if (window.confirm(texts.deleteBookmark)) {
-      const moveFocus = focusAfterRemoval(bookmark.id);
-      void run(async () => {
-        await send("DELETE", `/api/bookmarks/${bookmark.id}`);
-        moveFocus();
-      });
-    }
+  const removeBookmark = ({ id }: Bookmark) => {
+    const moveFocus = focusAfterRemoval(id);
+    setForm({
+      kind: "removal",
+      title: texts.deleteBookmark,
+      text: texts.deleteBookmarkHint,
+      onConfirm: async () => {
+        await send("DELETE", `/api/bookmarks/${id}`);
+        await refresh();
+        setTimeout(moveFocus);
+      },
+    });
   };
 
-  const removeFolder = (removed: Folder) => {
-    if (window.confirm(texts.deleteFolder)) {
-      void run(async () => {
-        await send("DELETE", `/api/folders/${removed.id}`);
-        const next = removed.parentId ?? "all";
+  const removeFolder = ({ id, parentId }: Folder) => {
+    setForm({
+      kind: "removal",
+      title: texts.deleteFolder,
+      text: texts.deleteFolderHint,
+      onConfirm: async () => {
+        await send("DELETE", `/api/folders/${id}`);
+        const next = parentId ?? "all";
         select(next);
-        focusSection(next);
-      });
-    }
+        await refresh();
+        setTimeout(() => focusSection(next));
+      },
+    });
   };
 
   const drop = ({ kind, id }: DroppedItem, folderId: string | null) => {
@@ -192,130 +213,206 @@ export function Manager({
     onShowHelp: () => setForm({ kind: "shortcuts" }),
   });
 
-  return (
-    <div className="mx-auto w-full max-w-5xl flex-1 px-6 py-6">
-      <header className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <span className="mr-auto">
-          <Brand locale={locale} />
-        </span>
-        <LanguageSwitcher current={locale} label={messages[locale].languages} />
-        <AccountMenu
-          locale={locale}
-          account={account}
-          accountUrl={accountUrl}
-          onSignOut={signOut}
-        />
-      </header>
+  const isEmpty = list.bookmarks.length === 0 && !list.hasError;
+  const isLibraryEmpty =
+    isEmpty && !list.isLoading && !query && section === "all";
 
-      <div className="mt-10 grid gap-x-12 gap-y-6 md:grid-cols-[15rem_minmax(0,1fr)]">
-        <aside>
+  const menu = (
+    <AccountMenu
+      locale={locale}
+      account={account}
+      accountUrl={accountUrl}
+      onSignOut={signOut}
+    />
+  );
+
+  const addButton = (
+    <button
+      type="button"
+      onClick={() => setForm({ kind: "bookmark" })}
+      className={ACTION_BUTTON}
+    >
+      <Icon name="add" />
+      {texts.addBookmark}
+    </button>
+  );
+
+  const tree = (
+    <>
+      <div className="flex flex-col gap-px">
+        <SectionButton
+          section="all"
+          icon="all"
+          label={texts.all}
+          isCurrent={!query && section === "all"}
+          onSelect={() => select("all")}
+        />
+        <SectionButton
+          section="none"
+          icon="bookmark"
+          label={texts.noFolder}
+          isCurrent={!query && section === "none"}
+          onSelect={() => select("none")}
+          onDropItem={(item) => drop(item, null)}
+        />
+      </div>
+      <div className="mt-5 mb-1 flex items-center justify-between pl-2">
+        <h2 className="text-xs font-semibold tracking-normal text-muted">
+          {texts.folders}
+        </h2>
+        <IconButton
+          icon="add"
+          label={folder ? texts.subfolder : texts.newFolder}
+          onClick={() => setForm({ kind: "folder" })}
+        />
+      </div>
+      <FolderTree
+        folders={folders}
+        section={query ? "" : section}
+        onSelect={select}
+        onDropItem={drop}
+      />
+      {folders.length === 0 && (
+        <button
+          type="button"
+          onClick={() => setForm({ kind: "folder" })}
+          className={`self-start ${QUIET_BUTTON}`}
+        >
+          {texts.newFolder}
+        </button>
+      )}
+    </>
+  );
+
+  return (
+    <div className="flex min-h-svh text-sm">
+      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-line bg-hover/40 md:flex">
+        <div className="flex h-16 shrink-0 items-center px-4">
+          <Brand locale={locale} />
+        </div>
+        <nav
+          aria-label={texts.folders}
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 pb-4"
+        >
+          {tree}
+        </nav>
+        <div className="flex flex-col border-t border-line p-2">
+          <a href={DOWNLOAD_URL} className={QUIET_BUTTON}>
+            <Icon name="download" />
+            {messages[locale].download}
+          </a>
           <button
             type="button"
-            aria-expanded={isTreeOpen}
-            onClick={() => setIsTreeOpen(!isTreeOpen)}
-            className={`md:hidden ${TEXT_BUTTON}`}
+            aria-keyshortcuts="?"
+            onClick={() => setForm({ kind: "shortcuts" })}
+            className={QUIET_BUTTON}
           >
-            {texts.folders}
+            <Icon name="keyboard" />
+            {texts.shortcuts}
+            <kbd className={`ml-auto ${KEY}`}>?</kbd>
           </button>
-          <nav
-            aria-label={texts.folders}
-            className={`mt-3 flex-col gap-4 md:mt-0 md:flex ${isTreeOpen ? "flex" : "hidden"}`}
-          >
-            <div className="flex flex-col">
-              <SectionButton
-                section="all"
-                isCurrent={!query && section === "all"}
-                onSelect={() => select("all")}
-              >
-                {texts.all}
-              </SectionButton>
-              <SectionButton
-                section="none"
-                isCurrent={!query && section === "none"}
-                onSelect={() => select("none")}
-                onDropItem={(item) => drop(item, null)}
-              >
-                {texts.noFolder}
-              </SectionButton>
-            </div>
-            <FolderTree
-              folders={folders}
-              section={query ? "" : section}
-              onSelect={select}
-              onDropItem={drop}
-            />
-            <button
-              type="button"
-              onClick={() => setForm({ kind: "folder" })}
-              className={`ml-2.5 self-start ${TEXT_BUTTON}`}
-            >
-              {folder ? texts.subfolder : texts.newFolder}
-            </button>
-            <button
-              type="button"
-              aria-keyshortcuts="?"
-              onClick={() => setForm({ kind: "shortcuts" })}
-              className={`ml-2.5 hidden self-start text-muted md:block ${TEXT_BUTTON}`}
-            >
-              {texts.shortcuts}
-            </button>
-          </nav>
-        </aside>
+        </div>
+      </aside>
 
-        <main className="flex min-w-0 flex-col gap-6">
-          <div className="flex gap-3">
-            <input
-              type="search"
-              data-search
-              aria-keyshortcuts="/"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder={texts.search}
-              aria-label={texts.search}
-              maxLength={200}
-              className={FIELD}
-            />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-10 border-b border-line bg-background">
+          <div className="flex items-center justify-between px-4 pt-3 md:hidden">
+            <Brand locale={locale} />
+            {menu}
+          </div>
+          <div className="flex h-16 items-center gap-2 px-4 md:px-6">
+            <div className="relative min-w-0 flex-1 md:max-w-xl">
+              <Icon
+                name="search"
+                className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
+              />
+              <input
+                type="search"
+                data-search
+                aria-keyshortcuts="/"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder={texts.search}
+                aria-label={texts.search}
+                maxLength={200}
+                className={`peer pl-9 ${FIELD}`}
+              />
+              <kbd
+                aria-hidden="true"
+                className={`pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 text-muted peer-focus:hidden peer-placeholder-shown:lg:block ${KEY}`}
+              >
+                /
+              </kbd>
+            </div>
             <button
               type="button"
               onClick={() => setForm({ kind: "bookmark" })}
-              className={PRIMARY_BUTTON}
+              className={ACTION_BUTTON}
             >
-              {texts.add}
+              <Icon name="add" />
+              <span className="max-sm:sr-only">{texts.add}</span>
             </button>
+            <div className="ml-auto hidden md:block">{menu}</div>
+          </div>
+        </header>
+
+        <main className="flex w-full max-w-4xl flex-1 flex-col px-1 py-4 md:px-3">
+          <div className="px-3 md:hidden">
+            <button
+              type="button"
+              aria-expanded={isTreeOpen}
+              onClick={() => setIsTreeOpen(!isTreeOpen)}
+              className="flex h-11 w-full items-center gap-2 rounded-lg border border-line px-3 outline-none focus-visible:border-foreground"
+            >
+              <Icon name="folder" className="text-danger" />
+              <span className="truncate font-semibold">{heading}</span>
+              <Icon
+                name="chevron"
+                className={`ml-auto text-muted ${isTreeOpen ? "-rotate-90" : "rotate-90"}`}
+              />
+            </button>
+            {isTreeOpen && (
+              <nav
+                aria-label={texts.folders}
+                className="mt-2 flex flex-col rounded-lg border border-line bg-hover/40 p-2"
+              >
+                {tree}
+              </nav>
+            )}
           </div>
 
-          {!query && (
-            <div className="flex flex-wrap items-baseline gap-x-5 gap-y-2">
-              <h1 className="mr-auto min-w-0 truncate text-3xl">{heading}</h1>
+          {!query && (folder || !isLibraryEmpty) && (
+            <div
+              className={`h-10 items-center px-3 ${folder ? "flex" : "hidden md:flex"}`}
+            >
+              <h1 className="min-w-0 truncate text-xl max-md:sr-only">
+                {heading}
+              </h1>
               {folder && (
-                <>
-                  <button
-                    type="button"
+                <div className="ml-auto flex">
+                  <IconButton
+                    icon="edit"
+                    label={texts.edit}
                     onClick={() => setForm({ kind: "folder", folder })}
-                    className={TEXT_BUTTON}
-                  >
-                    {texts.edit}
-                  </button>
-                  <button
-                    type="button"
+                  />
+                  <IconButton
+                    icon="remove"
+                    label={texts.remove}
                     onClick={() => removeFolder(folder)}
-                    className={TEXT_BUTTON}
-                  >
-                    {texts.remove}
-                  </button>
-                </>
+                  />
+                </div>
               )}
             </div>
           )}
 
           {(notice || list.hasError) && (
-            <p role="status" className="text-danger">
+            <p role="status" className="mx-3 my-2 text-danger">
               {notice || texts.failed}
             </p>
           )}
 
-          {list.bookmarks.length > 0 ? (
-            <ul className="border-t border-line">
+          {list.bookmarks.length > 0 && (
+            <ul className="mt-1 flex flex-col gap-px">
               {list.bookmarks.map((bookmark) => (
                 <BookmarkRow
                   key={bookmark.id}
@@ -325,22 +422,58 @@ export function Manager({
                       ? folders.find(({ id }) => id === bookmark.folderId)?.name
                       : undefined
                   }
+                  locale={locale}
                   texts={texts}
                   onEdit={() => setForm({ kind: "bookmark", bookmark })}
                   onRemove={() => removeBookmark(bookmark)}
                 />
               ))}
             </ul>
-          ) : (
-            !list.hasError && (
-              <p className="text-muted">
-                {list.isLoading
-                  ? texts.loading
-                  : query
-                    ? texts.notFound
-                    : texts.empty}
-              </p>
-            )
+          )}
+          {isEmpty && list.isLoading && (
+            <p role="status" className="px-3 py-2 text-muted">
+              {texts.loading}
+            </p>
+          )}
+          {isEmpty && !list.isLoading && query && (
+            <EmptyState
+              picture={<Icon name="search" className="size-8" />}
+              title={texts.notFound}
+              text={texts.notFoundHint}
+            >
+              <button
+                type="button"
+                onClick={() => setSearch("")}
+                className={QUIET_BUTTON}
+              >
+                {texts.clearSearch}
+              </button>
+            </EmptyState>
+          )}
+          {isLibraryEmpty && (
+            <EmptyState
+              picture={<Waves className="size-20" />}
+              title={texts.emptyTitle}
+              text={texts.emptyHint}
+            >
+              {addButton}
+              <a
+                href={DOWNLOAD_URL}
+                className={`max-sm:hidden ${QUIET_BUTTON}`}
+              >
+                <Icon name="download" />
+                {messages[locale].download}
+              </a>
+            </EmptyState>
+          )}
+          {isEmpty && !list.isLoading && !query && !isLibraryEmpty && (
+            <EmptyState
+              picture={<Icon name="folder" className="size-8" />}
+              title={texts.emptyFolder}
+              text={texts.emptyFolderHint}
+            >
+              {addButton}
+            </EmptyState>
           )}
 
           {list.hasMore && (
@@ -348,14 +481,24 @@ export function Manager({
               type="button"
               disabled={list.isValidating}
               onClick={list.showMore}
-              className={`self-start ${TEXT_BUTTON}`}
+              className={`mx-auto mt-3 ${QUIET_BUTTON}`}
             >
               {texts.more}
             </button>
           )}
         </main>
+        <div className="border-t border-line px-4 py-4 md:px-6">{footer}</div>
       </div>
 
+      {form?.kind === "removal" && (
+        <ConfirmDialog
+          title={form.title}
+          text={form.text}
+          texts={texts}
+          onConfirm={form.onConfirm}
+          onClose={() => setForm(null)}
+        />
+      )}
       {form?.kind === "bookmark" && (
         <BookmarkDialog
           texts={texts}

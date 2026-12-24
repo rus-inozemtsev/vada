@@ -13,11 +13,12 @@
   --color-line: var(--color-orange-200);
   --color-hover: var(--color-orange-100);
   --color-danger: var(--color-red-700);
-  --font-sans: var(--font-kurale), serif;
-  --font-heading: var(--font-manrope), sans-serif;
+  --font-sans: var(--font-commissioner), ui-sans-serif, system-ui, sans-serif;
 }
 
 @theme {
+  --text-xs: 0.8125rem;
+  --font-weight-medium: 450;
   --animate-stitch: stitch 350ms ease-out backwards;
 
   @keyframes stitch {
@@ -35,7 +36,7 @@
 
   h1,
   h2 {
-    @apply font-heading font-semibold tracking-tight;
+    @apply font-semibold tracking-tight;
   }
 
   button {
