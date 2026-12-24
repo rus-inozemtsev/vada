@@ -95,14 +95,24 @@ export const messages: Record<Locale, Messages> = {
     },
     features: [
       {
-        illustration: "browsers",
-        title: "Любы браўзер, любы акаўнт",
-        text: "Закладкі жывуць у Vada, а не ў профілі браўзера. Перайшлі ў іншы, і нічога не згубілася.",
+        illustration: "code",
+        title: "Адкрыты код",
+        text: "Код праграмы і сэрвісу ляжыць на GitHub па ліцэнзіі Apache 2.0.",
       },
       {
         illustration: "keyboard",
         title: "Усё з клавіятуры",
-        text: "На Mac націсніце ⌃⌥⌘L, і старонка ўжо ў закладках. У праграме і на сайце пошук, папкі і закладкі таксама працуюць без мышы.",
+        text: "На Mac націсніце ⌃⌥⌘L, і старонка ўжо ў закладках. Шукаць, адкрываць і раскладаць па папках таксама можна без мышы, а ўсе клавішы пакажа «?».",
+      },
+      {
+        illustration: "light",
+        title: "Мала важыць",
+        text: "Праграма для Mac спампоўваецца адным файлам, меншым за 5 МБ.",
+      },
+      {
+        illustration: "fast",
+        title: "Працуе імгненна",
+        text: "Пошук у праграме для Mac па 10 000 закладак займае менш за 0,1 секунды.",
       },
       {
         illustration: "computer",
@@ -115,14 +125,14 @@ export const messages: Record<Locale, Messages> = {
         text: "З акаўнтам тыя ж закладкі адкрываюцца на сайце з тэлефона, планшэта і любога камп’ютара.",
       },
       {
+        illustration: "browsers",
+        title: "Любы браўзер, любы акаўнт",
+        text: "Закладкі жывуць у Vada, а не ў профілі браўзера. Перайшлі ў іншы, і нічога не згубілася.",
+      },
+      {
         illustration: "search",
         title: "Лёгка знайсці",
         text: "Папкі ўнутры папак і пошук па назве і адрасе.",
-      },
-      {
-        illustration: "code",
-        title: "Адкрыты код",
-        text: "Код сэрвісу і праграмы адкрыты па ліцэнзіі Apache 2.0.",
       },
     ],
     manager: {
@@ -195,14 +205,24 @@ export const messages: Record<Locale, Messages> = {
     },
     features: [
       {
-        illustration: "browsers",
-        title: "Любой браузер, любой аккаунт",
-        text: "Закладки живут в Vada, а не в профиле браузера. Перешли в другой, и ничего не потерялось.",
+        illustration: "code",
+        title: "Открытый код",
+        text: "Код приложения и сервиса лежит на GitHub по лицензии Apache 2.0.",
       },
       {
         illustration: "keyboard",
         title: "Всё с клавиатуры",
-        text: "На Mac нажмите ⌃⌥⌘L, и страница уже в закладках. В приложении и на сайте поиск, папки и закладки тоже работают без мыши.",
+        text: "На Mac нажмите ⌃⌥⌘L, и страница уже в закладках. Искать, открывать и раскладывать по папкам тоже можно без мыши, а все клавиши покажет «?».",
+      },
+      {
+        illustration: "light",
+        title: "Мало весит",
+        text: "Приложение для Mac скачивается одним файлом меньше 5 МБ.",
+      },
+      {
+        illustration: "fast",
+        title: "Работает мгновенно",
+        text: "Поиск в приложении для Mac по 10 000 закладок занимает меньше 0,1 секунды.",
       },
       {
         illustration: "computer",
@@ -215,14 +235,14 @@ export const messages: Record<Locale, Messages> = {
         text: "С аккаунтом те же закладки открываются на сайте с телефона, планшета и любого компьютера.",
       },
       {
+        illustration: "browsers",
+        title: "Любой браузер, любой аккаунт",
+        text: "Закладки живут в Vada, а не в профиле браузера. Перешли в другой, и ничего не потерялось.",
+      },
+      {
         illustration: "search",
         title: "Легко найти",
         text: "Папки внутри папок и поиск по названию и адресу.",
-      },
-      {
-        illustration: "code",
-        title: "Открытый код",
-        text: "Код сервиса и приложения открыт по лицензии Apache 2.0.",
       },
     ],
     manager: {
@@ -295,14 +315,24 @@ export const messages: Record<Locale, Messages> = {
     },
     features: [
       {
-        illustration: "browsers",
-        title: "Any browser, any account",
-        text: "Bookmarks live in Vada, not in a browser profile. Switch to another one and nothing is lost.",
+        illustration: "code",
+        title: "Open source",
+        text: "The code of the app and the service is on GitHub under the Apache 2.0 license.",
       },
       {
         illustration: "keyboard",
         title: "Keyboard friendly",
-        text: "On a Mac, press ⌃⌥⌘L and the page is in your bookmarks. In the app and on the website, search, folders and bookmarks work without a mouse too.",
+        text: "On a Mac, press ⌃⌥⌘L and the page is in your bookmarks. Search, open and sort into folders without a mouse too, and press “?” to see all the keys.",
+      },
+      {
+        illustration: "light",
+        title: "Lightweight",
+        text: "The Mac app is a single download of less than 5 MB.",
+      },
+      {
+        illustration: "fast",
+        title: "Blazing fast",
+        text: "In the Mac app, a search through 10,000 bookmarks takes less than 0.1 seconds.",
       },
       {
         illustration: "computer",
@@ -315,14 +345,14 @@ export const messages: Record<Locale, Messages> = {
         text: "With an account, the same bookmarks open on the website from a phone, a tablet or any computer.",
       },
       {
+        illustration: "browsers",
+        title: "Any browser, any account",
+        text: "Bookmarks live in Vada, not in a browser profile. Switch to another one and nothing is lost.",
+      },
+      {
         illustration: "search",
         title: "Easy to find",
         text: "Folders inside folders, and search by title and address.",
-      },
-      {
-        illustration: "code",
-        title: "Open source",
-        text: "The code of the service and the app is open under the Apache 2.0 license.",
       },
     ],
     manager: {

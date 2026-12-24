@@ -17,7 +17,7 @@ export async function NotFoundPage({ locale }: { locale: Locale }) {
       <title>{`${notFound.title} — Vada`}</title>
       <SiteHeader locale={locale} menu={await loadAccountMenu(locale)} />
       <main className="flex max-w-text flex-1 flex-col items-start justify-center py-16">
-        <h1 className="text-4xl leading-tight">{notFound.title}</h1>
+        <h1 className="text-3xl leading-tight sm:text-4xl">{notFound.title}</h1>
         <p className="mt-4 text-xl">{notFound.text}</p>
         <Link href={localePath(locale)} className={`mt-8 ${BRAND_BUTTON}`}>
           {notFound.home}
