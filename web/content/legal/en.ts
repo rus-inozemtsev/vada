@@ -7,12 +7,12 @@ export const en: LegalTexts = {
     description: "What data Vada receives and what happens to it.",
     date: "Effective from 24 December 2026.",
     intro:
-      "Vada has no ads and no analytics. The Mac app works without an account and keeps bookmarks on your computer. If you sign in, we store your bookmarks and what we need to let you sign in.",
+      "Vada has no ads and no analytics. Without an account, your bookmarks stay on your device. If you sign in, we store your bookmarks and what we need to let you sign in.",
     sections: [
       {
         heading: "Your bookmarks",
         paragraphs: [
-          "Without an account, the bookmarks of the Mac app stay on your computer and we do not receive them. With an account, we store them on our server so that you can open them on any device:",
+          "Without an account, your bookmarks stay on your computer or in your browser and we do not receive them. With an account, we store them on our server so that you can open them on any device:",
         ],
         items: [
           "the address and the title of each page, its folder and the time you added it;",
@@ -47,15 +47,16 @@ export const en: LegalTexts = {
       {
         heading: "Cookies and the site",
         items: [
-          "We set cookies only for signing in. They work on all plotno.by sites, so you sign in once. When you sign out, they are deleted.",
-          "The local storage of your browser keeps one record: that you have closed the message about cookies. You can delete it in the browser settings.",
+          "We set cookies only for signing in and for the language. The sign-in cookies work on all plotno.by sites, so you sign in once. When you sign out, they are deleted. One more cookie remembers the language for a year. All plotno.by sites share it. If you are signed in, the language is also kept in your account.",
+          "In a browser, Vada keeps your bookmarks and folders on your device, and your name and email if you are signed in, so that it works offline. When you sign out, all of this is deleted. Without an account, you can delete the data in the settings of Vada.",
+          "The local storage of your browser keeps two marks: that you have closed the message about cookies and that you are signed in. The second one is deleted after you sign out.",
           "The site works through Cloudflare. It receives your IP address and browser details to deliver the pages and protect them from attacks, and may set its own technical cookies for that. See its [privacy policy](https://www.cloudflare.com/privacypolicy/).",
         ],
       },
       {
         heading: "Deleting your data",
         paragraphs: [
-          "You can delete bookmarks and folders yourself. The bookmarks of the Mac app are in the folder ~/Library/Application Support/by.plotno.vada: delete it to remove them from the computer. There is no button that deletes the account yet: [write to us](https://github.com/rus-inozemtsev/vada/issues) and we will delete it with all its data.",
+          "You can delete bookmarks and folders yourself. The bookmarks of the Mac app are in the folder ~/Library/Application Support/by.plotno.vada: delete it to remove them from the computer. Bookmarks in a browser are deleted in the settings of Vada or when you sign out. There is no button that deletes the account yet: [write to us](https://github.com/rus-inozemtsev/vada/issues) and we will delete it with all its data.",
         ],
       },
       {
@@ -88,7 +89,7 @@ export const en: LegalTexts = {
       {
         heading: "Your account",
         items: [
-          "The Mac app works without an account. You need a plotno account to use the website and to have the same bookmarks on all your devices. Give an email that you can open: we send the confirmation there.",
+          "Vada works without an account. You need a plotno account to have the same bookmarks on all your devices. Without it, the bookmarks are only on your device, and the browser may erase them. Give an email that you can open: we send the confirmation there.",
           "Keep your password secret. You are responsible for what is done under your account.",
         ],
       },

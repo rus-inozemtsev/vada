@@ -1,119 +1,62 @@
 /**
- * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details
- * @see https://react.dev/reference/react/useEffect
- * @see https://react.dev/reference/react/useActionState
- * @see https://nextjs.org/docs/app/api-reference/components/link
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/Popover_API/Using
  */
-"use client";
-
-import { useActionState, useEffect, useRef } from "react";
-import Link from "next/link";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { send } from "@/lib/api";
+import { ACCOUNT_MENU } from "@/lib/element-ids";
+import { AccountGate } from "@/components/AccountGate";
+import { ActionButton } from "@/components/ActionButton";
+import { InstallButton } from "@/components/InstallButton";
+import { LanguageButtons } from "@/components/LanguageButtons";
+import { SignOutButton } from "@/components/SignOutButton";
 import { docsUrl } from "@/lib/docs";
 import { DOWNLOAD_URL } from "@/lib/download";
-import { ABOUT_PAGE, type Locale, localePath } from "@/lib/locales";
+import { ACCOUNT_PATH, type Locale, localePath } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { QUIET_BUTTON } from "@/lib/styles";
-import type { Account } from "@/lib/types";
+import { MENU_ITEM } from "@/lib/styles";
 
-/** Styles of a menu item. */
-const ITEM =
-  "block w-full rounded-control px-3 py-1.5 text-left outline-none hover:bg-hover focus-visible:bg-hover";
-
-/** Properties of the account menu. */
+/** Properties of the menu. */
 interface AccountMenuProps {
   locale: Locale;
-  account: Account;
-  accountUrl: string;
-  /** Path of the page without the language. */
-  page?: string;
-  /** Runs before the sign-out. */
-  onSignOut?: () => Promise<void>;
+  isSignedIn: boolean;
 }
 
-/** Name of the signed-in user that opens a menu with the account page, the Mac app, the documentation, the landing page, the sign-out and the languages. */
-export function AccountMenu({
-  locale,
-  account,
-  accountUrl,
-  page,
-  onSignOut,
-}: AccountMenuProps) {
-  const { docs, download, languages, manager: texts } = messages[locale];
-  const name = account.name?.trim() || account.email || texts.account;
-  const ref = useRef<HTMLDetailsElement>(null);
-
-  const [hasFailed, signOut, isPending] = useActionState(async () => {
-    try {
-      await onSignOut?.();
-      await send("POST", "/api/sign-out");
-      window.location.assign(localePath(locale));
-      return false;
-    } catch {
-      return true;
-    }
-  }, false);
-
-  useEffect(() => {
-    const close = (event: Event) => {
-      const isInside =
-        event.type === "pointerdown" &&
-        ref.current?.contains(event.target as Node);
-      const isOtherKey =
-        event instanceof KeyboardEvent && event.key !== "Escape";
-      if (ref.current && !isInside && !isOtherKey) {
-        ref.current.open = false;
-      }
-    };
-    document.addEventListener("pointerdown", close);
-    document.addEventListener("keydown", close);
-    return () => {
-      document.removeEventListener("pointerdown", close);
-      document.removeEventListener("keydown", close);
-    };
-  }, []);
-
+/** Menu with the account, the settings, the installation, the documentation and the languages. */
+export function AccountMenu({ locale, isSignedIn }: AccountMenuProps) {
+  const { docs, download, languages, manager, device } = messages[locale];
   return (
-    <details ref={ref} className="relative text-sm">
-      <summary
-        className={`max-w-56 cursor-pointer list-none [&::-webkit-details-marker]:hidden ${QUIET_BUTTON}`}
-      >
-        <span
-          aria-hidden="true"
-          className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background uppercase"
-        >
-          {name[0]}
-        </span>
-        <span className="truncate max-sm:sr-only">{name}</span>
-      </summary>
-      <div className="absolute right-0 z-20 mt-1 w-max min-w-48 rounded-panel border border-line bg-background p-1.5 shadow-lg">
-        <a href={accountUrl} className={ITEM}>
-          {texts.account}
+    <div
+      id={ACCOUNT_MENU}
+      popover="auto"
+      className="fixed inset-auto top-[calc(env(safe-area-inset-top)+3.25rem)] right-[calc(env(safe-area-inset-right)+1rem)] w-max min-w-52 rounded-panel border border-line bg-background p-1.5 text-sm text-foreground shadow-lg"
+    >
+      <AccountGate isSignedIn={isSignedIn} audience="user">
+        <a href={ACCOUNT_PATH} className={MENU_ITEM}>
+          {manager.account}
         </a>
-        <a href={DOWNLOAD_URL} className={ITEM}>
-          {download}
-        </a>
-        <a href={docsUrl(locale)} className={ITEM}>
-          {docs}
-        </a>
-        <Link href={localePath(locale, ABOUT_PAGE)} className={ITEM}>
-          {texts.about}
-        </Link>
-        <form action={signOut}>
-          <button type="submit" disabled={isPending} className={ITEM}>
-            {texts.signOut}
-          </button>
-        </form>
-        {hasFailed && (
-          <p role="alert" className="max-w-48 px-3 py-1.5 text-danger">
-            {texts.failed}
-          </p>
-        )}
-        <div className="mt-1.5 border-t border-line px-3 pt-2.5 pb-1.5">
-          <LanguageSwitcher current={locale} label={languages} page={page} />
-        </div>
+      </AccountGate>
+      <ActionButton action="openSettings" className={MENU_ITEM}>
+        {manager.settings}
+      </ActionButton>
+      <a href={DOWNLOAD_URL} className={`max-md:hidden ${MENU_ITEM}`}>
+        {download}
+      </a>
+      <InstallButton label={device.install} />
+      <a href={docsUrl(locale)} className={MENU_ITEM}>
+        {docs}
+      </a>
+      <a href={localePath(locale)} className={MENU_ITEM}>
+        {manager.about}
+      </a>
+      <AccountGate isSignedIn={isSignedIn} audience="user">
+        <SignOutButton
+          label={manager.signOut}
+          error={manager.failed}
+          page={localePath(locale)}
+          className={MENU_ITEM}
+        />
+      </AccountGate>
+      <div className="mt-1.5 border-t border-line px-3 pt-2.5 pb-1.5">
+        <LanguageButtons current={locale} label={languages} />
       </div>
-    </details>
+    </div>
   );
 }

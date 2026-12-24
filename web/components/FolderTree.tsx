@@ -9,6 +9,8 @@ import type { Folder, Section } from "@/lib/types";
 /** Properties of the folder tree. */
 interface FolderTreeProps {
   folders: Folder[];
+  /** Numbers of bookmarks by the identifiers of the folders. */
+  counts: Map<string, number>;
   parentId?: string | null;
   section: Section;
   onSelect: (section: Section) => void;
@@ -33,6 +35,7 @@ function FolderNode({ folder, ...tree }: FolderNodeProps) {
           section={folder.id}
           icon="folder"
           label={folder.name}
+          count={tree.counts.get(folder.id)}
           isCurrent={tree.section === folder.id}
           onSelect={() => tree.onSelect(folder.id)}
           onDropItem={(item) => tree.onDropItem(item, folder.id)}

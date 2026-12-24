@@ -1,31 +1,33 @@
 "use client";
 
-import { describeKeys } from "@/lib/keys";
-import type { Messages } from "@/lib/messages";
-import { KEY, QUIET_BUTTON } from "@/lib/styles";
+import type { ReactNode } from "react";
+import { runChange } from "@/lib/actions";
+import { removal, undoRemoval } from "@/lib/removal";
+import { useStore } from "@/lib/store";
+import { NOTICE, QUIET_BUTTON } from "@/lib/styles";
 
 /** Properties of the message about a deletion. */
 interface UndoNoticeProps {
-  texts: Messages["manager"];
-  onUndo: () => void;
+  text: string;
+  /** Contents of the button. */
+  children: ReactNode;
 }
 
 /** Message at the bottom of the window with a button that returns the deleted item. */
-export function UndoNotice({ texts, onUndo }: UndoNoticeProps) {
+export function UndoNotice({ text, children }: UndoNoticeProps) {
+  if (!useStore(removal)) {
+    return null;
+  }
   return (
-    <div
-      role="status"
-      className="fixed bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-panel border border-line bg-surface py-1.5 pr-1.5 pl-4 shadow-lg"
-    >
-      {texts.deleted}
+    <div role="status" className={NOTICE}>
+      {text}
       <button
         type="button"
         data-undo
-        onClick={onUndo}
+        onClick={() => void runChange(undoRemoval)}
         className={`font-semibold text-foreground ${QUIET_BUTTON}`}
       >
-        {texts.undo}
-        <kbd className={KEY}>{describeKeys("⌘Z")}</kbd>
+        {children}
       </button>
     </div>
   );

@@ -11,15 +11,15 @@ import {
   useEffect,
   useRef,
 } from "react";
-import { ApiError } from "@/lib/api";
+import { ChangeError } from "@/lib/changes";
+import { type ErrorTexts, errorText } from "@/lib/error-text";
 import { isCommand } from "@/lib/keys";
-import { errorText, type Messages } from "@/lib/messages";
-import { ACTION_BUTTON, QUIET_BUTTON } from "@/lib/styles";
+import { ACTION_BUTTON, QUIET_BUTTON, WINDOW } from "@/lib/styles";
 
 /** Properties of the dialog. */
 interface DialogProps {
   title: string;
-  texts: Messages["manager"];
+  texts: ErrorTexts & { save: string; cancel: string };
   onSubmit: (data: FormData) => Promise<void>;
   onClose: () => void;
   children: ReactNode;
@@ -41,7 +41,7 @@ export function Dialog({
         ref.current?.close();
         return null;
       } catch (cause) {
-        return errorText(texts, cause instanceof ApiError ? cause.code : "");
+        return errorText(texts, cause instanceof ChangeError ? cause.code : "");
       }
     },
     null,
@@ -58,7 +58,7 @@ export function Dialog({
       ref={ref}
       onClose={onClose}
       aria-label={title}
-      className="m-auto w-[calc(100%-2rem)] max-w-dialog rounded-panel bg-background p-5 text-sm text-foreground shadow-xl backdrop:bg-foreground/30 sm:p-6"
+      className={`max-w-dialog ${WINDOW}`}
     >
       <form
         className="flex flex-col gap-4"

@@ -5,6 +5,8 @@
 @import "tailwindcss";
 @import "./plotno.css";
 
+@custom-variant apple (&:where([data-platform="apple"] *));
+@custom-variant signed-in (&:where([data-signed-in] *));
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
 
 @theme {
@@ -22,6 +24,12 @@
 }
 
 @layer base {
+  @media (width < 48rem) {
+    :root:has([data-bottom-bar]) {
+      --bottom-bar: calc(var(--bar-height) + env(safe-area-inset-bottom));
+    }
+  }
+
   body {
     @apply bg-background text-lg text-foreground;
   }

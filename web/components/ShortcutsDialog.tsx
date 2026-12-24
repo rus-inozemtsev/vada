@@ -1,30 +1,13 @@
 /**
  * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog
  */
-"use client";
-
-import { useEffect, useRef } from "react";
-import { describeKeys } from "@/lib/keys";
+import { Keys } from "@/components/Keys";
 import type { Messages } from "@/lib/messages";
-import { ACTION_BUTTON, KEY } from "@/lib/styles";
-
-/** Properties of the list of keys. */
-interface ShortcutsDialogProps {
-  texts: Messages["manager"];
-  onClose: () => void;
-}
+import { ACTION_BUTTON, WINDOW } from "@/lib/styles";
 
 /** Window with the keys of the bookmark manager. */
-export function ShortcutsDialog({ texts, onClose }: ShortcutsDialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
+export function ShortcutsDialog({ texts }: { texts: Messages["manager"] }) {
   const { keys } = texts;
-
-  useEffect(() => {
-    const dialog = ref.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
-
   const rows: [string[], string][] = [
     [["⌘K", "/"], keys.search],
     [["N", "⌃⌥N"], texts.addBookmark],
@@ -42,10 +25,9 @@ export function ShortcutsDialog({ texts, onClose }: ShortcutsDialogProps) {
 
   return (
     <dialog
-      ref={ref}
-      onClose={onClose}
+      id="shortcuts"
       aria-label={texts.shortcuts}
-      className="m-auto w-[calc(100%-2rem)] max-w-dialog-wide rounded-panel bg-background p-5 text-sm text-foreground shadow-xl backdrop:bg-foreground/30 sm:p-6"
+      className={`max-w-dialog-wide ${WINDOW}`}
     >
       <h2 className="text-lg">{texts.shortcuts}</h2>
       <dl className="my-5 grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-2.5">
@@ -53,9 +35,7 @@ export function ShortcutsDialog({ texts, onClose }: ShortcutsDialogProps) {
           <div key={action} className="contents">
             <dt className="flex gap-1">
               {shortcuts.map((shortcut) => (
-                <kbd key={shortcut} className={KEY}>
-                  {describeKeys(shortcut)}
-                </kbd>
+                <Keys key={shortcut}>{shortcut}</Keys>
               ))}
             </dt>
             <dd>{action}</dd>

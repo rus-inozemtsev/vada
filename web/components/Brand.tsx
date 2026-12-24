@@ -6,17 +6,36 @@ import { StudioLink } from "@/components/StudioLink";
 import { Waves } from "@/components/Waves";
 import { LOCALES, type Locale } from "@/lib/locales";
 
-/** Renders the mark and the name of the product with links to the home page and the studio. */
-export function Brand({ locale }: { locale: Locale }) {
+/** Styles of the link with the mark and the name. */
+const NAME =
+  "inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight";
+
+/** Properties of the brand. */
+interface BrandProps {
+  locale: Locale;
+  /** Page that opens with a request to the server. Without it the link opens the main page in this language. */
+  href?: string;
+}
+
+/** Renders the mark and the name of the product with links to the product and the studio. */
+export function Brand({ locale, href }: BrandProps) {
+  const name = (
+    <>
+      <Waves className="size-8 text-brand-text" />
+      Vada
+    </>
+  );
   return (
     <span className="inline-flex items-center gap-2">
-      <Link
-        href={LOCALES[locale]}
-        className="inline-flex items-center gap-2.5 text-xl font-semibold tracking-tight"
-      >
-        <Waves className="size-8 text-brand-text" />
-        Vada
-      </Link>
+      {href ? (
+        <a href={href} className={NAME}>
+          {name}
+        </a>
+      ) : (
+        <Link href={LOCALES[locale]} className={NAME}>
+          {name}
+        </Link>
+      )}
       <StudioLink locale={locale} />
     </span>
   );

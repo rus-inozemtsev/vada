@@ -2,23 +2,20 @@
 
 import { Dialog } from "@/components/Dialog";
 import { FolderSelect } from "@/components/FolderSelect";
-import type { Messages } from "@/lib/messages";
+import type { FormTexts } from "@/components/Forms";
+import type { BookmarkValues } from "@/lib/changes";
+import type { Draft } from "@/lib/state";
 import { FIELD } from "@/lib/styles";
 import type { Bookmark, Folder } from "@/lib/types";
 
-/** Values of the bookmark form. */
-export interface BookmarkValues {
-  url: string;
-  title: string;
-  folderId: string | null;
-}
-
 /** Properties of the bookmark form. */
 interface BookmarkDialogProps {
-  texts: Messages["manager"];
+  texts: FormTexts;
   folders: Folder[];
   /** Bookmark to edit. Without it the form creates a bookmark. */
   bookmark?: Bookmark;
+  /** Values of a new bookmark. */
+  draft?: Draft;
   /** Folder of a new bookmark. */
   folderId: string | null;
   onSave: (values: BookmarkValues) => Promise<void>;
@@ -30,6 +27,7 @@ export function BookmarkDialog({
   texts,
   folders,
   bookmark,
+  draft,
   folderId,
   onSave,
   onClose,
@@ -53,7 +51,7 @@ export function BookmarkDialog({
           name="url"
           type="url"
           required
-          defaultValue={bookmark?.url}
+          defaultValue={bookmark?.url ?? draft?.url}
           placeholder="https://"
           className={FIELD}
         />
@@ -63,7 +61,7 @@ export function BookmarkDialog({
         <input
           name="title"
           maxLength={1000}
-          defaultValue={bookmark?.title}
+          defaultValue={bookmark?.title ?? draft?.title}
           className={FIELD}
         />
       </label>

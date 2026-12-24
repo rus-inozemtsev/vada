@@ -1,10 +1,14 @@
 import { LegalPage } from "@/components/LegalPage";
+import { LEGAL_DOCUMENTS } from "@/lib/legal";
 import { legalMetadata } from "@/lib/metadata";
 
 /** Properties of the page. */
 interface PageProps {
   params: Promise<{ document: string }>;
 }
+
+export const generateStaticParams = () =>
+  LEGAL_DOCUMENTS.map((document) => ({ document }));
 
 export const generateMetadata = async ({ params }: PageProps) =>
   legalMetadata("ru", (await params).document);

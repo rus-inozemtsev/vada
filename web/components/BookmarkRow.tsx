@@ -7,7 +7,6 @@
 import { IconButton } from "@/components/IconButton";
 import { startDrag } from "@/lib/drag";
 import type { Locale } from "@/lib/locales";
-import type { Messages } from "@/lib/messages";
 import type { Bookmark } from "@/lib/types";
 
 /** Properties of the bookmark row. */
@@ -16,13 +15,13 @@ interface BookmarkRowProps {
   /** Name of the folder to show next to the address. */
   folderName?: string;
   locale: Locale;
-  texts: Messages["manager"];
+  texts: { edit: string; remove: string };
   onEdit: () => void;
   onRemove: () => void;
 }
 
 /** Formats a date without the year if it is the current one. */
-function formatDate(value: string | number, locale: Locale): string {
+function formatDate(value: number, locale: Locale): string {
   const date = new Date(value);
   const isCurrentYear = date.getFullYear() === new Date().getFullYear();
   return date.toLocaleDateString(locale, {
@@ -73,7 +72,10 @@ export function BookmarkRow({
         </p>
       </div>
       <div className="relative grid shrink-0 items-center justify-items-end *:[grid-area:1/1]">
-        <time className="text-xs text-muted tabular-nums group-focus-within:invisible group-hover:invisible max-sm:hidden pointer-coarse:hidden">
+        <time
+          suppressHydrationWarning
+          className="text-xs text-muted tabular-nums group-focus-within:invisible group-hover:invisible max-sm:hidden pointer-coarse:hidden"
+        >
           {formatDate(bookmark.createdAt, locale)}
         </time>
         <div className="flex opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">

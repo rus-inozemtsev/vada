@@ -11,20 +11,28 @@ export interface Bookmark {
   folderId: string | null;
   url: string;
   title: string;
-  createdAt: string;
+  /** Time of the addition in milliseconds. */
+  createdAt: number;
 }
 
-/** Part of the bookmark list. */
-export interface BookmarkPage {
-  items: Bookmark[];
-  hasMore: boolean;
+/** Folders and bookmarks. */
+export interface Contents {
+  folders: Folder[];
+  bookmarks: Bookmark[];
 }
 
 /** Selected section: all bookmarks, bookmarks outside folders, or the identifier of a folder. */
 export type Section = "all" | "none" | (string & {});
 
-/** Name and email of the signed-in user. */
-export interface Account {
+/** Signed-in user. */
+export interface User {
+  id: string;
   name: string | null;
   email: string | null;
+}
+
+/** Data of a signed-in visitor for the first screen. */
+export interface Session {
+  user: User;
+  contents: Contents;
 }

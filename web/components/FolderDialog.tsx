@@ -2,19 +2,14 @@
 
 import { Dialog } from "@/components/Dialog";
 import { FolderSelect } from "@/components/FolderSelect";
-import type { Messages } from "@/lib/messages";
+import type { FormTexts } from "@/components/Forms";
+import type { FolderValues } from "@/lib/changes";
 import { FIELD } from "@/lib/styles";
 import type { Folder } from "@/lib/types";
 
-/** Values of the folder form. */
-export interface FolderValues {
-  name: string;
-  parentId: string | null;
-}
-
 /** Properties of the folder form. */
 interface FolderDialogProps {
-  texts: Messages["manager"];
+  texts: FormTexts;
   folders: Folder[];
   /** Folder to edit. Without it the form creates a folder. */
   folder?: Folder;

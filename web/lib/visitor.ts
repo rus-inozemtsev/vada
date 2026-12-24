@@ -9,12 +9,26 @@ export const COOKIE_NOTICE_KEY = "cookie-notice";
 /** Value that marks the cookie notice as closed. */
 export const COOKIE_NOTICE_CLOSED = "closed";
 
-/** Inline script that sets `data-cookie-notice` on the document if the notice was closed earlier. */
+/** Key of the local storage mark that the visitor is signed in. */
+export const SIGNED_IN_KEY = "signed-in";
+
+/**
+ * Inline script that describes the visitor in the attributes of the document.
+ *
+ * - marks the devices of Apple, whose keyboards have their own names of the keys
+ * - copies the marks from the local storage
+ */
 export const VISITOR_SCRIPT = `(() => {
+  if (/Mac|iP(hone|ad)/.test(navigator.platform)) {
+    document.documentElement.dataset.platform = "apple";
+  }
   try {
     const notice = localStorage.getItem("${COOKIE_NOTICE_KEY}");
     if (notice) {
       document.documentElement.dataset.cookieNotice = notice;
+    }
+    if (localStorage.getItem("${SIGNED_IN_KEY}")) {
+      document.documentElement.dataset.signedIn = "";
     }
   } catch {}
 })()`;

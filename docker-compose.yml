@@ -5,7 +5,10 @@
 services:
   # Website. The only service with a public domain. Forwards /api/* to the API.
   vada-web:
-    build: ./web
+    build:
+      context: ./web
+      args:
+        PUBLIC_URL: ${PUBLIC_URL:?}
     environment:
       VADA_API_URL: ${VADA_API_URL:?}
       AUTH_URL: ${AUTH_URL:?}

@@ -1,5 +1,6 @@
 import type { IllustrationName } from "@/lib/illustrations";
 import type { Locale } from "@/lib/locales";
+import type { SyncStatus } from "@/lib/sync";
 
 /** Texts of the bookmark manager. */
 interface ManagerMessages {
@@ -40,10 +41,40 @@ interface ManagerMessages {
   save: string;
   search: string;
   shortcuts: string;
+  settings: string;
   signOut: string;
   subfolder: string;
   topLevel: string;
   undo: string;
+}
+
+/** Texts about the installation, the updates and the data on the device. */
+interface DeviceMessages {
+  menu: string;
+  bookmarks: string;
+  install: string;
+  /** Steps of the installation in Safari on a phone or a tablet. */
+  installPhone: string[];
+  /** Step of the installation in Safari on a Mac. */
+  installMac: string;
+  updateReady: string;
+  update: string;
+  /** Short states of the data. */
+  state: Record<SyncStatus | "local", string>;
+  offlineReason: string;
+  failedReason: string;
+  sync: string;
+  server: string;
+  last: string;
+  never: string;
+  syncNow: string;
+  retry: string;
+  localNote: string;
+  deleteData: string;
+  deleteTitle: string;
+  deleteText: string;
+  unsentTitle: string;
+  unsentText: string;
 }
 
 /** Texts of the website in one language. */
@@ -54,7 +85,7 @@ export interface Messages {
   lead: string;
   start: string;
   signIn: string;
-  openBookmarks: string;
+  open: string;
   download: string;
   docs: string;
   languages: string;
@@ -66,6 +97,7 @@ export interface Messages {
   cookies: { title: string; text: string; more: string; close: string };
   features: { illustration: IllustrationName; title: string; text: string }[];
   manager: ManagerMessages;
+  device: DeviceMessages;
 }
 
 /** Texts of the website in each language. */
@@ -78,7 +110,7 @@ export const messages: Record<Locale, Messages> = {
     lead: "Праца ў адным браўзеры, асабістае ў другім, яшчэ тры профілі ў трэцім. Закладкі ў Vada агульныя для ўсіх і заўсёды пад рукой.",
     start: "Пачаць",
     signIn: "Увайсці",
-    openBookmarks: "Адкрыць закладкі",
+    open: "Адкрыць",
     download: "Спампаваць для Mac",
     docs: "Дакументацыя",
     languages: "Мова",
@@ -95,7 +127,7 @@ export const messages: Record<Locale, Messages> = {
     },
     cookies: {
       title: "Паведамленне пра cookie",
-      text: "Мы ставім cookie толькі для ўваходу. Рэкламы і аналітыкі ў нас няма.",
+      text: "Мы ставім cookie толькі для ўваходу і мовы. Рэкламы і аналітыкі ў нас няма.",
       more: "Падрабязней",
       close: "Зразумела",
     },
@@ -123,12 +155,12 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "computer",
         title: "Без інтэрнэту і рэгістрацыі",
-        text: "Праграма для Mac захоўвае закладкі на вашым камп’ютары. Захоўваць, шукаць і правіць іх можна без сеткі і без акаўнта.",
+        text: "Закладкі ляжаць на вашай прыладзе: і ў праграме для Mac, і ў браўзеры. Захоўваць, шукаць і правіць іх можна без сеткі і без акаўнта.",
       },
       {
         illustration: "devices",
         title: "На ўсіх прыладах",
-        text: "З акаўнтам тыя ж закладкі адкрываюцца на сайце з тэлефона, планшэта і любога камп’ютара.",
+        text: "Адкрыйце Vada ў браўзеры на тэлефоне або камп’ютары і ўсталюйце як праграму. З акаўнтам закладкі ўсюды аднолькавыя.",
       },
       {
         illustration: "browsers",
@@ -179,10 +211,49 @@ export const messages: Record<Locale, Messages> = {
       save: "Захаваць",
       search: "Пошук па ўсіх закладках",
       shortcuts: "Клавішы",
+      settings: "Налады",
       signOut: "Выйсці",
       subfolder: "Папка ўнутры",
       topLevel: "На верхнім узроўні",
       undo: "Вярнуць",
+    },
+    device: {
+      menu: "Меню",
+      bookmarks: "Закладкі",
+      install: "Усталяваць",
+      installPhone: [
+        "Націсніце «Падзяліцца» ў Safari.",
+        "Выберыце «На экран “Дадому”».",
+        "Адкрыйце Vada з экрана і ўвайдзіце: у яе асобнае сховішча.",
+      ],
+      installMac: "У меню Safari выберыце «Файл», потым «Дадаць у Dock».",
+      updateReady: "Ёсць новая версія",
+      update: "Абнавіць",
+      state: {
+        local: "Толькі ў гэтым браўзеры",
+        synced: "Сінхранізавана",
+        syncing: "Сінхранізуем…",
+        offline: "Няма сувязі",
+        failed: "Не атрымалася сінхранізаваць",
+        signedOut: "Увайдзіце, каб сінхранізаваць",
+      },
+      offlineReason:
+        "Няма сувязі з серверам. Змены захаваныя ў гэтым браўзеры і будуць адпраўленыя пазней.",
+      failedReason:
+        "Сервер адказаў памылкай. Змены захаваныя ў гэтым браўзеры і будуць адпраўленыя пазней.",
+      sync: "Сінхранізацыя",
+      server: "Сервер",
+      last: "Апошняя сінхранізацыя",
+      never: "Яшчэ не было",
+      syncNow: "Сінхранізаваць зараз",
+      retry: "Паспрабаваць яшчэ раз",
+      localNote: "Даныя толькі ў гэтым браўзеры.",
+      deleteData: "Выдаліць даныя",
+      deleteTitle: "Выдаліць даныя з гэтага браўзера?",
+      deleteText: "Закладкі і папкі ў гэтым браўзеры выдаляцца назаўсёды.",
+      unsentTitle: "Выйсці без адпраўкі змен?",
+      unsentText:
+        "Частка змен яшчэ не трапіла ў акаўнт. Пасля выхаду яны прападуць.",
     },
   },
   ru: {
@@ -193,7 +264,7 @@ export const messages: Record<Locale, Messages> = {
     lead: "Работа в одном браузере, личное в другом, ещё три профиля в третьем. Закладки в Vada общие для всех и всегда под рукой.",
     start: "Начать",
     signIn: "Войти",
-    openBookmarks: "Открыть закладки",
+    open: "Открыть",
     download: "Скачать для Mac",
     docs: "Документация",
     languages: "Язык",
@@ -210,7 +281,7 @@ export const messages: Record<Locale, Messages> = {
     },
     cookies: {
       title: "Сообщение о cookie",
-      text: "Мы ставим cookie только для входа. Рекламы и аналитики у нас нет.",
+      text: "Мы ставим cookie только для входа и языка. Рекламы и аналитики у нас нет.",
       more: "Подробнее",
       close: "Понятно",
     },
@@ -238,12 +309,12 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "computer",
         title: "Без интернета и регистрации",
-        text: "Приложение для Mac хранит закладки на вашем компьютере. Сохранять, искать и править их можно без сети и без аккаунта.",
+        text: "Закладки лежат на вашем устройстве: и в приложении для Mac, и в браузере. Сохранять, искать и править их можно без сети и без аккаунта.",
       },
       {
         illustration: "devices",
         title: "На всех устройствах",
-        text: "С аккаунтом те же закладки открываются на сайте с телефона, планшета и любого компьютера.",
+        text: "Откройте Vada в браузере на телефоне или компьютере и установите как приложение. С аккаунтом закладки везде одинаковые.",
       },
       {
         illustration: "browsers",
@@ -294,10 +365,49 @@ export const messages: Record<Locale, Messages> = {
       save: "Сохранить",
       search: "Поиск по всем закладкам",
       shortcuts: "Клавиши",
+      settings: "Настройки",
       signOut: "Выйти",
       subfolder: "Папка внутри",
       topLevel: "На верхнем уровне",
       undo: "Вернуть",
+    },
+    device: {
+      menu: "Меню",
+      bookmarks: "Закладки",
+      install: "Установить",
+      installPhone: [
+        "Нажмите «Поделиться» в Safari.",
+        "Выберите «На экран „Домой“».",
+        "Откройте Vada с экрана и войдите: у неё отдельное хранилище.",
+      ],
+      installMac: "В меню Safari выберите «Файл», затем «Добавить в Dock».",
+      updateReady: "Есть новая версия",
+      update: "Обновить",
+      state: {
+        local: "Только в этом браузере",
+        synced: "Синхронизировано",
+        syncing: "Синхронизируем…",
+        offline: "Нет связи",
+        failed: "Не удалось синхронизировать",
+        signedOut: "Войдите, чтобы синхронизировать",
+      },
+      offlineReason:
+        "Нет связи с сервером. Изменения сохранены в этом браузере и уйдут позже.",
+      failedReason:
+        "Сервер ответил ошибкой. Изменения сохранены в этом браузере и уйдут позже.",
+      sync: "Синхронизация",
+      server: "Сервер",
+      last: "Последняя синхронизация",
+      never: "Ещё не было",
+      syncNow: "Синхронизировать сейчас",
+      retry: "Попробовать ещё раз",
+      localNote: "Данные только в этом браузере.",
+      deleteData: "Удалить данные",
+      deleteTitle: "Удалить данные из этого браузера?",
+      deleteText: "Закладки и папки в этом браузере удалятся насовсем.",
+      unsentTitle: "Выйти без отправки изменений?",
+      unsentText:
+        "Часть изменений ещё не попала в аккаунт. После выхода они пропадут.",
     },
   },
   en: {
@@ -308,7 +418,7 @@ export const messages: Record<Locale, Messages> = {
     lead: "Work in one browser, personal in another, three more profiles in a third. Vada keeps one set of bookmarks for all of them, always at hand.",
     start: "Get started",
     signIn: "Sign in",
-    openBookmarks: "Open bookmarks",
+    open: "Open",
     download: "Download for Mac",
     docs: "Docs",
     languages: "Language",
@@ -325,7 +435,7 @@ export const messages: Record<Locale, Messages> = {
     },
     cookies: {
       title: "Cookie notice",
-      text: "We set cookies only for signing in. We have no ads and no analytics.",
+      text: "We set cookies only for signing in and for the language. We have no ads and no analytics.",
       more: "Learn more",
       close: "Got it",
     },
@@ -353,12 +463,12 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "computer",
         title: "Offline, no sign-up",
-        text: "The Mac app keeps your bookmarks on your computer. Save, search and edit them without a network or an account.",
+        text: "Your bookmarks are on your device, both in the Mac app and in the browser. Save, search and edit them without a network or an account.",
       },
       {
         illustration: "devices",
         title: "On all your devices",
-        text: "With an account, the same bookmarks open on the website from a phone, a tablet or any computer.",
+        text: "Open Vada in a browser on a phone or a computer and install it as an app. With an account, the bookmarks are the same everywhere.",
       },
       {
         illustration: "browsers",
@@ -408,22 +518,50 @@ export const messages: Record<Locale, Messages> = {
       save: "Save",
       search: "Search all bookmarks",
       shortcuts: "Keys",
+      settings: "Settings",
       signOut: "Sign out",
       subfolder: "Folder inside",
       topLevel: "At the top level",
       undo: "Undo",
     },
+    device: {
+      menu: "Menu",
+      bookmarks: "Bookmarks",
+      install: "Install",
+      installPhone: [
+        "Tap Share in Safari.",
+        "Choose Add to Home Screen.",
+        "Open Vada from the screen and sign in: it has its own storage.",
+      ],
+      installMac: "In the Safari menu, choose File, then Add to Dock.",
+      updateReady: "A new version is available",
+      update: "Update",
+      state: {
+        local: "Only in this browser",
+        synced: "Synced",
+        syncing: "Syncing…",
+        offline: "No connection",
+        failed: "Could not sync",
+        signedOut: "Sign in to sync",
+      },
+      offlineReason:
+        "There is no connection to the server. The changes are in this browser and will be sent later.",
+      failedReason:
+        "The server answered with an error. The changes are in this browser and will be sent later.",
+      sync: "Sync",
+      server: "Server",
+      last: "Last sync",
+      never: "Not yet",
+      syncNow: "Sync now",
+      retry: "Try again",
+      localNote: "The data is only in this browser.",
+      deleteData: "Delete the data",
+      deleteTitle: "Delete the data from this browser?",
+      deleteText:
+        "The bookmarks and folders in this browser will be deleted for good.",
+      unsentTitle: "Sign out without sending the changes?",
+      unsentText:
+        "Some changes are not in your account yet. They will be lost after you sign out.",
+    },
   },
 };
-
-/** Returns the text of an API error for the user. */
-export function errorText(texts: ManagerMessages, code: string): string {
-  switch (code) {
-    case "invalid_url":
-      return texts.invalidUrl;
-    case "bookmark_exists":
-      return texts.exists;
-    default:
-      return texts.failed;
-  }
-}

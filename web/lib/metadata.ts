@@ -1,19 +1,12 @@
 /**
  * @see https://nextjs.org/docs/app/api-reference/functions/generate-metadata
- * @see https://nextjs.org/docs/app/api-reference/functions/connection
  * @see https://nextjs.org/docs/app/getting-started/images#local-images
  */
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { StaticImageData } from "next/image";
-import { connection } from "next/server";
 import { publicUrl } from "@/lib/env";
 import { isLegalDocument, legalPage, legalTexts } from "@/lib/legal";
-import {
-  ABOUT_PAGE,
-  type Locale,
-  localePath,
-  localePaths,
-} from "@/lib/locales";
+import { type Locale, localePaths } from "@/lib/locales";
 import previewBe from "@/images/preview-be.png";
 import previewEn from "@/images/preview-en.png";
 import previewRu from "@/images/preview-ru.png";
@@ -21,6 +14,12 @@ import { messages } from "@/lib/messages";
 
 /** Color of the browser interface around the page. */
 export const THEME_COLOR = "oklch(98% 0.016 73.684)";
+
+/** Settings of the screen of the bookmark manager. */
+export const APP_VIEWPORT: Viewport = {
+  themeColor: THEME_COLOR,
+  viewportFit: "cover",
+};
 
 /** Preview pictures of the site by language. */
 const PREVIEWS: Record<Locale, StaticImageData> = {
@@ -38,16 +37,14 @@ interface PageTexts {
 /**
  * Builds the metadata of a page in one language.
  *
- * - waits for a request to read the public address
  * - sets the canonical address and the addresses in the other languages
  * - fills the preview card
  */
-async function pageMetadata(
+function pageMetadata(
   locale: Locale,
   { title, description }: PageTexts,
   page?: string,
-): Promise<Metadata> {
-  await connection();
+): Metadata {
   const paths = localePaths(page);
   const url = paths[locale];
   const { src, width, height } = PREVIEWS[locale];
@@ -72,23 +69,18 @@ async function pageMetadata(
 }
 
 /** Builds the metadata of the home page in one language. */
-export function homeMetadata(locale: Locale): Promise<Metadata> {
+export function homeMetadata(locale: Locale): Metadata {
   return pageMetadata(locale, messages[locale]);
 }
 
-/** Builds the metadata of the landing page for signed-in visitors. The home page is its canonical address. */
-export async function aboutMetadata(locale: Locale): Promise<Metadata> {
-  return {
-    ...(await pageMetadata(locale, messages[locale], ABOUT_PAGE)),
-    alternates: { canonical: localePath(locale) },
-  };
+/** Builds the metadata of the bookmark manager. Search engines do not index it. */
+export function appMetadata(locale: Locale): Metadata {
+  const { title, description } = messages[locale];
+  return { title, description, robots: { index: false } };
 }
 
 /** Builds the metadata of a legal page. Returns no metadata if there is no such document. */
-export async function legalMetadata(
-  locale: Locale,
-  document: string,
-): Promise<Metadata> {
+export function legalMetadata(locale: Locale, document: string): Metadata {
   if (!isLegalDocument(document)) {
     return {};
   }

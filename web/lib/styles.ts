@@ -25,3 +25,22 @@ export const FIELD =
 /** Styles of the name of a key. */
 export const KEY =
   "rounded-md border border-line bg-surface px-1.5 py-0.5 font-sans text-xs font-medium whitespace-nowrap";
+
+/** Styles of a message at the bottom of the window. */
+export const NOTICE =
+  "fixed bottom-[calc(var(--bottom-bar,0px)+1rem)] left-1/2 z-40 flex w-max max-w-[calc(100%-2rem)] -translate-x-1/2 items-center gap-2 rounded-panel border border-line bg-surface py-1.5 pr-1.5 pl-4 shadow-lg";
+
+/** Styles of a menu item. */
+export const MENU_ITEM =
+  "flex min-h-8 w-full items-center rounded-control px-3 py-1.5 text-left outline-none hover:bg-hover focus-visible:bg-hover pointer-coarse:min-h-touch";
+
+/** Styles of a window over the page. */
+export const WINDOW =
+  "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] rounded-panel bg-background p-5 text-sm text-foreground shadow-xl backdrop:bg-foreground/30 sm:p-6";
+
+/** Styles of a secondary button with a border. */
+export const BORDERED_BUTTON =
+  "inline-flex h-control shrink-0 items-center gap-2 rounded-control border border-line px-3.5 outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 disabled:cursor-default disabled:opacity-50 pointer-coarse:h-touch";
+
+/** Styles of the name of a key next to an action. It is hidden on touch screens. */
+export const HINT = `${KEY} pointer-coarse:hidden`;

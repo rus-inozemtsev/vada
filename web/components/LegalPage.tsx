@@ -6,7 +6,6 @@ import { Fragment } from "react";
 import { Footer } from "@/components/Footer";
 import { RichText } from "@/components/RichText";
 import { SiteHeader } from "@/components/SiteHeader";
-import { loadAccountMenu } from "@/lib/account-menu";
 import { isLegalDocument, legalPage, legalTexts } from "@/lib/legal";
 import type { Locale } from "@/lib/locales";
 
@@ -22,7 +21,7 @@ interface LegalPageProps {
  * - shows the "not found" page if there is no such document
  * - shows the header, the text and the footer
  */
-export async function LegalPage({ locale, document }: LegalPageProps) {
+export function LegalPage({ locale, document }: LegalPageProps) {
   if (!isLegalDocument(document)) {
     notFound();
   }
@@ -30,11 +29,7 @@ export async function LegalPage({ locale, document }: LegalPageProps) {
   const { title, date, intro, sections } = legalTexts[locale][document];
   return (
     <div className="mx-auto flex min-h-svh w-full max-w-page flex-col p-gutter">
-      <SiteHeader
-        locale={locale}
-        page={page}
-        menu={await loadAccountMenu(locale, page)}
-      />
+      <SiteHeader locale={locale} page={page} />
       <main className="w-full max-w-text flex-1 py-16">
         <article className="document">
           <h1>{title}</h1>

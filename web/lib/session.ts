@@ -1,56 +1,73 @@
 /**
  * @see https://nextjs.org/docs/app/api-reference/functions/headers
+ * @see https://react.dev/reference/react/cache
  */
 import { headers } from "next/headers";
+import { cache } from "react";
 import { apiUrl } from "@/lib/env";
-import type { Account, Folder } from "@/lib/types";
+import type { Bookmark, Folder, Section, Session, User } from "@/lib/types";
 
-/** Data of a signed-in visitor. */
-interface Session {
-  account: Account;
-  folders: Folder[];
+/** Signed-in user with the language of the account. */
+interface Account extends User {
+  language: string | null;
 }
+
+/** Bookmark in the answer of the API. */
+type SavedBookmark = Omit<Bookmark, "createdAt"> & { createdAt: string };
 
 /**
  * Requests data of the visitor from the Vada API.
  *
  * - sends the cookies of the visitor
- * - returns null if the visitor is not signed in
- * - throws an error if the API answers with another error
+ * - returns null if the visitor has no cookies or is not signed in
+ * - returns null and writes an error to the log if the API is not available
  */
-async function request<T>(path: string, cookie: string): Promise<T | null> {
-  const response = await fetch(apiUrl(path), {
-    headers: { cookie },
-    cache: "no-store",
-  });
-  if (response.status === 401) {
-    return null;
-  }
-  if (!response.ok) {
-    throw new Error(`Vada API answered with status ${response.status}`);
-  }
-  return response.json();
-}
-
-/** Returns the account of the visitor, or null if the visitor is not signed in. */
-export async function getAccount(): Promise<Account | null> {
-  const cookie = (await headers()).get("cookie");
-  return cookie ? request<Account>("/api/me", cookie) : null;
-}
-
-/**
- * Returns the account and the folders of the visitor.
- *
- * - returns null if the request has no cookies or the visitor is not signed in
- */
-export async function getSession(): Promise<Session | null> {
+async function request<T>(path: string): Promise<T | null> {
   const cookie = (await headers()).get("cookie");
   if (!cookie) {
     return null;
   }
-  const [account, folders] = await Promise.all([
-    request<Account>("/api/me", cookie),
-    request<Folder[]>("/api/folders", cookie),
+  try {
+    const response = await fetch(apiUrl(path), {
+      headers: { cookie },
+      cache: "no-store",
+    });
+    if (response.ok) {
+      return await response.json();
+    }
+    if (response.status !== 401) {
+      console.error(`Vada API answered with status ${response.status}`);
+    }
+  } catch (error) {
+    console.error("Vada API is not available:", error);
+  }
+  return null;
+}
+
+/** Returns the account of the visitor once for each request. */
+export const getAccount = cache(() => request<Account>("/api/me"));
+
+/** Returns the user with the folders and the first bookmarks of a section. */
+export async function getSession(section: Section): Promise<Session | null> {
+  const account = await getAccount();
+  if (!account) {
+    return null;
+  }
+  const filter =
+    section === "all" ? "" : `?folder=${encodeURIComponent(section)}`;
+  const [folders, page] = await Promise.all([
+    request<Folder[]>("/api/folders"),
+    request<{ items: SavedBookmark[] }>(`/api/bookmarks${filter}`),
   ]);
-  return account && folders && { account, folders };
+  const { id, name, email } = account;
+  return {
+    user: { id, name, email },
+    contents: {
+      folders: folders ?? [],
+      bookmarks: (page?.items ?? []).map((bookmark) => ({
+        ...bookmark,
+        createdAt: Date.parse(bookmark.createdAt),
+      })),
+    },
+  };
 }

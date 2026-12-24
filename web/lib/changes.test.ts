@@ -1,0 +1,98 @@
+/**
+ * @see https://bun.com/docs/test/writing-tests
+ */
+import { expect, test } from "bun:test";
+import {
+  acceptAnswer,
+  connectAccount,
+  deleteBookmark,
+  deleteFolder,
+  describeChanges,
+  EMPTY_DATA,
+  hasChanges,
+  type LocalData,
+  restore,
+  saveBookmark,
+  saveFolder,
+  selectFolder,
+} from "@/lib/changes";
+
+const ann = { id: "ann", name: "Ann", email: null };
+const bob = { id: "bob", name: "Bob", email: null };
+
+/** Adds a bookmark with the given identifier. */
+const add = (
+  data: LocalData,
+  id: string,
+  url: string,
+  folderId: string | null = null,
+) => saveBookmark(data, { url, title: "", folderId }, { id, createdAt: 1 });
+
+/** Creates a chain of three folders with a bookmark in the middle one. */
+function createTree(): LocalData {
+  const top = saveFolder(EMPTY_DATA, { name: " Top ", parentId: null }, "top");
+  const middle = saveFolder(top, { name: "Mid", parentId: "top" }, "middle");
+  const bottom = saveFolder(middle, { name: "B", parentId: "middle" }, "low");
+  return add(bottom, "a", "https://a.test", "middle");
+}
+
+test("checks the address of a bookmark", () => {
+  const data = add(EMPTY_DATA, "a", " https://a.test ");
+  expect(data.bookmarks[0]).toMatchObject({
+    url: "https://a.test/",
+    title: "https://a.test/",
+  });
+  expect(() => add(data, "b", "https://a.test/")).toThrow("bookmark_exists");
+  expect(() => add(data, "b", "javascript:alert(1)")).toThrow("invalid_url");
+  expect(() => add(data, "b", "https://b.test", "no")).toThrow("rejected");
+  expect(add(data, "a", "https://a.test/").bookmarks).toHaveLength(1);
+});
+
+test("keeps the tree valid", () => {
+  const data = createTree();
+  expect(data.folders[0]?.name).toBe("Top");
+  expect(() =>
+    saveFolder(data, { name: "Top", parentId: "low" }, "top"),
+  ).toThrow("rejected");
+  const next = deleteFolder(data, "middle");
+  expect(next.bookmarks[0]?.folderId).toBe("top");
+  expect(next.folders.find(({ id }) => id === "low")?.parentId).toBe("top");
+  expect(next.deletedFolders).toEqual(new Set(["middle"]));
+});
+
+test("returns deleted items", () => {
+  const data = createTree();
+  const folder = restore(
+    deleteFolder(data, "middle"),
+    selectFolder(data, "middle"),
+  );
+  expect(folder.folders).toHaveLength(3);
+  expect(folder.bookmarks).toEqual(data.bookmarks);
+  expect(folder.deletedFolders.size).toBe(0);
+  const bookmark = restore(deleteBookmark(data, "a"), {
+    folders: [],
+    bookmarks: data.bookmarks,
+  });
+  expect(bookmark.bookmarks).toEqual(data.bookmarks);
+  expect(bookmark.deletedBookmarks.size).toBe(0);
+});
+
+test("keeps changes that are made during an exchange", () => {
+  const sent = { ...add(EMPTY_DATA, "a", "https://a.test"), revision: "1" };
+  const changed = { ...add(sent, "b", "https://b.test"), revision: "2" };
+  expect(acceptAnswer(changed, EMPTY_DATA, sent)).toBe(changed);
+  const accepted = acceptAnswer(changed, changed, changed);
+  expect(hasChanges(accepted)).toBe(false);
+  expect(accepted.bookmarks).toHaveLength(2);
+});
+
+test("moves local bookmarks to an account and does not mix accounts", () => {
+  const local = add(EMPTY_DATA, "a", "https://a.test");
+  const screen = add(EMPTY_DATA, "b", "https://b.test");
+  const data = connectAccount(local, ann, screen);
+  expect(data.bookmarks.map(({ id }) => id)).toEqual(["a", "b"]);
+  expect(describeChanges(data).bookmarks.map(({ id }) => id)).toEqual(["a"]);
+  expect(connectAccount(data, bob, EMPTY_DATA).bookmarks).toHaveLength(0);
+  const deleted = deleteBookmark(data, "b");
+  expect(connectAccount(deleted, ann, screen).bookmarks).toHaveLength(1);
+});
