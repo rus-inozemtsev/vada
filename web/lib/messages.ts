@@ -1,3 +1,4 @@
+import type { IllustrationName } from "@/lib/illustrations";
 import type { Locale } from "@/lib/locales";
 
 /** Texts of the bookmark manager. */
@@ -61,7 +62,7 @@ export interface Messages {
   notFound: { title: string; text: string; home: string };
   /** Texts of the message about cookies. */
   cookies: { title: string; text: string; more: string; close: string };
-  features: { title: string; text: string }[];
+  features: { illustration: IllustrationName; title: string; text: string }[];
   manager: ManagerMessages;
 }
 
@@ -92,26 +93,32 @@ export const messages: Record<Locale, Messages> = {
     },
     features: [
       {
+        illustration: "browsers",
         title: "Любы браўзер, любы акаўнт",
         text: "Закладкі жывуць у Vada, а не ў профілі браўзера. Перайшлі ў іншы, і нічога не згубілася.",
       },
       {
+        illustration: "keyboard",
         title: "Усё з клавіятуры",
         text: "На Mac націсніце ⌃⌥⌘L, і старонка ўжо ў закладках. У праграме і на сайце пошук, папкі і закладкі таксама працуюць без мышы.",
       },
       {
+        illustration: "computer",
         title: "Без інтэрнэту і рэгістрацыі",
         text: "Праграма для Mac захоўвае закладкі на вашым камп’ютары. Захоўваць, шукаць і правіць іх можна без сеткі і без акаўнта.",
       },
       {
+        illustration: "devices",
         title: "На ўсіх прыладах",
         text: "З акаўнтам тыя ж закладкі адкрываюцца на сайце з тэлефона, планшэта і любога камп’ютара.",
       },
       {
+        illustration: "search",
         title: "Лёгка знайсці",
         text: "Папкі ўнутры папак і пошук па назве і адрасе.",
       },
       {
+        illustration: "code",
         title: "Адкрыты код",
         text: "Код сэрвісу і праграмы адкрыты па ліцэнзіі Apache 2.0.",
       },
@@ -185,26 +192,32 @@ export const messages: Record<Locale, Messages> = {
     },
     features: [
       {
+        illustration: "browsers",
         title: "Любой браузер, любой аккаунт",
         text: "Закладки живут в Vada, а не в профиле браузера. Перешли в другой, и ничего не потерялось.",
       },
       {
+        illustration: "keyboard",
         title: "Всё с клавиатуры",
         text: "На Mac нажмите ⌃⌥⌘L, и страница уже в закладках. В приложении и на сайте поиск, папки и закладки тоже работают без мыши.",
       },
       {
+        illustration: "computer",
         title: "Без интернета и регистрации",
         text: "Приложение для Mac хранит закладки на вашем компьютере. Сохранять, искать и править их можно без сети и без аккаунта.",
       },
       {
+        illustration: "devices",
         title: "На всех устройствах",
         text: "С аккаунтом те же закладки открываются на сайте с телефона, планшета и любого компьютера.",
       },
       {
+        illustration: "search",
         title: "Легко найти",
         text: "Папки внутри папок и поиск по названию и адресу.",
       },
       {
+        illustration: "code",
         title: "Открытый код",
         text: "Код сервиса и приложения открыт по лицензии Apache 2.0.",
       },
@@ -278,26 +291,32 @@ export const messages: Record<Locale, Messages> = {
     },
     features: [
       {
+        illustration: "browsers",
         title: "Any browser, any account",
         text: "Bookmarks live in Vada, not in a browser profile. Switch to another one and nothing is lost.",
       },
       {
+        illustration: "keyboard",
         title: "Keyboard friendly",
         text: "On a Mac, press ⌃⌥⌘L and the page is in your bookmarks. In the app and on the website, search, folders and bookmarks work without a mouse too.",
       },
       {
+        illustration: "computer",
         title: "Offline, no sign-up",
         text: "The Mac app keeps your bookmarks on your computer. Save, search and edit them without a network or an account.",
       },
       {
+        illustration: "devices",
         title: "On all your devices",
         text: "With an account, the same bookmarks open on the website from a phone, a tablet or any computer.",
       },
       {
+        illustration: "search",
         title: "Easy to find",
         text: "Folders inside folders, and search by title and address.",
       },
       {
+        illustration: "code",
         title: "Open source",
         text: "The code of the service and the app is open under the Apache 2.0 license.",
       },

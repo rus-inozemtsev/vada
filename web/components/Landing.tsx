@@ -3,6 +3,7 @@
  */
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
+import { Illustration } from "@/components/Illustration";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Waves } from "@/components/Waves";
 import { DOWNLOAD_URL } from "@/lib/download";
@@ -54,11 +55,18 @@ export function Landing({ locale, menu }: LandingProps) {
             isAnimated
           />
         </section>
-        <ul className="grid gap-x-12 gap-y-8 sm:grid-cols-2">
-          {texts.features.map(({ title, text }) => (
-            <li key={title} className="border-t-2 border-brand-line pt-4">
-              <h2 className="text-xl text-brand-text">{title}</h2>
-              <p className="mt-1">{text}</p>
+        <ul className="grid gap-x-12 gap-y-8 md:grid-cols-2">
+          {texts.features.map(({ illustration, title, text }) => (
+            <li
+              key={illustration}
+              className="grid grid-cols-[auto_1fr] content-start gap-x-4 border-t-2 border-brand-line pt-4 sm:grid-rows-[auto_1fr] sm:gap-x-6"
+            >
+              <Illustration
+                name={illustration}
+                className="size-16 sm:row-span-2 sm:size-26"
+              />
+              <h2 className="self-end text-xl text-brand-text">{title}</h2>
+              <p className="col-span-2 mt-2 sm:col-span-1 sm:mt-1">{text}</p>
             </li>
           ))}
         </ul>
