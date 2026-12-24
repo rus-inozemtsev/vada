@@ -5,6 +5,7 @@
 "use client";
 
 import { IconButton } from "@/components/IconButton";
+import { dateLocales } from "@/lib/dates";
 import { startDrag } from "@/lib/drag";
 import type { Locale } from "@/lib/locales";
 import type { Bookmark } from "@/lib/types";
@@ -24,7 +25,7 @@ interface BookmarkRowProps {
 function formatDate(value: number, locale: Locale): string {
   const date = new Date(value);
   const isCurrentYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleDateString(locale, {
+  return date.toLocaleDateString(dateLocales(locale), {
     day: "numeric",
     month: "short",
     year: isCurrentYear ? undefined : "numeric",

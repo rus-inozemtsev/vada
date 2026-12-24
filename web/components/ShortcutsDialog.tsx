@@ -3,7 +3,6 @@
  */
 import { Keys } from "@/components/Keys";
 import type { Messages } from "@/lib/messages";
-import { ACTION_BUTTON, WINDOW } from "@/lib/styles";
 
 /** Window with the keys of the bookmark manager. */
 export function ShortcutsDialog({ texts }: { texts: Messages["manager"] }) {
@@ -27,13 +26,17 @@ export function ShortcutsDialog({ texts }: { texts: Messages["manager"] }) {
     <dialog
       id="shortcuts"
       aria-label={texts.shortcuts}
-      className={`max-w-dialog-wide ${WINDOW}`}
+      className="ui-dialog ui-dialog-wide flex-col open:flex"
     >
-      <h2 className="text-lg">{texts.shortcuts}</h2>
-      <dl className="my-5 grid grid-cols-[auto_1fr] items-baseline gap-x-5 gap-y-2.5">
+      <h2 className="ui-dialog-title">{texts.shortcuts}</h2>
+      <dl
+        tabIndex={0}
+        autoFocus
+        className="ui-keys -mx-2 min-h-0 overflow-y-auto overscroll-contain rounded-control px-2 py-1 outline-none focus-visible:ring-3 focus-visible:ring-foreground/30"
+      >
         {rows.map(([shortcuts, action]) => (
-          <div key={action} className="contents">
-            <dt className="flex gap-1">
+          <div key={action}>
+            <dt>
               {shortcuts.map((shortcut) => (
                 <Keys key={shortcut}>{shortcut}</Keys>
               ))}
@@ -42,8 +45,8 @@ export function ShortcutsDialog({ texts }: { texts: Messages["manager"] }) {
           </div>
         ))}
       </dl>
-      <form method="dialog">
-        <button type="submit" className={ACTION_BUTTON}>
+      <form method="dialog" className="ui-dialog-buttons">
+        <button type="submit" className="ui-button ui-button-primary">
           {keys.done}
         </button>
       </form>
