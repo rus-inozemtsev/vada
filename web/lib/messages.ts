@@ -46,6 +46,13 @@ interface ManagerMessages {
   undo: string;
 }
 
+/** Advantage on the landing page. */
+interface Feature {
+  illustration: IllustrationName;
+  title: string;
+  text: string;
+}
+
 /** Texts of the website in one language. */
 export interface Messages {
   title: string;
@@ -64,7 +71,12 @@ export interface Messages {
   notFound: { title: string; text: string; home: string };
   /** Texts of the message about cookies. */
   cookies: { title: string; text: string; more: string; close: string };
-  features: { illustration: IllustrationName; title: string; text: string }[];
+  /** Advantages that all products share. */
+  commonFeatures: Feature[];
+  /** The most prominent advantage. */
+  mainFeature: Feature;
+  /** Other advantages of the product. */
+  ownFeatures: Feature[];
   manager: ManagerMessages;
 }
 
@@ -99,7 +111,7 @@ export const messages: Record<Locale, Messages> = {
       more: "Падрабязней",
       close: "Зразумела",
     },
-    features: [
+    commonFeatures: [
       {
         illustration: "code",
         title: "Адкрыты код",
@@ -120,6 +132,13 @@ export const messages: Record<Locale, Messages> = {
         title: "Працуе імгненна",
         text: "Пошук у праграме для Mac па 10 000 закладак займае менш за 0,1 секунды.",
       },
+    ],
+    mainFeature: {
+      illustration: "browsers",
+      title: "Любы браўзер, любы акаўнт",
+      text: "Закладкі жывуць у Vada, а не ў профілі браўзера. Перайшлі ў іншы, і нічога не згубілася.",
+    },
+    ownFeatures: [
       {
         illustration: "computer",
         title: "Без інтэрнэту і рэгістрацыі",
@@ -129,11 +148,6 @@ export const messages: Record<Locale, Messages> = {
         illustration: "devices",
         title: "На ўсіх прыладах",
         text: "З акаўнтам тыя ж закладкі адкрываюцца на сайце з тэлефона, планшэта і любога камп’ютара.",
-      },
-      {
-        illustration: "browsers",
-        title: "Любы браўзер, любы акаўнт",
-        text: "Закладкі жывуць у Vada, а не ў профілі браўзера. Перайшлі ў іншы, і нічога не згубілася.",
       },
       {
         illustration: "search",
@@ -214,7 +228,7 @@ export const messages: Record<Locale, Messages> = {
       more: "Подробнее",
       close: "Понятно",
     },
-    features: [
+    commonFeatures: [
       {
         illustration: "code",
         title: "Открытый код",
@@ -235,6 +249,13 @@ export const messages: Record<Locale, Messages> = {
         title: "Работает мгновенно",
         text: "Поиск в приложении для Mac по 10 000 закладок занимает меньше 0,1 секунды.",
       },
+    ],
+    mainFeature: {
+      illustration: "browsers",
+      title: "Любой браузер, любой аккаунт",
+      text: "Закладки живут в Vada, а не в профиле браузера. Перешли в другой, и ничего не потерялось.",
+    },
+    ownFeatures: [
       {
         illustration: "computer",
         title: "Без интернета и регистрации",
@@ -244,11 +265,6 @@ export const messages: Record<Locale, Messages> = {
         illustration: "devices",
         title: "На всех устройствах",
         text: "С аккаунтом те же закладки открываются на сайте с телефона, планшета и любого компьютера.",
-      },
-      {
-        illustration: "browsers",
-        title: "Любой браузер, любой аккаунт",
-        text: "Закладки живут в Vada, а не в профиле браузера. Перешли в другой, и ничего не потерялось.",
       },
       {
         illustration: "search",
@@ -329,7 +345,7 @@ export const messages: Record<Locale, Messages> = {
       more: "Learn more",
       close: "Got it",
     },
-    features: [
+    commonFeatures: [
       {
         illustration: "code",
         title: "Open source",
@@ -350,6 +366,13 @@ export const messages: Record<Locale, Messages> = {
         title: "Blazing fast",
         text: "In the Mac app, a search through 10,000 bookmarks takes less than 0.1 seconds.",
       },
+    ],
+    mainFeature: {
+      illustration: "browsers",
+      title: "Any browser, any account",
+      text: "Bookmarks live in Vada, not in a browser profile. Switch to another one and nothing is lost.",
+    },
+    ownFeatures: [
       {
         illustration: "computer",
         title: "Offline, no sign-up",
@@ -359,11 +382,6 @@ export const messages: Record<Locale, Messages> = {
         illustration: "devices",
         title: "On all your devices",
         text: "With an account, the same bookmarks open on the website from a phone, a tablet or any computer.",
-      },
-      {
-        illustration: "browsers",
-        title: "Any browser, any account",
-        text: "Bookmarks live in Vada, not in a browser profile. Switch to another one and nothing is lost.",
       },
       {
         illustration: "search",

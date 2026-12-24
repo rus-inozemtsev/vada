@@ -52,24 +52,53 @@ export function Landing({ locale, menu }: LandingProps) {
               </a>
             </div>
           </div>
-          <AppPreview locale={locale} />
+          <div className="lg:relative lg:z-10 lg:translate-y-36">
+            <AppPreview locale={locale} />
+          </div>
         </section>
         <Water />
-        <ul className="mx-auto mt-16 grid max-w-page gap-x-8 px-gutter gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-          {texts.features.map(({ illustration, title, text }) => (
-            <li
-              key={illustration}
-              className="grid grid-cols-[auto_1fr] content-start gap-x-5 sm:block"
-            >
-              <Illustration
-                name={illustration}
-                className="row-span-2 size-16 sm:size-18"
-              />
-              <h2 className="text-xl sm:mt-4">{title}</h2>
-              <p className="mt-1 text-base text-muted">{text}</p>
-            </li>
-          ))}
-        </ul>
+        <div className="mx-auto mt-16 grid max-w-page gap-x-16 gap-y-12 px-gutter lg:mt-24 lg:grid-cols-[5fr_7fr]">
+          <ul className="grid content-start gap-y-10">
+            {texts.commonFeatures.map(({ illustration, title, text }) => (
+              <li key={illustration} className="flex gap-5">
+                <Illustration
+                  name={illustration}
+                  className="size-16 shrink-0"
+                />
+                <div>
+                  <h2 className="text-xl">{title}</h2>
+                  <p className="mt-1 text-base text-muted">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <Illustration
+              name={texts.mainFeature.illustration}
+              className="size-26 lg:size-40"
+            />
+            <h2 className="mt-5 text-3xl leading-tight text-balance lg:text-4xl lg:leading-tight">
+              {texts.mainFeature.title}
+            </h2>
+            <p className="mt-3 max-w-lg text-xl text-pretty text-muted">
+              {texts.mainFeature.text}
+            </p>
+          </div>
+          <ul className="grid gap-x-12 gap-y-10 sm:grid-cols-[5fr_4fr_3fr] lg:col-span-2 lg:mt-4">
+            {texts.ownFeatures.map(({ illustration, title, text }) => (
+              <li key={illustration} className="flex gap-5 sm:block">
+                <Illustration
+                  name={illustration}
+                  className="size-16 shrink-0"
+                />
+                <div className="sm:mt-4">
+                  <h2 className="text-xl">{title}</h2>
+                  <p className="mt-1 text-base text-muted">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </main>
       <div className="mx-auto w-full max-w-page px-gutter pb-gutter">
         <Footer locale={locale} />
