@@ -1,6 +1,6 @@
 {
   "name": "vada-web",
-  "license": "LicenseRef-PolyForm-Strict-1.0.0",
+  "license": "LicenseRef-PolyForm-Strict-1.0.0-with-additional-permissions",
   "version": "0.1.0",
   "private": true,
   "scripts": {

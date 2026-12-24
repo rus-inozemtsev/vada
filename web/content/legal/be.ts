@@ -83,7 +83,7 @@ export const be: LegalTexts = {
       {
         heading: "Сэрвіс і яго код",
         paragraphs: [
-          "Vada бясплатная. Яе зыходны код адкрыты ў [нашым акаўнце на GitHub](https://github.com/rus-inozemtsev) па ліцэнзіі [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0). Гэтыя ўмовы не абмяжоўваюць правоў, якія дае ліцэнзія.",
+          "Vada бясплатная. Яе зыходны код адкрыты ў [нашым акаўнце на GitHub](https://github.com/rus-inozemtsev) па ліцэнзіі [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0) з [дадатковымі дазволамі](https://github.com/rus-inozemtsev/vada/blob/main/ADDITIONAL-PERMISSIONS.md). Гэтыя ўмовы не абмяжоўваюць правоў, якія дае ліцэнзія.",
         ],
       },
       {
