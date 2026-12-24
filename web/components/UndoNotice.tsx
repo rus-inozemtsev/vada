@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { runChange } from "@/lib/actions";
 import { removal, undoRemoval } from "@/lib/removal";
 import { useStore } from "@/lib/store";
-import { NOTICE, QUIET_BUTTON } from "@/lib/styles";
+import { NOTICE } from "@/lib/styles";
 
 /** Properties of the message about a deletion. */
 interface UndoNoticeProps {
@@ -25,7 +25,7 @@ export function UndoNotice({ text, children }: UndoNoticeProps) {
         type="button"
         data-undo
         onClick={() => void runChange(undoRemoval)}
-        className={`font-semibold text-foreground ${QUIET_BUTTON}`}
+        className="ui-button ui-button-quiet"
       >
         {children}
       </button>

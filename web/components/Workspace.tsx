@@ -6,6 +6,7 @@ import { AccountMenu } from "@/components/AccountMenu";
 import { AccountGate } from "@/components/AccountGate";
 import { AccountName } from "@/components/AccountName";
 import { ActionButton } from "@/components/ActionButton";
+import { AddButton } from "@/components/AddButton";
 import { BookmarkList } from "@/components/BookmarkList";
 import { BottomBar } from "@/components/BottomBar";
 import { Brand } from "@/components/Brand";
@@ -36,7 +37,7 @@ import {
 } from "@/lib/element-ids";
 import { APP_PATH, type Locale, SIGN_IN_PATH } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { ACTION_BUTTON, HINT, QUIET_BUTTON, TEXT_BUTTON } from "@/lib/styles";
+import { HINT, TEXT_BUTTON } from "@/lib/styles";
 import type { Section, Session } from "@/lib/types";
 
 /** Properties of the bookmark manager. */
@@ -60,7 +61,7 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
     <div className="flex shrink-0 items-center gap-3">
       <a
         href={DOWNLOAD_URL}
-        className={`text-sm! whitespace-nowrap max-lg:hidden ${TEXT_BUTTON}`}
+        className={`text-sm! whitespace-nowrap max-md:hidden ${TEXT_BUTTON}`}
       >
         {download}
       </a>
@@ -72,7 +73,7 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
       <button
         type="button"
         popoverTarget={ACCOUNT_MENU}
-        className={`max-w-56 ${QUIET_BUTTON}`}
+        className="ui-button ui-button-quiet -mr-1 max-w-56 min-w-control px-1 pointer-coarse:min-w-touch"
       >
         <AccountName initial={session?.user ?? null} label={device.menu} />
       </button>
@@ -93,42 +94,43 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
   );
 
   const addButton = (
-    <ActionButton action="addBookmark" className={ACTION_BUTTON}>
+    <ActionButton action="addBookmark" className="ui-button ui-button-primary">
       <Icon name="add" />
       {texts.add}
-      <Keys className="font-sans text-xs font-normal opacity-70 max-md:hidden pointer-coarse:hidden">
-        N
-      </Keys>
+      <Keys className={HINT}>N</Keys>
     </ActionButton>
   );
 
   return (
-    <div className="group flex min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-sm">
+    <div className="flex min-h-dvh pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)] text-sm">
       <aside className="sticky top-0 hidden h-dvh w-sidebar shrink-0 flex-col border-r border-line bg-hover/40 md:flex">
         <div className="flex h-bar shrink-0 items-center px-4">
           <Brand locale={locale} href={APP_PATH} />
         </div>
         <nav
           aria-label={texts.folders}
-          className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 pb-4"
+          className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-1 pt-1 pb-4"
         >
           {sections}
         </nav>
-        <div className="flex flex-col border-t border-line p-2">
+        <div className="flex flex-col border-t border-line px-1 py-2">
           <ActionButton
             action="openShortcuts"
             aria-keyshortcuts="?"
-            className={QUIET_BUTTON}
+            className="ui-button ui-button-quiet justify-start"
           >
             <Icon name="keyboard" />
             {texts.shortcuts}
             <Keys className={`ml-auto ${HINT}`}>?</Keys>
           </ActionButton>
-          <ActionButton action="openSettings" className={QUIET_BUTTON}>
+          <ActionButton
+            action="openSettings"
+            className="ui-button ui-button-quiet justify-start"
+          >
             <Icon name="settings" />
             {texts.settings}
           </ActionButton>
-          <p className="truncate px-2.5 pt-1.5 pb-1 text-xs">
+          <p className="truncate px-3 pt-1.5 pb-1 text-xs">
             <SyncState isSignedIn={isSignedIn} texts={device.state} />
           </p>
         </div>
@@ -148,18 +150,15 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
               />
               <SearchField label={texts.search} />
               <Keys
-                className={`pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 text-muted peer-placeholder-shown:md:block peer-focus:hidden! ${HINT}`}
+                className={`pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 text-muted peer-placeholder-shown:lg:block peer-focus:hidden! ${HINT}`}
               >
                 /
               </Keys>
             </div>
-            <ActionButton
-              action="addBookmark"
-              className={`max-md:hidden ${ACTION_BUTTON}`}
-            >
+            <AddButton {...data} className="max-md:hidden">
               <Icon name="add" />
               {texts.add}
-            </ActionButton>
+            </AddButton>
             <div className="ml-auto max-md:hidden">{account}</div>
           </div>
         </header>
@@ -195,7 +194,7 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
               ),
               folder: (
                 <EmptyState
-                  picture={<Icon name="folder" className="size-8" />}
+                  picture={<Icon name="folder" className="size-5" />}
                   text={texts.emptyFolder}
                 >
                   {addButton}
@@ -203,10 +202,13 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
               ),
               search: (
                 <EmptyState
-                  picture={<Icon name="search" className="size-8" />}
+                  picture={<Icon name="search" className="size-5" />}
                   text={texts.notFound}
                 >
-                  <ActionButton action="clearSearch" className={QUIET_BUTTON}>
+                  <ActionButton
+                    action="clearSearch"
+                    className="ui-button ui-button-quiet"
+                  >
                     {texts.clearSearch}
                   </ActionButton>
                 </EmptyState>
@@ -225,6 +227,7 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
       </div>
 
       <BottomBar
+        {...data}
         texts={{
           bookmarks: device.bookmarks,
           folders: texts.folders,
@@ -235,7 +238,7 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
         id={SECTIONS_PANEL}
         popover="auto"
         aria-label={texts.folders}
-        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-[75dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-panel border-t border-line bg-background p-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] text-sm text-foreground shadow-xl backdrop:bg-foreground/30"
+        className="fixed inset-x-0 top-auto bottom-0 m-0 max-h-3/4 w-full max-w-none overflow-y-auto overscroll-contain rounded-t-panel border-t border-line bg-window p-3 pb-[calc(env(safe-area-inset-bottom)+1rem)] text-sm text-foreground shadow-xl backdrop:bg-shade"
       >
         {sections}
       </nav>

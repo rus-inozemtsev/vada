@@ -20,13 +20,16 @@ export function SiteHeader({ locale, page }: SiteHeaderProps) {
       <span className="mr-auto">
         <Brand locale={locale} />
       </span>
-      <a href={docsUrl(locale)} className={`hidden sm:inline ${TEXT_BUTTON}`}>
+      <a
+        href={docsUrl(locale)}
+        className={`hidden lowercase sm:inline ${TEXT_BUTTON}`}
+      >
         {docs}
       </a>
       <LanguageSwitcher current={locale} label={languages} page={page} />
       <a
         href={appLink(locale, SIGN_IN_PATH)}
-        className={`signed-in:hidden ${TEXT_BUTTON}`}
+        className={`lowercase signed-in:hidden ${TEXT_BUTTON}`}
       >
         {signIn}
       </a>

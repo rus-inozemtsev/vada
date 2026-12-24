@@ -2,9 +2,10 @@
  * @see https://developer.mozilla.org/en-US/docs/Web/CSS/env
  */
 import { ActionButton } from "@/components/ActionButton";
+import { AddButton } from "@/components/AddButton";
 import { Icon } from "@/components/Icon";
 import { SECTIONS_PANEL } from "@/lib/element-ids";
-import { ACTION_BUTTON } from "@/lib/styles";
+import type { Contents, Section } from "@/lib/types";
 
 /** Styles of an item of the bar. */
 const ITEM =
@@ -12,11 +13,13 @@ const ITEM =
 
 /** Properties of the bar. */
 interface BottomBarProps {
+  initial: Contents | null;
+  initialSection: Section;
   texts: { bookmarks: string; folders: string; add: string };
 }
 
 /** Bar with the main actions at the bottom of a narrow screen. It is hidden while the user types on a touch screen. */
-export function BottomBar({ texts }: BottomBarProps) {
+export function BottomBar({ initial, initialSection, texts }: BottomBarProps) {
   return (
     <div
       data-bottom-bar
@@ -30,10 +33,14 @@ export function BottomBar({ texts }: BottomBarProps) {
         <Icon name="folder" />
         {texts.folders}
       </button>
-      <ActionButton action="addBookmark" className={`ml-auto ${ACTION_BUTTON}`}>
+      <AddButton
+        initial={initial}
+        initialSection={initialSection}
+        className="ml-auto"
+      >
         <Icon name="add" />
         {texts.add}
-      </ActionButton>
+      </AddButton>
     </div>
   );
 }

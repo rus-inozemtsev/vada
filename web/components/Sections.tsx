@@ -11,7 +11,6 @@ import { findFolder, openSection, useSection } from "@/lib/section";
 import { searchText } from "@/lib/state";
 import { useStore } from "@/lib/store";
 import { saveChange } from "@/lib/sync";
-import { QUIET_BUTTON } from "@/lib/styles";
 import type { Contents, Section } from "@/lib/types";
 
 /** Properties of the list of the sections. */
@@ -83,7 +82,7 @@ export function Sections({ initial, initialSection, texts }: SectionsProps) {
           onDropItem={(item) => moveItem(item, null)}
         />
       </div>
-      <div className="mt-5 mb-1 flex items-center justify-between pl-2">
+      <div className="mt-4 mb-1 flex items-center justify-between pl-3">
         <h2 className="text-xs font-semibold tracking-normal text-muted">
           {texts.folders}
         </h2>
@@ -106,7 +105,7 @@ export function Sections({ initial, initialSection, texts }: SectionsProps) {
         <button
           type="button"
           onClick={() => runAction("addFolder")}
-          className={`self-start ${QUIET_BUTTON}`}
+          className="ui-button ui-button-quiet self-start"
         >
           {texts.newFolder}
         </button>

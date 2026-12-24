@@ -9,7 +9,7 @@ import { Water } from "@/components/Water";
 import { DOWNLOAD_URL } from "@/lib/download";
 import { appLink, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { BRAND_BUTTON, TEXT_BUTTON } from "@/lib/styles";
+import { TEXT_BUTTON } from "@/lib/styles";
 
 /** Advantage that fills the height of two rows. */
 const MAIN_ILLUSTRATION = "browsers";
@@ -30,7 +30,10 @@ export function Landing({ locale }: { locale: Locale }) {
             </h1>
             <p className="mt-4 max-w-xl text-xl text-pretty">{texts.lead}</p>
             <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-              <a href={appLink(locale)} className={BRAND_BUTTON}>
+              <a
+                href={appLink(locale)}
+                className="ui-button ui-button-brand ui-page-size"
+              >
                 <span className="signed-in:hidden">{texts.start}</span>
                 <span className="hidden signed-in:inline">{texts.open}</span>
               </a>
@@ -57,7 +60,7 @@ export function Landing({ locale }: { locale: Locale }) {
                   name={illustration}
                   className={`size-16 shrink-0 sm:size-18 ${isMain ? "md:size-48 lg:size-60" : ""}`}
                 />
-                <div className="sm:mt-4">
+                <div className={`sm:mt-4 ${isMain ? "md:mt-6" : ""}`}>
                   <h2
                     className={`text-xl ${isMain ? "md:text-2xl lg:text-3xl" : ""}`}
                   >

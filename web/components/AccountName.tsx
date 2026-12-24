@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/Icon";
+import { initials } from "@/lib/initials";
 import { library } from "@/lib/library";
 import { useStore } from "@/lib/store";
 import type { User } from "@/lib/types";
@@ -13,7 +14,7 @@ interface AccountNameProps {
   label: string;
 }
 
-/** First letter and name of the user, or the icon of the menu without an account. */
+/** Circle with the letters of the user and the name, or the icon of the menu without an account. */
 export function AccountName({ initial, label }: AccountNameProps) {
   const data = useStore(library);
   const user = data ? data.user : initial;
@@ -25,16 +26,22 @@ export function AccountName({ initial, label }: AccountNameProps) {
       </>
     );
   }
+  const letters = initials(user.name, user.email);
   const name = user.name?.trim() || user.email || label;
   return (
     <>
-      <span
-        aria-hidden="true"
-        className="grid size-6 shrink-0 place-items-center rounded-full bg-foreground text-xs font-semibold text-background uppercase"
-      >
-        {name[0]}
-      </span>
-      <span className="truncate max-sm:sr-only">{name}</span>
+      {letters ? (
+        <span
+          aria-hidden="true"
+          title={name}
+          className="ui-avatar ui-avatar-own"
+        >
+          {letters}
+        </span>
+      ) : (
+        <Icon name="menu" />
+      )}
+      <span className="truncate max-2xl:sr-only">{name}</span>
     </>
   );
 }

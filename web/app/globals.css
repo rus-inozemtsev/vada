@@ -6,6 +6,7 @@
 @import "./plotno.css";
 
 @custom-variant apple (&:where([data-platform="apple"] *));
+@custom-variant website (&:where(:root:not(:has([data-bottom-bar])) *));
 @custom-variant signed-in (&:where([data-signed-in] *));
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
 

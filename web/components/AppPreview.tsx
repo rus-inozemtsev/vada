@@ -1,6 +1,5 @@
 import type { Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { KEY } from "@/lib/styles";
 
 /** Position of the selected bookmark. */
 const SELECTED = 1;
@@ -37,7 +36,7 @@ export function AppPreview({ locale }: { locale: Locale }) {
             {index === SELECTED && (
               <span className="ml-auto flex shrink-0 gap-1">
                 {BROWSER_KEYS.map((key) => (
-                  <kbd key={key} className={KEY}>
+                  <kbd key={key} className="ui-key">
                     {key}
                   </kbd>
                 ))}

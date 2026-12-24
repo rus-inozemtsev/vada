@@ -2,7 +2,6 @@
 
 import { searchText } from "@/lib/state";
 import { useStore } from "@/lib/store";
-import { FIELD } from "@/lib/styles";
 
 /** Field with the text of the search. */
 export function SearchField({ label }: { label: string }) {
@@ -16,7 +15,7 @@ export function SearchField({ label }: { label: string }) {
       placeholder={label}
       aria-label={label}
       maxLength={200}
-      className={`peer pl-9 ${FIELD}`}
+      className="ui-field text-ellipsis peer pl-9"
     />
   );
 }

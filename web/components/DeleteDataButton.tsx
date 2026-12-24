@@ -6,7 +6,6 @@ import { ask } from "@/lib/ask";
 import { changeLibrary, library } from "@/lib/library";
 import { openSection } from "@/lib/section";
 import { useStore } from "@/lib/store";
-import { QUIET_BUTTON } from "@/lib/styles";
 
 /** Button that erases the bookmarks of this browser after a question. It is hidden if they belong to an account. */
 export function DeleteDataButton({ label }: { label: string }) {
@@ -23,7 +22,7 @@ export function DeleteDataButton({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => void runChange(erase)}
-      className={`text-danger! ${QUIET_BUTTON}`}
+      className="ui-button ui-button-quiet text-danger"
     >
       {label}
     </button>
