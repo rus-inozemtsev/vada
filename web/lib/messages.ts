@@ -58,7 +58,8 @@ export interface Messages {
   download: string;
   docs: string;
   languages: string;
-  ornament: string;
+  /** Bookmarks in the picture of the app. */
+  preview: { title: string; details: string }[];
   /** Texts of the page for an address that does not exist. */
   notFound: { title: string; text: string; home: string };
   /** Texts of the message about cookies. */
@@ -81,7 +82,12 @@ export const messages: Record<Locale, Messages> = {
     download: "Спампаваць для Mac",
     docs: "Дакументацыя",
     languages: "Мова",
-    ornament: "Арнамент «Вада»: тры хвалі з чырвоных крыжыкаў",
+    preview: [
+      { title: "Лён — Вікіпедыя", details: "be.wikipedia.org · Арнаменты" },
+      { title: "Bun Documentation", details: "bun.com · Праца" },
+      { title: "OpenStreetMap", details: "openstreetmap.org" },
+      { title: "MDN Web Docs", details: "developer.mozilla.org · Праца" },
+    ],
     notFound: {
       title: "Старонка не знойдзена",
       text: "Такога адраса ў Vada няма. Праверце яго або пачніце з галоўнай.",
@@ -107,12 +113,12 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "light",
         title: "Мала важыць",
-        text: "Праграма для Mac спампоўваецца адным файлам, меншым за 5 МБ.",
+        text: "Праграма для Mac спампоўваецца адным файлам, меншым за 5 МБ.",
       },
       {
         illustration: "fast",
         title: "Працуе імгненна",
-        text: "Пошук у праграме для Mac па 10 000 закладак займае менш за 0,1 секунды.",
+        text: "Пошук у праграме для Mac па 10 000 закладак займае менш за 0,1 секунды.",
       },
       {
         illustration: "computer",
@@ -191,7 +197,12 @@ export const messages: Record<Locale, Messages> = {
     download: "Скачать для Mac",
     docs: "Документация",
     languages: "Язык",
-    ornament: "Орнамент «Вада»: три волны из красных крестиков",
+    preview: [
+      { title: "Лён — Википедия", details: "ru.wikipedia.org · Орнаменты" },
+      { title: "Bun Documentation", details: "bun.com · Работа" },
+      { title: "OpenStreetMap", details: "openstreetmap.org" },
+      { title: "MDN Web Docs", details: "developer.mozilla.org · Работа" },
+    ],
     notFound: {
       title: "Страница не найдена",
       text: "Такого адреса в Vada нет. Проверьте его или начните с главной.",
@@ -217,12 +228,12 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "light",
         title: "Мало весит",
-        text: "Приложение для Mac скачивается одним файлом меньше 5 МБ.",
+        text: "Приложение для Mac скачивается одним файлом меньше 5 МБ.",
       },
       {
         illustration: "fast",
         title: "Работает мгновенно",
-        text: "Поиск в приложении для Mac по 10 000 закладок занимает меньше 0,1 секунды.",
+        text: "Поиск в приложении для Mac по 10 000 закладок занимает меньше 0,1 секунды.",
       },
       {
         illustration: "computer",
@@ -301,7 +312,12 @@ export const messages: Record<Locale, Messages> = {
     download: "Download for Mac",
     docs: "Docs",
     languages: "Language",
-    ornament: "The “Vada” ornament: three waves of red cross-stitches",
+    preview: [
+      { title: "Linen — Wikipedia", details: "en.wikipedia.org · Ornaments" },
+      { title: "Bun Documentation", details: "bun.com · Work" },
+      { title: "OpenStreetMap", details: "openstreetmap.org" },
+      { title: "MDN Web Docs", details: "developer.mozilla.org · Work" },
+    ],
     notFound: {
       title: "Page not found",
       text: "There is no such address in Vada. Check it or start from the home page.",
@@ -327,12 +343,12 @@ export const messages: Record<Locale, Messages> = {
       {
         illustration: "light",
         title: "Lightweight",
-        text: "The Mac app is a single download of less than 5 MB.",
+        text: "The Mac app is a single download of less than 5 MB.",
       },
       {
         illustration: "fast",
         title: "Blazing fast",
-        text: "In the Mac app, a search through 10,000 bookmarks takes less than 0.1 seconds.",
+        text: "In the Mac app, a search through 10,000 bookmarks takes less than 0.1 seconds.",
       },
       {
         illustration: "computer",
