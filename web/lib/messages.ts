@@ -9,17 +9,11 @@ interface ManagerMessages {
   address: string;
   all: string;
   cancel: string;
+  deleted: string;
   clearSearch: string;
-  deleteBookmark: string;
-  deleteBookmarkHint: string;
-  deleteFolder: string;
-  deleteFolderHint: string;
   emptyFolder: string;
-  emptyFolderHint: string;
   emptyHint: string;
-  emptyTitle: string;
   notFound: string;
-  notFoundHint: string;
   edit: string;
   exists: string;
   failed: string;
@@ -48,6 +42,7 @@ interface ManagerMessages {
   signOut: string;
   subfolder: string;
   topLevel: string;
+  undo: string;
 }
 
 /** Texts of the website in one language. */
@@ -62,6 +57,8 @@ export interface Messages {
   download: string;
   languages: string;
   ornament: string;
+  /** Texts of the page for an address that does not exist. */
+  notFound: { title: string; text: string; home: string };
   /** Texts of the message about cookies. */
   cookies: { title: string; text: string; more: string; close: string };
   features: { title: string; text: string }[];
@@ -82,6 +79,11 @@ export const messages: Record<Locale, Messages> = {
     download: "Спампаваць для Mac",
     languages: "Мова",
     ornament: "Арнамент «Вада»: тры хвалі з чырвоных крыжыкаў",
+    notFound: {
+      title: "Старонка не знойдзена",
+      text: "Такога адраса ў Vada няма. Праверце яго або пачніце з галоўнай.",
+      home: "На галоўную",
+    },
     cookies: {
       title: "Паведамленне пра cookie",
       text: "Мы ставім cookie толькі для ўваходу. Рэкламы і аналітыкі ў нас няма.",
@@ -117,23 +119,17 @@ export const messages: Record<Locale, Messages> = {
     manager: {
       about: "Пра Vada",
       account: "Акаўнт",
-      add: "Дадаць",
+      add: "Стварыць",
       addBookmark: "Новая закладка",
       address: "Адрас",
       all: "Усе закладкі",
       cancel: "Скасаваць",
+      deleted: "Выдалена",
       clearSearch: "Ачысціць пошук",
-      deleteBookmark: "Выдаліць закладку?",
-      deleteBookmarkHint: "Вярнуць яе будзе нельга.",
-      deleteFolder: "Выдаліць папку?",
-      deleteFolderHint: "Закладкі і папкі з яе пяройдуць на ўзровень вышэй.",
-      emptyFolder: "Тут пакуль пуста",
-      emptyFolderHint: "Дадайце закладку або перацягніце яе сюды са спіса.",
-      emptyHint:
-        "Дадайце першую старонку ўручную або ўсталюйце праграму для Mac: яна захоўвае адкрытую старонку па ⌃⌥⌘L.",
-      emptyTitle: "Тут будуць вашы закладкі",
+      emptyFolder:
+        "Тут пакуль пуста. Стварыце закладку або перацягніце яе сюды.",
+      emptyHint: "Тут будуць вашы закладкі.",
       notFound: "Нічога не знайшлося",
-      notFoundHint: "Паспрабуйце іншае слова з назвы або адраса.",
       edit: "Змяніць",
       exists: "Такая закладка ўжо ёсць.",
       failed: "Не атрымалася. Паспрабуйце яшчэ раз.",
@@ -141,7 +137,7 @@ export const messages: Record<Locale, Messages> = {
       folders: "Папкі",
       invalidUrl: "Праверце адрас: ён павінен пачынацца з http або https.",
       keys: {
-        close: "Закрыць акно",
+        close: "Ачысціць пошук або закрыць акно",
         done: "Гатова",
         move: "Рухацца па спісе",
         open: "Адкрыць",
@@ -161,6 +157,7 @@ export const messages: Record<Locale, Messages> = {
       signOut: "Выйсці",
       subfolder: "Папка ўнутры",
       topLevel: "На верхнім узроўні",
+      undo: "Вярнуць",
     },
   },
   ru: {
@@ -175,6 +172,11 @@ export const messages: Record<Locale, Messages> = {
     download: "Скачать для Mac",
     languages: "Язык",
     ornament: "Орнамент «Вада»: три волны из красных крестиков",
+    notFound: {
+      title: "Страница не найдена",
+      text: "Такого адреса в Vada нет. Проверьте его или начните с главной.",
+      home: "На главную",
+    },
     cookies: {
       title: "Сообщение о cookie",
       text: "Мы ставим cookie только для входа. Рекламы и аналитики у нас нет.",
@@ -210,23 +212,17 @@ export const messages: Record<Locale, Messages> = {
     manager: {
       about: "О Vada",
       account: "Аккаунт",
-      add: "Добавить",
+      add: "Создать",
       addBookmark: "Новая закладка",
       address: "Адрес",
       all: "Все закладки",
       cancel: "Отмена",
+      deleted: "Удалено",
       clearSearch: "Очистить поиск",
-      deleteBookmark: "Удалить закладку?",
-      deleteBookmarkHint: "Вернуть её будет нельзя.",
-      deleteFolder: "Удалить папку?",
-      deleteFolderHint: "Закладки и папки из неё перейдут на уровень выше.",
-      emptyFolder: "Здесь пока пусто",
-      emptyFolderHint: "Добавьте закладку или перетащите её сюда из списка.",
-      emptyHint:
-        "Добавьте первую страницу вручную или установите приложение для Mac: оно сохраняет открытую страницу по ⌃⌥⌘L.",
-      emptyTitle: "Здесь будут ваши закладки",
+      emptyFolder:
+        "Здесь пока пусто. Создайте закладку или перетащите её сюда.",
+      emptyHint: "Здесь будут ваши закладки.",
       notFound: "Ничего не нашлось",
-      notFoundHint: "Попробуйте другое слово из названия или адреса.",
       edit: "Изменить",
       exists: "Такая закладка уже есть.",
       failed: "Не получилось. Попробуйте ещё раз.",
@@ -234,7 +230,7 @@ export const messages: Record<Locale, Messages> = {
       folders: "Папки",
       invalidUrl: "Проверьте адрес: он должен начинаться с http или https.",
       keys: {
-        close: "Закрыть окно",
+        close: "Очистить поиск или закрыть окно",
         done: "Готово",
         move: "Двигаться по списку",
         open: "Открыть",
@@ -254,6 +250,7 @@ export const messages: Record<Locale, Messages> = {
       signOut: "Выйти",
       subfolder: "Папка внутри",
       topLevel: "На верхнем уровне",
+      undo: "Вернуть",
     },
   },
   en: {
@@ -268,6 +265,11 @@ export const messages: Record<Locale, Messages> = {
     download: "Download for Mac",
     languages: "Language",
     ornament: "The “Vada” ornament: three waves of red cross-stitches",
+    notFound: {
+      title: "Page not found",
+      text: "There is no such address in Vada. Check it or start from the home page.",
+      home: "Go to the home page",
+    },
     cookies: {
       title: "Cookie notice",
       text: "We set cookies only for signing in. We have no ads and no analytics.",
@@ -303,23 +305,16 @@ export const messages: Record<Locale, Messages> = {
     manager: {
       about: "About Vada",
       account: "Account",
-      add: "Add",
+      add: "Create",
       addBookmark: "New bookmark",
       address: "Address",
       all: "All bookmarks",
       cancel: "Cancel",
+      deleted: "Deleted",
       clearSearch: "Clear the search",
-      deleteBookmark: "Delete this bookmark?",
-      deleteBookmarkHint: "You cannot undo this.",
-      deleteFolder: "Delete this folder?",
-      deleteFolderHint: "Its bookmarks and folders will move one level up.",
-      emptyFolder: "Nothing here yet",
-      emptyFolderHint: "Add a bookmark or drag one here from the list.",
-      emptyHint:
-        "Add the first page by hand, or get the Mac app: it saves the open page with ⌃⌥⌘L.",
-      emptyTitle: "Your bookmarks will be here",
+      emptyFolder: "Nothing here yet. Create a bookmark or drag one here.",
+      emptyHint: "Your bookmarks will be here.",
       notFound: "Nothing found",
-      notFoundHint: "Try another word from the title or the address.",
       edit: "Edit",
       exists: "This bookmark already exists.",
       failed: "Something went wrong. Please try again.",
@@ -327,7 +322,7 @@ export const messages: Record<Locale, Messages> = {
       folders: "Folders",
       invalidUrl: "Check the address: it has to start with http or https.",
       keys: {
-        close: "Close the window",
+        close: "Clear the search or close the window",
         done: "Done",
         move: "Move through the list",
         open: "Open",
@@ -343,10 +338,11 @@ export const messages: Record<Locale, Messages> = {
       remove: "Delete",
       save: "Save",
       search: "Search all bookmarks",
-      shortcuts: "Keyboard shortcuts",
+      shortcuts: "Keys",
       signOut: "Sign out",
       subfolder: "Folder inside",
       topLevel: "At the top level",
+      undo: "Undo",
     },
   },
 };

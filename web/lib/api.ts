@@ -1,4 +1,5 @@
 /**
+ * @see https://developer.mozilla.org/en-US/docs/Web/API/RequestInit#keepalive
  * @see https://swr.vercel.app/docs/error-handling
  */
 
@@ -17,6 +18,7 @@ export class ApiError extends Error {
  * Sends a request to the API on the origin of the page.
  *
  * - encodes the body as JSON
+ * - lets a deletion finish after the page closes
  * - reloads the page if the session has ended
  * - throws an error with the code from the answer
  * - returns the status and the decoded answer
@@ -28,6 +30,7 @@ export async function send<T>(
 ): Promise<{ status: number; data: T }> {
   const response = await fetch(path, {
     method,
+    keepalive: method === "DELETE",
     headers: { "content-type": "application/json" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });

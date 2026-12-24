@@ -3,22 +3,11 @@
  * @see https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants
  */
 @import "tailwindcss";
+@import "./plotno.css";
 
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
 
-@theme inline {
-  --color-background: var(--color-orange-50);
-  --color-foreground: var(--color-neutral-950);
-  --color-muted: var(--color-neutral-600);
-  --color-line: var(--color-orange-200);
-  --color-hover: var(--color-orange-100);
-  --color-danger: var(--color-red-700);
-  --font-sans: var(--font-commissioner), ui-sans-serif, system-ui, sans-serif;
-}
-
 @theme {
-  --text-xs: 0.8125rem;
-  --font-weight-medium: 450;
   --animate-stitch: stitch 350ms ease-out backwards;
 
   @keyframes stitch {

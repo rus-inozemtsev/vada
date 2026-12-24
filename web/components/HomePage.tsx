@@ -1,4 +1,3 @@
-import { Footer } from "@/components/Footer";
 import { Landing } from "@/components/Landing";
 import { Manager } from "@/components/Manager";
 import { accountUrl } from "@/lib/env";
@@ -17,7 +16,6 @@ export async function HomePage({ locale }: { locale: Locale }) {
       account={session.account}
       initialFolders={session.folders}
       accountUrl={accountUrl(locale)}
-      footer={<Footer locale={locale} isCompact />}
     />
   );
 }

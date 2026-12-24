@@ -3,7 +3,7 @@
  */
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import useSWR from "swr";
 import {
   BookmarkDialog,
@@ -12,7 +12,6 @@ import {
 import { AccountMenu } from "@/components/AccountMenu";
 import { BookmarkRow } from "@/components/BookmarkRow";
 import { Brand } from "@/components/Brand";
-import { ConfirmDialog } from "@/components/ConfirmDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { FolderDialog, type FolderValues } from "@/components/FolderDialog";
 import { FolderTree } from "@/components/FolderTree";
@@ -20,15 +19,18 @@ import { Icon } from "@/components/Icon";
 import { IconButton } from "@/components/IconButton";
 import { ShortcutsDialog } from "@/components/ShortcutsDialog";
 import { SectionButton } from "@/components/SectionButton";
+import { UndoNotice } from "@/components/UndoNotice";
 import { Waves } from "@/components/Waves";
 import { ApiError, load, send } from "@/lib/api";
 import { DOWNLOAD_URL } from "@/lib/download";
 import type { DroppedItem } from "@/lib/drag";
 import {
   focusAfterRemoval,
+  focusBookmark,
   focusedBookmark,
   focusedSection,
   focusSection,
+  focusSections,
 } from "@/lib/focus";
 import type { Locale } from "@/lib/locales";
 import { errorText, messages } from "@/lib/messages";
@@ -36,6 +38,7 @@ import { ACTION_BUTTON, FIELD, KEY, QUIET_BUTTON } from "@/lib/styles";
 import type { Account, Bookmark, Folder, Section } from "@/lib/types";
 import { useBookmarks } from "@/lib/use-bookmarks";
 import { useDebounced } from "@/lib/use-debounced";
+import { useRemoval } from "@/lib/use-removal";
 import { useShortcuts } from "@/lib/use-shortcuts";
 
 /** Pause in typing after which the search starts, in milliseconds. */
@@ -45,12 +48,6 @@ const SEARCH_DELAY = 250;
 type Form =
   | { kind: "bookmark"; bookmark?: Bookmark }
   | { kind: "folder"; folder?: Folder }
-  | {
-      kind: "removal";
-      title: string;
-      text: string;
-      onConfirm: () => Promise<void>;
-    }
   | { kind: "shortcuts" };
 
 /** Properties of the bookmark manager. */
@@ -59,7 +56,6 @@ interface ManagerProps {
   account: Account;
   initialFolders: Folder[];
   accountUrl: string;
-  footer: ReactNode;
 }
 
 /** Bookmarks of the user with the folder tree and the search. */
@@ -68,7 +64,6 @@ export function Manager({
   account,
   initialFolders,
   accountUrl,
-  footer,
 }: ManagerProps) {
   const texts = messages[locale].manager;
   const [selected, setSelected] = useState<Section>("all");
@@ -79,13 +74,25 @@ export function Manager({
 
   const settledSearch = useDebounced(search.trim(), SEARCH_DELAY);
   const query = search.trim() && settledSearch;
-  const { data: folders = initialFolders, mutate: refreshFolders } = useSWR<
+  const removal = useRemoval();
+  const { data: allFolders = initialFolders, mutate: refreshFolders } = useSWR<
     Folder[]
   >("/api/folders", load, { fallbackData: initialFolders });
+  const folders = allFolders
+    .filter(({ id }) => !removal.hidden.includes(id))
+    .map((item) => {
+      const parent = allFolders.find(({ id }) => id === item.parentId);
+      return parent && removal.hidden.includes(parent.id)
+        ? { ...item, parentId: parent.parentId }
+        : item;
+    });
   const folder = folders.find(({ id }) => id === selected);
   const section =
     folder || selected === "all" || selected === "none" ? selected : "all";
   const list = useBookmarks(section, query);
+  const bookmarks = list.bookmarks.filter(
+    ({ id }) => !removal.hidden.includes(id),
+  );
 
   const heading =
     folder?.name ?? (section === "none" ? texts.noFolder : texts.all);
@@ -105,6 +112,7 @@ export function Manager({
   const run = async (change: () => Promise<unknown>) => {
     setNotice("");
     try {
+      await removal.finish();
       await change();
     } catch (error) {
       setNotice(errorText(texts, error instanceof ApiError ? error.code : ""));
@@ -112,17 +120,12 @@ export function Manager({
     await refresh();
   };
 
-  const signOut = () =>
-    run(async () => {
-      await send("POST", "/api/sign-out");
-      window.location.reload();
-    });
-
   const saveBookmark = async (
     bookmark: Bookmark | undefined,
     values: BookmarkValues,
   ) => {
     setNotice("");
+    await removal.finish();
     if (bookmark) {
       await send("PATCH", `/api/bookmarks/${bookmark.id}`, values);
     } else {
@@ -138,6 +141,7 @@ export function Manager({
     edited: Folder | undefined,
     values: FolderValues,
   ) => {
+    await removal.finish();
     if (edited) {
       await send("PATCH", `/api/folders/${edited.id}`, values);
       await refresh();
@@ -148,33 +152,39 @@ export function Manager({
     }
   };
 
-  const removeBookmark = ({ id }: Bookmark) => {
-    const moveFocus = focusAfterRemoval(id);
-    setForm({
-      kind: "removal",
-      title: texts.deleteBookmark,
-      text: texts.deleteBookmarkHint,
-      onConfirm: async () => {
-        await send("DELETE", `/api/bookmarks/${id}`);
+  /** Deletes an item after the time during which the user can return it. */
+  const remove = (id: string, path: string, onUndo: () => void) =>
+    removal.start({
+      id,
+      onUndo,
+      onCommit: async () => {
+        try {
+          await send("DELETE", path);
+        } catch (error) {
+          setNotice(
+            errorText(texts, error instanceof ApiError ? error.code : ""),
+          );
+        }
         await refresh();
-        setTimeout(moveFocus);
       },
     });
+
+  const removeBookmark = ({ id }: Bookmark) => {
+    const moveFocus = focusAfterRemoval(id);
+    remove(id, `/api/bookmarks/${id}`, () =>
+      setTimeout(() => focusBookmark(id)),
+    );
+    setTimeout(moveFocus);
   };
 
   const removeFolder = ({ id, parentId }: Folder) => {
-    setForm({
-      kind: "removal",
-      title: texts.deleteFolder,
-      text: texts.deleteFolderHint,
-      onConfirm: async () => {
-        await send("DELETE", `/api/folders/${id}`);
-        const next = parentId ?? "all";
-        select(next);
-        await refresh();
-        setTimeout(() => focusSection(next));
-      },
+    const next = parentId ?? "all";
+    remove(id, `/api/folders/${id}`, () => {
+      select(id);
+      setTimeout(() => focusSection(id));
     });
+    select(next);
+    setTimeout(() => focusSection(next));
   };
 
   const drop = ({ kind, id }: DroppedItem, folderId: string | null) => {
@@ -192,7 +202,7 @@ export function Manager({
     onBookmark: (bookmark: Bookmark) => void,
     onFolder: (folder: Folder) => void,
   ) => {
-    const bookmark = list.bookmarks.find(({ id }) => id === focusedBookmark());
+    const bookmark = bookmarks.find(({ id }) => id === focusedBookmark());
     const focusedFolder = folders.find(({ id }) => id === focusedSection());
     if (bookmark) {
       onBookmark(bookmark);
@@ -210,10 +220,16 @@ export function Manager({
         (edited) => setForm({ kind: "folder", folder: edited }),
       ),
     onRemove: () => withFocused(removeBookmark, removeFolder),
+    onUndo: removal.undo,
+    onShowSections: () => {
+      setIsTreeOpen(true);
+      setTimeout(focusSections);
+    },
+    onEscape: () => setSearch(""),
     onShowHelp: () => setForm({ kind: "shortcuts" }),
   });
 
-  const isEmpty = list.bookmarks.length === 0 && !list.hasError;
+  const isEmpty = bookmarks.length === 0 && !list.hasError;
   const isLibraryEmpty =
     isEmpty && !list.isLoading && !query && section === "all";
 
@@ -222,7 +238,7 @@ export function Manager({
       locale={locale}
       account={account}
       accountUrl={accountUrl}
-      onSignOut={signOut}
+      onSignOut={removal.finish}
     />
   );
 
@@ -233,7 +249,13 @@ export function Manager({
       className={ACTION_BUTTON}
     >
       <Icon name="add" />
-      {texts.addBookmark}
+      {texts.add}
+      <kbd
+        aria-hidden="true"
+        className="font-sans text-xs font-normal opacity-70"
+      >
+        N
+      </kbd>
     </button>
   );
 
@@ -286,8 +308,8 @@ export function Manager({
 
   return (
     <div className="flex min-h-svh text-sm">
-      <aside className="sticky top-0 hidden h-svh w-64 shrink-0 flex-col border-r border-line bg-hover/40 md:flex">
-        <div className="flex h-16 shrink-0 items-center px-4">
+      <aside className="sticky top-0 hidden h-svh w-sidebar shrink-0 flex-col border-r border-line bg-hover/40 lg:flex">
+        <div className="flex h-bar shrink-0 items-center px-4">
           <Brand locale={locale} />
         </div>
         <nav
@@ -316,12 +338,12 @@ export function Manager({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 border-b border-line bg-background">
-          <div className="flex items-center justify-between px-4 pt-3 md:hidden">
+          <div className="flex items-center justify-between px-4 pt-3 lg:hidden">
             <Brand locale={locale} />
             {menu}
           </div>
-          <div className="flex h-16 items-center gap-2 px-4 md:px-6">
-            <div className="relative min-w-0 flex-1 md:max-w-xl">
+          <div className="flex h-bar items-center gap-2 px-4 ">
+            <div className="relative min-w-0 flex-1 lg:max-w-xl">
               <Icon
                 name="search"
                 className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted"
@@ -352,19 +374,19 @@ export function Manager({
               <Icon name="add" />
               <span className="max-sm:sr-only">{texts.add}</span>
             </button>
-            <div className="ml-auto hidden md:block">{menu}</div>
+            <div className="ml-auto hidden lg:block">{menu}</div>
           </div>
         </header>
 
-        <main className="flex w-full max-w-4xl flex-1 flex-col px-1 py-4 md:px-3">
-          <div className="px-3 md:hidden">
+        <main className="flex w-full flex-1 flex-col px-1 py-4">
+          <div className="px-3 lg:hidden">
             <button
               type="button"
               aria-expanded={isTreeOpen}
               onClick={() => setIsTreeOpen(!isTreeOpen)}
-              className="flex h-11 w-full items-center gap-2 rounded-lg border border-line px-3 outline-none focus-visible:border-foreground"
+              className="flex h-control w-full pointer-coarse:h-touch items-center gap-2 rounded-control border border-line px-3 outline-none focus-visible:ring-3 focus-visible:ring-foreground/30"
             >
-              <Icon name="folder" className="text-danger" />
+              <Icon name="folder" className="text-mark" />
               <span className="truncate font-semibold">{heading}</span>
               <Icon
                 name="chevron"
@@ -374,7 +396,7 @@ export function Manager({
             {isTreeOpen && (
               <nav
                 aria-label={texts.folders}
-                className="mt-2 flex flex-col rounded-lg border border-line bg-hover/40 p-2"
+                className="mt-2 flex flex-col rounded-control border border-line bg-hover/40 p-2"
               >
                 {tree}
               </nav>
@@ -383,9 +405,9 @@ export function Manager({
 
           {!query && (folder || !isLibraryEmpty) && (
             <div
-              className={`h-10 items-center px-3 ${folder ? "flex" : "hidden md:flex"}`}
+              className={`h-10 items-center px-3 ${folder ? "flex" : "hidden lg:flex"}`}
             >
-              <h1 className="min-w-0 truncate text-xl max-md:sr-only">
+              <h1 className="min-w-0 truncate text-xl max-lg:sr-only">
                 {heading}
               </h1>
               {folder && (
@@ -406,14 +428,14 @@ export function Manager({
           )}
 
           {(notice || list.hasError) && (
-            <p role="status" className="mx-3 my-2 text-danger">
+            <p role="alert" className="mx-3 my-2 text-danger">
               {notice || texts.failed}
             </p>
           )}
 
-          {list.bookmarks.length > 0 && (
+          {bookmarks.length > 0 && (
             <ul className="mt-1 flex flex-col gap-px">
-              {list.bookmarks.map((bookmark) => (
+              {bookmarks.map((bookmark) => (
                 <BookmarkRow
                   key={bookmark.id}
                   bookmark={bookmark}
@@ -438,8 +460,7 @@ export function Manager({
           {isEmpty && !list.isLoading && query && (
             <EmptyState
               picture={<Icon name="search" className="size-8" />}
-              title={texts.notFound}
-              text={texts.notFoundHint}
+              text={texts.notFound}
             >
               <button
                 type="button"
@@ -453,7 +474,6 @@ export function Manager({
           {isLibraryEmpty && (
             <EmptyState
               picture={<Waves className="size-20" />}
-              title={texts.emptyTitle}
               text={texts.emptyHint}
             >
               {addButton}
@@ -469,8 +489,7 @@ export function Manager({
           {isEmpty && !list.isLoading && !query && !isLibraryEmpty && (
             <EmptyState
               picture={<Icon name="folder" className="size-8" />}
-              title={texts.emptyFolder}
-              text={texts.emptyFolderHint}
+              text={texts.emptyFolder}
             >
               {addButton}
             </EmptyState>
@@ -487,18 +506,9 @@ export function Manager({
             </button>
           )}
         </main>
-        <div className="border-t border-line px-4 py-4 md:px-6">{footer}</div>
       </div>
 
-      {form?.kind === "removal" && (
-        <ConfirmDialog
-          title={form.title}
-          text={form.text}
-          texts={texts}
-          onConfirm={form.onConfirm}
-          onClose={() => setForm(null)}
-        />
-      )}
+      {removal.canUndo && <UndoNotice texts={texts} onUndo={removal.undo} />}
       {form?.kind === "bookmark" && (
         <BookmarkDialog
           texts={texts}

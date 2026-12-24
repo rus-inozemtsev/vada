@@ -1,8 +1,10 @@
 /**
  * @see https://nextjs.org/docs/app/api-reference/functions/generate-metadata
  * @see https://nextjs.org/docs/app/api-reference/functions/connection
+ * @see https://nextjs.org/docs/app/getting-started/images#local-images
  */
 import type { Metadata } from "next";
+import type { StaticImageData } from "next/image";
 import { connection } from "next/server";
 import { publicUrl } from "@/lib/env";
 import { isLegalDocument, legalPage, legalTexts } from "@/lib/legal";
@@ -12,10 +14,20 @@ import {
   localePath,
   localePaths,
 } from "@/lib/locales";
+import previewBe from "@/images/preview-be.png";
+import previewEn from "@/images/preview-en.png";
+import previewRu from "@/images/preview-ru.png";
 import { messages } from "@/lib/messages";
 
 /** Color of the browser interface around the page. */
 export const THEME_COLOR = "#fff7ed";
+
+/** Preview pictures of the site by language. */
+const PREVIEWS: Record<Locale, StaticImageData> = {
+  en: previewEn,
+  be: previewBe,
+  ru: previewRu,
+};
 
 /** Title and description of a page. */
 interface PageTexts {
@@ -38,6 +50,7 @@ async function pageMetadata(
   await connection();
   const paths = localePaths(page);
   const url = paths[locale];
+  const { src, width, height } = PREVIEWS[locale];
   return {
     metadataBase: publicUrl(),
     title,
@@ -46,7 +59,15 @@ async function pageMetadata(
       canonical: url,
       languages: { ...paths, "x-default": paths.en },
     },
-    openGraph: { type: "website", siteName: "Vada", url, title, description },
+    openGraph: {
+      type: "website",
+      siteName: "Vada",
+      url,
+      title,
+      description,
+      images: [{ url: src, width, height }],
+    },
+    twitter: { card: "summary_large_image" },
   };
 }
 
@@ -74,7 +95,7 @@ export async function legalMetadata(
   const { title, description } = legalTexts[locale][document];
   return pageMetadata(
     locale,
-    { title: `${title} · Vada`, description },
+    { title: `${title} — Vada`, description },
     legalPage(document),
   );
 }
