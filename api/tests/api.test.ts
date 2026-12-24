@@ -23,9 +23,23 @@ const authServer = Bun.serve({
     "/api/auth/get-session": (request) => {
       const user = request.headers.get("cookie")?.match(/session=(\w+)/)?.[1];
       return Response.json(
-        user ? { user: { id: user, name: "Ann", email: "a@a.test" } } : null,
+        user
+          ? {
+              user: {
+                id: user,
+                name: "Ann",
+                email: "a@a.test",
+                language: "be",
+              },
+            }
+          : null,
       );
     },
+    "/api/auth/update-user": async (request) =>
+      new Response("{}", {
+        status: (await request.json()).language === "ru" ? 200 : 400,
+        headers: { "set-cookie": "data=ru" },
+      }),
     "/api/auth/sign-out": (request) =>
       new Response("{}", {
         status: request.headers.get("origin") === ORIGIN ? 200 : 403,
@@ -192,7 +206,12 @@ test("edits and deletes a bookmark", async () => {
 
 test("returns the user and passes on the cookies of the sign-out", async () => {
   const me = await call("a", "GET", "/me");
-  expect(me.body).toEqual({ name: "Ann", email: "a@a.test" });
+  expect(me.body).toEqual({
+    id: "a",
+    name: "Ann",
+    email: "a@a.test",
+    language: "be",
+  });
   const response = await app.handle(
     new Request(`${ORIGIN}/api/sign-out`, {
       method: "POST",
@@ -206,6 +225,27 @@ test("returns the user and passes on the cookies of the sign-out", async () => {
     origin: "https://other.test",
   });
   expect(foreign.status).toBe(401);
+});
+
+test("changes the language of the account", async () => {
+  const send = (language: string) =>
+    call("a", "POST", "/language", { language });
+  expect((await send("ru")).status).toBe(204);
+  expect((await send("de")).status).toBe(422);
+});
+
+test("keeps the data of a device out of another account", async () => {
+  const user = `o${Date.now()}`;
+  const send = (userId: string) =>
+    call(user, "POST", "/sync", {
+      userId,
+      folders: [],
+      bookmarks: [],
+      deletedFolders: [],
+      deletedBookmarks: [],
+    });
+  expect((await send(user)).status).toBe(200);
+  expect((await send("other")).status).toBe(409);
 });
 
 test("merges the bookmarks of a device without losses and duplicates", async () => {

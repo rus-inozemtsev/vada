@@ -252,8 +252,11 @@ async function loadLibrary(tx: Transaction, userId: string) {
 /** Route that exchanges changes with a device that keeps its own copy of the bookmarks. */
 export const syncRoutes = new Elysia().use(userPlugin).post(
   "/sync",
-  ({ userId, body }) =>
-    changeTree(userId, async (tx) => {
+  ({ userId, body, status }) => {
+    if (body.userId !== undefined && body.userId !== userId) {
+      return status(409, { error: "other_account" });
+    }
+    return changeTree(userId, async (tx) => {
       for (const part of chunks(body.deletedBookmarks)) {
         await tx
           .delete(bookmarks)
@@ -272,10 +275,13 @@ export const syncRoutes = new Elysia().use(userPlugin).post(
         await removeFolder(tx, userId, id);
       }
       return loadLibrary(tx, userId);
-    }),
+    });
+  },
   {
     signedIn: true,
     body: t.Object({
+      /** Account to which the data of the device belongs. */
+      userId: t.Optional(t.String()),
       folders: t.Array(folderSchema, { maxItems: MAX_ITEMS }),
       bookmarks: t.Array(bookmarkSchema, { maxItems: MAX_ITEMS }),
       deletedFolders: t.Array(idSchema, { maxItems: MAX_ITEMS }),
