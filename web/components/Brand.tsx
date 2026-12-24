@@ -21,7 +21,7 @@ interface BrandProps {
 export function Brand({ locale, href }: BrandProps) {
   const name = (
     <>
-      <Waves className="size-8 text-brand-text" />
+      <Waves className="size-8 text-brand-text app-dark:text-brand-tile" />
       Vada
     </>
   );

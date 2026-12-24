@@ -30,4 +30,4 @@ export const VISITOR_SCRIPT = `(() => {
     }
     localStorage.removeItem("${OLD_SIGN_IN_KEY}");
   } catch {}
-})()`;
+})();`;

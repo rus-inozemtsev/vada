@@ -55,11 +55,11 @@ export function BookmarkRow({
       onDragStart={(event) =>
         startDrag(event, { kind: "bookmark", id: bookmark.id })
       }
-      className="group relative flex items-center gap-3 rounded-control px-3 py-2 focus-within:bg-hover/70 hover:bg-hover/70"
+      className="group relative flex items-center gap-3 rounded-control px-3 py-2 focus-within:bg-hover hover:bg-hover"
     >
       <span
         aria-hidden="true"
-        className="grid size-9 shrink-0 place-items-center rounded-control border border-line bg-surface font-semibold uppercase"
+        className="grid size-9 shrink-0 place-items-center rounded-control border border-line bg-card font-semibold uppercase"
       >
         {host[0]}
       </span>
@@ -89,7 +89,7 @@ export function BookmarkRow({
       <div className="relative grid shrink-0 items-center justify-items-end *:[grid-area:1/1]">
         <time
           suppressHydrationWarning
-          className="text-xs text-muted tabular-nums group-focus-within:invisible group-hover:invisible max-sm:hidden pointer-coarse:hidden"
+          className="text-xs text-faint tabular-nums group-focus-within:invisible group-hover:invisible max-sm:hidden pointer-coarse:hidden"
         >
           {formatDate(bookmark.createdAt, locale)}
         </time>

@@ -8,5 +8,9 @@ import { appLocale } from "@/lib/app-locale";
 export { APP_VIEWPORT as viewport } from "@/lib/metadata";
 
 export default async function Layout({ children }: { children: ReactNode }) {
-  return <Document locale={await appLocale()}>{children}</Document>;
+  return (
+    <Document locale={await appLocale()} isApp>
+      {children}
+    </Document>
+  );
 }

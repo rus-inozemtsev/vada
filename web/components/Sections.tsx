@@ -76,8 +76,8 @@ export function Sections({
           onDropItem={(item) => dropItem(item, null)}
         />
       </div>
-      <div className="mt-4 mb-1 flex items-center justify-between pl-3">
-        <h2 className="text-xs font-semibold tracking-normal text-muted">
+      <div className="mt-4 mb-1 flex items-center justify-between pl-2">
+        <h2 className="text-xs font-normal tracking-normal text-faint">
           {texts.folders}
         </h2>
         <IconButton
@@ -100,7 +100,7 @@ export function Sections({
           type="button"
           tabIndex={0}
           onClick={() => runAction("addFolder")}
-          className="ui-button ui-button-quiet self-start"
+          className="ui-button ui-button-quiet self-start px-2"
         >
           {texts.newFolder}
         </button>

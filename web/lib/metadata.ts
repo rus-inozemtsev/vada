@@ -8,13 +8,11 @@ import { isLegalDocument, legalPage, legalTexts } from "@/lib/legal";
 import { type Locale, localePaths } from "@/lib/locales";
 import preview from "@/images/preview.png";
 import { messages } from "@/lib/messages";
-
-/** Color of the browser interface around the page. */
-export const THEME_COLOR = "oklch(98% 0.016 73.684)";
+import { THEME_COLORS } from "@/lib/theme";
 
 /** Settings of the screen of the bookmark manager. */
 export const APP_VIEWPORT: Viewport = {
-  themeColor: THEME_COLOR,
+  themeColor: THEME_COLORS.dark,
   viewportFit: "cover",
 };
 

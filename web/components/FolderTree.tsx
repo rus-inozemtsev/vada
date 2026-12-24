@@ -47,14 +47,14 @@ function FolderNode({ folder, ...tree }: FolderNodeProps) {
             aria-expanded={isOpen}
             aria-label={folder.name}
             onClick={() => setIsOpen(!isOpen)}
-            className="ui-button ui-button-quiet ui-button-icon"
+            className="ui-button ui-button-quiet h-8 w-8 p-0 pointer-coarse:h-touch pointer-coarse:w-touch"
           >
             <Icon name="chevron" className={isOpen ? "rotate-90" : ""} />
           </button>
         )}
       </div>
       {hasChildren && isOpen && (
-        <div className="ml-4 border-l border-line pl-1.5">
+        <div className="ml-4 border-l border-line pl-1">
           <FolderTree {...tree} parentId={folder.id} />
         </div>
       )}

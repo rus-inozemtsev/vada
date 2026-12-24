@@ -1,6 +1,6 @@
 /** Styles of a button without a background. */
 export const TEXT_BUTTON =
-  "border-b border-foreground/25 text-base outline-none hover:border-brand-text focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30";
+  "border-b border-foreground/25 text-base outline-none hover:border-brand-text app-dark:hover:border-foreground focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-foreground/30";
 
 /** Styles of a message at the bottom of the window. */
 export const NOTICE =
@@ -12,3 +12,7 @@ export const HINT = "ui-key max-md:hidden pointer-coarse:hidden";
 /** Larger touch area of a small link on touch screens. */
 export const TOUCH_AREA =
   "relative before:absolute before:-inset-x-3.5 before:-inset-y-3 not-pointer-coarse:before:hidden";
+
+/** Styles of the menu of the account. It opens above the side panel, or under the header of a narrow screen. */
+export const MENU =
+  "ui-menu fixed inset-auto w-60 max-md:top-[calc(env(safe-area-inset-top)+3.25rem)] max-md:right-[calc(env(safe-area-inset-right)+1rem)] md:bottom-21 md:left-[calc(env(safe-area-inset-left)+0.5rem)]";

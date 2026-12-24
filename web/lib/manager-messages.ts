@@ -1,4 +1,5 @@
 import type { Locale } from "@/lib/locales";
+import type { Theme } from "@/lib/theme";
 
 /** Texts of the bookmark manager on the website and in the Mac app. */
 export interface ManagerMessages {
@@ -14,6 +15,8 @@ export interface ManagerMessages {
   clearSearch: string;
   emptyFolder: string;
   emptyHint: string;
+  /** Title of the results of the search. */
+  found: string;
   notFound: string;
   edit: string;
   exists: string;
@@ -43,6 +46,10 @@ export interface ManagerMessages {
   settings: string;
   signOut: string;
   subfolder: string;
+  /** Name of the menu of the account while the user is signed out. */
+  signedOut: string;
+  /** Names of the color themes. */
+  theme: Record<Theme | "title", string>;
   topLevel: string;
   undo: string;
 }
@@ -62,6 +69,7 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     clearSearch: "Ачысціць пошук",
     emptyFolder: "Тут пакуль пуста. Стварыце закладку або перацягніце яе сюды.",
     emptyHint: "Тут будуць вашы закладкі.",
+    found: "Знойдзенае",
     notFound: "Нічога не знайшлося",
     edit: "Змяніць",
     exists: "Такая закладка ўжо ёсць.",
@@ -89,7 +97,14 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     shortcuts: "Клавішы",
     settings: "Налады",
     signOut: "Выйсці",
+    signedOut: "Без уваходу",
     subfolder: "Папка ўнутры",
+    theme: {
+      title: "Тэма",
+      dark: "Цёмная",
+      light: "Светлая",
+      system: "Як у сістэме",
+    },
     topLevel: "На верхнім узроўні",
     undo: "Вярнуць",
   },
@@ -106,6 +121,7 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     clearSearch: "Очистить поиск",
     emptyFolder: "Здесь пока пусто. Создайте закладку или перетащите её сюда.",
     emptyHint: "Здесь будут ваши закладки.",
+    found: "Найденное",
     notFound: "Ничего не нашлось",
     edit: "Изменить",
     exists: "Такая закладка уже есть.",
@@ -133,7 +149,14 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     shortcuts: "Клавиши",
     settings: "Настройки",
     signOut: "Выйти",
+    signedOut: "Без входа",
     subfolder: "Папка внутри",
+    theme: {
+      title: "Тема",
+      dark: "Тёмная",
+      light: "Светлая",
+      system: "Как в системе",
+    },
     topLevel: "На верхнем уровне",
     undo: "Вернуть",
   },
@@ -150,6 +173,7 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     clearSearch: "Clear the search",
     emptyFolder: "Nothing here yet. Create a bookmark or drag one here.",
     emptyHint: "Your bookmarks will be here.",
+    found: "Results",
     notFound: "Nothing found",
     edit: "Edit",
     exists: "This bookmark already exists.",
@@ -177,7 +201,14 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     shortcuts: "Keys",
     settings: "Settings",
     signOut: "Sign out",
+    signedOut: "Not signed in",
     subfolder: "Folder inside",
+    theme: {
+      title: "Theme",
+      dark: "Dark",
+      light: "Light",
+      system: "System",
+    },
     topLevel: "At the top level",
     undo: "Undo",
   },

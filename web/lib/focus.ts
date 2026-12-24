@@ -16,6 +16,9 @@ const SECTIONS = "button[data-section]";
 /** Selector of the button of the open section. */
 const CURRENT_SECTION = `${SECTIONS}[aria-current=true]`;
 
+/** Selector of the items of an open menu. */
+const MENU_ITEMS = ".ui-menu:popover-open .ui-menu-item";
+
 /** Selector of the button that returns a deleted item. */
 const UNDO = "button[data-undo]";
 
@@ -35,9 +38,11 @@ function focusFirst(selector: string): boolean {
 
 /** Moves the focus to the search field and selects its text. */
 export function focusSearch(): void {
-  const field = document.querySelector<HTMLInputElement>(SEARCH);
+  const [field] = findVisible(SEARCH);
   field?.focus();
-  field?.select();
+  if (field instanceof HTMLInputElement) {
+    field.select();
+  }
 }
 
 /** Moves the focus to the first bookmark. */
@@ -77,11 +82,22 @@ export function focusedSection(): string | undefined {
 /**
  * Moves the focus to the next or the previous item of the list that has it.
  *
- * - selects the sections if one of them has the focus, and the bookmarks otherwise
+ * - moves through an open menu if there is one
+ * - otherwise selects the sections if one of them has the focus, and the bookmarks if not
  * - moves from the first bookmark up to the search field
  * - starts from the first bookmark if no item has the focus
  */
 export function moveFocus(step: 1 | -1): void {
+  const menu = findVisible(MENU_ITEMS);
+  if (menu.length > 0) {
+    const item = menu.findIndex(
+      (element) => element === document.activeElement,
+    );
+    menu
+      .at(item === -1 && step === 1 ? 0 : (item + step) % menu.length)
+      ?.focus();
+    return;
+  }
   const bookmark = focusedBookmark();
   const section = focusedSection();
   const items = findVisible(section ? SECTIONS : BOOKMARKS);

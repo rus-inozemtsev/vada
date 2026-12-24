@@ -4,6 +4,15 @@
  * @see https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants
  */
 @custom-variant apple (&:where([data-platform="apple"] *));
+@custom-variant desktop (&:where([data-desktop] *));
+@custom-variant app-dark (&:where([data-theme="app-dark"] *));
+
+@theme inline {
+  --color-panel: var(--panel);
+  --color-card: var(--card);
+  --color-faint: var(--faint);
+  --color-selected: var(--selected);
+}
 
 @layer base {
   @media (width < 48rem) {

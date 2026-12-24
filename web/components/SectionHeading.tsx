@@ -3,6 +3,7 @@
 import { IconButton } from "@/components/IconButton";
 import { runChange } from "@/lib/actions";
 import { useContents } from "@/lib/library";
+import type { ManagerMessages } from "@/lib/manager-messages";
 import { removeFolder } from "@/lib/removal";
 import { findFolder, useSection } from "@/lib/section";
 import { openForm, searchText } from "@/lib/state";
@@ -13,10 +14,13 @@ import type { Contents, Section } from "@/lib/types";
 interface SectionHeadingProps {
   initial: Contents | null;
   initialSection: Section;
-  texts: { all: string; noFolder: string; edit: string; remove: string };
+  texts: Pick<
+    ManagerMessages,
+    "all" | "edit" | "found" | "noFolder" | "remove"
+  >;
 }
 
-/** Name of the open section with the actions of its folder. */
+/** Name of the open section with the actions of its folder, or the title of the found bookmarks. */
 export function SectionHeading({
   initial,
   initialSection,
@@ -26,15 +30,15 @@ export function SectionHeading({
   const section = useSection(initialSection, contents);
   const folder = findFolder(contents, section);
   const isSearch = useStore(searchText).trim() !== "";
+  const name =
+    folder?.name ?? (section === "none" ? texts.noFolder : texts.all);
   return (
-    <div
-      className={`h-10 shrink-0 items-center px-3 ${isSearch ? "hidden" : "flex"}`}
-    >
-      <h1 className="min-w-0 truncate text-xl">
-        {folder?.name ?? (section === "none" ? texts.noFolder : texts.all)}
+    <>
+      <h1 className="min-w-0 truncate text-xl md:text-sm md:font-medium md:tracking-normal">
+        {isSearch ? texts.found : name}
       </h1>
-      {folder && (
-        <div className="ml-auto flex">
+      {folder && !isSearch && (
+        <div className="flex max-md:ml-auto">
           <IconButton
             icon="edit"
             label={texts.edit}
@@ -47,6 +51,6 @@ export function SectionHeading({
           />
         </div>
       )}
-    </div>
+    </>
   );
 }

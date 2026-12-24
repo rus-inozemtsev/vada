@@ -11,8 +11,8 @@ import screenNarrow from "@/images/screen-narrow.png";
 import screenWide from "@/images/screen-wide.png";
 import { APP_PATH } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { THEME_COLOR } from "@/lib/metadata";
 import { CREATE_PARAMETER, SHARE_PARAMETERS } from "@/lib/share";
+import { THEME_COLORS } from "@/lib/theme";
 
 /** Describes an image with its size. */
 function describeImage(image: { src: string; width: number; height: number }) {
@@ -35,8 +35,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description,
     lang: "en",
     display: "standalone",
-    background_color: THEME_COLOR,
-    theme_color: THEME_COLOR,
+    background_color: THEME_COLORS.dark,
+    theme_color: THEME_COLORS.dark,
     icons: [
       ...[icon192, icon512].map(describeImage),
       ...[maskable192, maskable512].map((image) => ({

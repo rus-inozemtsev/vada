@@ -4,6 +4,7 @@ import { SignOutButton } from "@/components/SignOutButton";
 import { SyncButton } from "@/components/SyncButton";
 import { SyncDetails } from "@/components/SyncDetails";
 import { SyncState } from "@/components/SyncState";
+import { ThemeField } from "@/components/ThemeField";
 import { publicUrl } from "@/lib/env";
 import { type Locale, localePath, SIGN_IN_PATH } from "@/lib/locales";
 import { messages } from "@/lib/messages";
@@ -57,6 +58,7 @@ export function SettingsDialog({ locale, isSignedIn }: SettingsDialogProps) {
             </AccountGate>
           </div>
         </section>
+        <ThemeField texts={texts.theme} />
       </div>
       <div className="ui-dialog-buttons justify-between">
         <form method="dialog">

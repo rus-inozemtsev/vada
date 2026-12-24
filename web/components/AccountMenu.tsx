@@ -4,13 +4,19 @@
 import { ACCOUNT_MENU } from "@/lib/element-ids";
 import { AccountGate } from "@/components/AccountGate";
 import { ActionButton } from "@/components/ActionButton";
+import { Keys } from "@/components/Keys";
 import { InstallButton } from "@/components/InstallButton";
 import { LanguageButtons } from "@/components/LanguageButtons";
 import { SignOutButton } from "@/components/SignOutButton";
 import { docsUrl } from "@/lib/docs";
-import { DOWNLOAD_URL } from "@/lib/download";
-import { ACCOUNT_PATH, type Locale, localePath } from "@/lib/locales";
+import {
+  ACCOUNT_PATH,
+  type Locale,
+  localePath,
+  SIGN_IN_PATH,
+} from "@/lib/locales";
 import { messages } from "@/lib/messages";
+import { HINT, MENU } from "@/lib/styles";
 
 /** Properties of the menu. */
 interface AccountMenuProps {
@@ -18,26 +24,28 @@ interface AccountMenuProps {
   isSignedIn: boolean;
 }
 
-/** Menu with the account, the settings, the installation, the documentation and the languages. */
+/** Menu with the account, the settings, the keys, the installation, the documentation and the languages. */
 export function AccountMenu({ locale, isSignedIn }: AccountMenuProps) {
-  const { docs, download, languages, manager, device } = messages[locale];
+  const { docs, languages, manager, device, signIn } = messages[locale];
   return (
-    <div
-      id={ACCOUNT_MENU}
-      popover="auto"
-      className="ui-menu fixed inset-auto top-[calc(env(safe-area-inset-top)+3.25rem)] right-[calc(env(safe-area-inset-right)+1rem)] w-max min-w-52"
-    >
+    <div id={ACCOUNT_MENU} popover="auto" className={MENU}>
       <AccountGate isSignedIn={isSignedIn} audience="user">
         <a href={ACCOUNT_PATH} className="ui-menu-item">
           {manager.account}
         </a>
       </AccountGate>
+      <AccountGate isSignedIn={isSignedIn} audience="guest">
+        <a href={SIGN_IN_PATH} className="ui-menu-item">
+          {signIn}
+        </a>
+      </AccountGate>
       <ActionButton action="openSettings" className="ui-menu-item">
         {manager.settings}
       </ActionButton>
-      <a href={DOWNLOAD_URL} className="ui-menu-item max-md:hidden">
-        {download}
-      </a>
+      <ActionButton action="openShortcuts" className="ui-menu-item">
+        <span className="mr-auto">{manager.shortcuts}</span>
+        <Keys className={HINT}>?</Keys>
+      </ActionButton>
       <InstallButton label={device.install} />
       <a href={docsUrl(locale)} className="ui-menu-item">
         {docs}
