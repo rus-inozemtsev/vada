@@ -3,24 +3,21 @@
 import { useEffect } from "react";
 import { BookmarkDialog } from "@/components/BookmarkDialog";
 import { FolderDialog } from "@/components/FolderDialog";
-import {
-  type BookmarkValues,
-  type FolderValues,
-  saveBookmark,
-  saveFolder,
-} from "@/lib/changes";
+import type { FolderValues } from "@/lib/changes";
+import type { ErrorTexts } from "@/lib/error-text";
 import { useContents } from "@/lib/library";
-import type { Messages } from "@/lib/messages";
-import { currentSection, findFolder, openSection } from "@/lib/section";
+import type { ManagerMessages } from "@/lib/manager-messages";
+import { storeBookmark, storeFolder } from "@/lib/operations";
+import { currentSection } from "@/lib/location";
+import { findFolder, openSection } from "@/lib/section";
 import { readDraft } from "@/lib/share";
 import { openForm } from "@/lib/state";
 import { useStore } from "@/lib/store";
-import { saveChange } from "@/lib/sync";
-import type { Bookmark, Contents, Folder } from "@/lib/types";
+import type { Contents, Folder } from "@/lib/types";
 
 /** Texts of the forms. */
 export type FormTexts = Pick<
-  Messages["manager"],
+  ManagerMessages,
   | "addBookmark"
   | "address"
   | "cancel"
@@ -35,7 +32,8 @@ export type FormTexts = Pick<
   | "parent"
   | "save"
   | "topLevel"
->;
+> &
+  ErrorTexts;
 
 /** Properties of the forms. */
 interface FormsProps {
@@ -43,19 +41,12 @@ interface FormsProps {
   texts: FormTexts;
 }
 
-/** Adds a bookmark or changes an existing one. */
-function storeBookmark(values: BookmarkValues, bookmark?: Bookmark) {
-  const { id, createdAt } = bookmark ?? {
-    id: crypto.randomUUID(),
-    createdAt: Date.now(),
-  };
-  return saveChange((data) => saveBookmark(data, values, { id, createdAt }));
-}
-
-/** Adds a folder and opens it, or changes an existing one. */
-async function storeFolder(values: FolderValues, folder?: Folder) {
-  const id = folder?.id ?? crypto.randomUUID();
-  await saveChange((data) => saveFolder(data, values, id));
+/** Saves a folder and opens it if it is new. */
+async function submitFolder(
+  values: FolderValues,
+  folder?: Folder,
+): Promise<void> {
+  const id = await storeFolder(values, folder);
   if (!folder) {
     openSection(id);
   }
@@ -100,7 +91,7 @@ export function Forms({ initial, texts }: FormsProps) {
       folders={folders}
       folder={form.folder}
       parentId={folderId}
-      onSave={(values) => storeFolder(values, form.folder)}
+      onSave={(values) => submitFolder(values, form.folder)}
       onClose={close}
     />
   );

@@ -4,6 +4,7 @@
  */
 "use client";
 
+import type { ReactNode } from "react";
 import { IconButton } from "@/components/IconButton";
 import { dateLocales } from "@/lib/dates";
 import { startDrag } from "@/lib/drag";
@@ -17,8 +18,12 @@ interface BookmarkRowProps {
   folderName?: string;
   locale: Locale;
   texts: { edit: string; remove: string };
+  /** Opens the bookmark in place of the browser. */
+  onOpen?: () => void;
   onEdit: () => void;
   onRemove: () => void;
+  /** Buttons before the common actions. */
+  children?: ReactNode;
 }
 
 /** Formats a date without the year if it is the current one. */
@@ -38,8 +43,10 @@ export function BookmarkRow({
   folderName,
   locale,
   texts,
+  onOpen,
   onEdit,
   onRemove,
+  children,
 }: BookmarkRowProps) {
   const host = new URL(bookmark.url).hostname.replace(/^www\./, "");
   return (
@@ -58,10 +65,17 @@ export function BookmarkRow({
       </span>
       <div className="min-w-0 flex-1">
         <a
+          tabIndex={0}
           href={bookmark.url}
           data-bookmark={bookmark.id}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={(event) => {
+            if (onOpen) {
+              event.preventDefault();
+              onOpen();
+            }
+          }}
           draggable={false}
           className="block truncate font-medium outline-none after:absolute after:inset-0 after:rounded-control focus-visible:after:ring-3 focus-visible:after:ring-foreground/30 focus-visible:after:ring-inset"
         >
@@ -80,6 +94,7 @@ export function BookmarkRow({
           {formatDate(bookmark.createdAt, locale)}
         </time>
         <div className="flex opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 pointer-coarse:opacity-100">
+          {children}
           <IconButton icon="edit" label={texts.edit} onClick={onEdit} />
           <IconButton icon="remove" label={texts.remove} onClick={onRemove} />
         </div>

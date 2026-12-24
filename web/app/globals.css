@@ -4,8 +4,8 @@
  */
 @import "tailwindcss";
 @import "./plotno.css";
+@import "./manager.css";
 
-@custom-variant apple (&:where([data-platform="apple"] *));
 @custom-variant website (&:where(:root:not(:has([data-bottom-bar])) *));
 @custom-variant signed-in (&:where([data-signed-in] *));
 @custom-variant cookie-notice-closed (&:where([data-cookie-notice="closed"] *));
@@ -25,19 +25,8 @@
 }
 
 @layer base {
-  @media (width < 48rem) {
-    :root:has([data-bottom-bar]) {
-      --bottom-bar: calc(var(--bar-height) + env(safe-area-inset-bottom));
-    }
-  }
-
   body {
     @apply bg-background text-lg text-foreground;
-  }
-
-  h1,
-  h2 {
-    @apply font-semibold tracking-tight;
   }
 
   button {

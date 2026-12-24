@@ -13,7 +13,8 @@ const MAX_NAME_LENGTH = 200;
 const PROTOCOLS = ["http:", "https:"];
 
 /** Reason why a change is not allowed. */
-type ChangeCode = "invalid_url" | "bookmark_exists" | "rejected";
+export type ChangeCode =
+  "invalid_url" | "bookmark_exists" | "not_written" | "rejected";
 
 /** Error of a change that is not allowed. */
 export class ChangeError extends Error {

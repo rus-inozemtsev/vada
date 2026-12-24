@@ -36,6 +36,7 @@ export function SectionButton({
   return (
     <button
       type="button"
+      tabIndex={0}
       data-section={section}
       aria-current={isCurrent ? "true" : undefined}
       onClick={onSelect}

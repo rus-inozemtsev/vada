@@ -16,6 +16,7 @@ import { Icon } from "@/components/Icon";
 import { InstallSteps } from "@/components/InstallSteps";
 import { Keyboard } from "@/components/Keyboard";
 import { Keys } from "@/components/Keys";
+import { LocalNote } from "@/components/LocalNote";
 import { Question } from "@/components/Question";
 import { SearchField } from "@/components/SearchField";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -37,6 +38,7 @@ import {
 } from "@/lib/element-ids";
 import { APP_PATH, type Locale, SIGN_IN_PATH } from "@/lib/locales";
 import { messages } from "@/lib/messages";
+import { shortcutRows } from "@/lib/shortcut-rows";
 import { HINT, TEXT_BUTTON } from "@/lib/styles";
 import type { Section, Session } from "@/lib/types";
 
@@ -214,13 +216,13 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
                 </EmptyState>
               ),
             }}
-            localNote={
-              <p className="mt-6 px-3 text-muted">
+            note={
+              <LocalNote>
                 {device.localNote}{" "}
                 <a href={SIGN_IN_PATH} className={`text-sm! ${TEXT_BUTTON}`}>
                   {signIn}
                 </a>
-              </p>
+              </LocalNote>
             }
           />
         </main>
@@ -245,7 +247,11 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
       <AccountMenu locale={locale} isSignedIn={isSignedIn} />
 
       <SettingsDialog locale={locale} isSignedIn={isSignedIn} />
-      <ShortcutsDialog texts={texts} />
+      <ShortcutsDialog
+        title={texts.shortcuts}
+        done={texts.keys.done}
+        rows={shortcutRows(texts, { add: ["N", "⌃⌥N"] })}
+      />
       <InstallSteps
         id={INSTALL_STEPS.phone}
         title={device.install}

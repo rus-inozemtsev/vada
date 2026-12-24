@@ -7,7 +7,7 @@ import { removeBookmark, removeFolder, undoRemoval } from "@/lib/removal";
 import { SECTIONS_PANEL } from "@/lib/element-ids";
 import { openForm, searchText } from "@/lib/state";
 import type { Bookmark, Folder } from "@/lib/types";
-import { useShortcuts } from "@/lib/use-shortcuts";
+import { type Commands, useShortcuts } from "@/lib/use-shortcuts";
 
 /** Runs an action with the bookmark or the folder that has the focus. */
 function withFocused(
@@ -24,9 +24,20 @@ function withFocused(
   }
 }
 
+/** Properties of the keys. */
+interface KeyboardProps {
+  /** Actions of the app for the main modifier. */
+  commands?: Commands;
+  /** Actions of the app for the main modifier with Shift. */
+  shiftCommands?: Commands;
+  /** Runs when the search is already empty. */
+  onEscape?: () => void;
+}
+
 /** Handles the keys of the bookmark manager. */
-export function Keyboard() {
+export function Keyboard({ onEscape, ...commands }: KeyboardProps) {
   useShortcuts({
+    ...commands,
     onAddBookmark: () => runAction("addBookmark"),
     onAddFolder: () => runAction("addFolder"),
     onEdit: () =>
@@ -44,7 +55,13 @@ export function Keyboard() {
       document.getElementById(SECTIONS_PANEL)?.showPopover();
       focusSections();
     },
-    onEscape: () => searchText.set(""),
+    onEscape: () => {
+      if (searchText.get()) {
+        searchText.set("");
+      } else {
+        onEscape?.();
+      }
+    },
     onShowHelp: () => runAction("openShortcuts"),
   });
   return null;

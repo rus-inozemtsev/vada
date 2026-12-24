@@ -29,7 +29,12 @@ export function BottomBar({ initial, initialSection, texts }: BottomBarProps) {
         <Icon name="bookmark" />
         {texts.bookmarks}
       </ActionButton>
-      <button type="button" popoverTarget={SECTIONS_PANEL} className={ITEM}>
+      <button
+        type="button"
+        tabIndex={0}
+        popoverTarget={SECTIONS_PANEL}
+        className={ITEM}
+      >
         <Icon name="folder" />
         {texts.folders}
       </button>

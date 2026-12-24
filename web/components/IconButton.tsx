@@ -13,6 +13,7 @@ export function IconButton({ icon, label, onClick }: IconButtonProps) {
   return (
     <button
       type="button"
+      tabIndex={0}
       title={label}
       aria-label={label}
       onClick={onClick}

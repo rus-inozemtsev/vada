@@ -23,6 +23,7 @@ export function UndoNotice({ text, children }: UndoNoticeProps) {
       {text}
       <button
         type="button"
+        tabIndex={0}
         data-undo
         onClick={() => void runChange(undoRemoval)}
         className="ui-button ui-button-quiet"

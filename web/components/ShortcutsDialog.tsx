@@ -2,33 +2,25 @@
  * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog
  */
 import { Keys } from "@/components/Keys";
-import type { Messages } from "@/lib/messages";
+import type { ShortcutRow } from "@/lib/shortcut-rows";
+
+/** Properties of the list of keys. */
+interface ShortcutsDialogProps {
+  title: string;
+  /** Text of the button that closes the window. */
+  done: string;
+  rows: ShortcutRow[];
+}
 
 /** Window with the keys of the bookmark manager. */
-export function ShortcutsDialog({ texts }: { texts: Messages["manager"] }) {
-  const { keys } = texts;
-  const rows: [string[], string][] = [
-    [["⌘K", "/"], keys.search],
-    [["N", "⌃⌥N"], texts.addBookmark],
-    [["F"], texts.newFolder],
-    [["Enter"], keys.open],
-    [["⌘E", "E"], texts.edit],
-    [["⌘↩"], texts.save],
-    [["⌘⌫", "⌫"], texts.remove],
-    [["⌘Z"], texts.undo],
-    [["↑", "↓", "Home", "End"], keys.move],
-    [["←", "→"], keys.switchList],
-    [["Esc"], keys.close],
-    [["⌘/", "?"], texts.shortcuts],
-  ];
-
+export function ShortcutsDialog({ title, done, rows }: ShortcutsDialogProps) {
   return (
     <dialog
       id="shortcuts"
-      aria-label={texts.shortcuts}
+      aria-label={title}
       className="ui-dialog ui-dialog-wide flex-col open:flex"
     >
-      <h2 className="ui-dialog-title">{texts.shortcuts}</h2>
+      <h2 className="ui-dialog-title">{title}</h2>
       <dl
         tabIndex={0}
         autoFocus
@@ -46,8 +38,12 @@ export function ShortcutsDialog({ texts }: { texts: Messages["manager"] }) {
         ))}
       </dl>
       <form method="dialog" className="ui-dialog-buttons">
-        <button type="submit" className="ui-button ui-button-primary">
-          {keys.done}
+        <button
+          type="submit"
+          tabIndex={0}
+          className="ui-button ui-button-primary"
+        >
+          {done}
         </button>
       </form>
     </dialog>

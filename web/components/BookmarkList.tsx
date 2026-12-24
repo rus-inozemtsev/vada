@@ -4,7 +4,6 @@ import { type ReactNode, useState } from "react";
 import { BookmarkRow } from "@/components/BookmarkRow";
 import { runChange } from "@/lib/actions";
 import { type ErrorTexts, errorText } from "@/lib/error-text";
-import { library } from "@/lib/library";
 import type { Locale } from "@/lib/locales";
 import { removeBookmark } from "@/lib/removal";
 import { findFolder } from "@/lib/section";
@@ -23,10 +22,21 @@ interface RowsProps {
   contents: Contents | null;
   locale: Locale;
   texts: { edit: string; remove: string; more: string };
+  /** Opens a bookmark in place of the browser. */
+  onOpen?: (bookmark: Bookmark) => void;
+  /** Returns the buttons of a bookmark before the common ones. */
+  renderActions?: (bookmark: Bookmark) => ReactNode;
 }
 
 /** Rows of the bookmarks with a button that adds more of them. */
-function Rows({ bookmarks, contents, locale, texts }: RowsProps) {
+function Rows({
+  bookmarks,
+  contents,
+  locale,
+  texts,
+  onOpen,
+  renderActions,
+}: RowsProps) {
   const [limit, setLimit] = useState(PAGE_SIZE);
   return (
     <>
@@ -38,14 +48,18 @@ function Rows({ bookmarks, contents, locale, texts }: RowsProps) {
             folderName={findFolder(contents, bookmark.folderId ?? "")?.name}
             locale={locale}
             texts={texts}
+            onOpen={onOpen && (() => onOpen(bookmark))}
             onEdit={() => openForm.set({ kind: "bookmark", bookmark })}
             onRemove={() => void runChange(() => removeBookmark(bookmark))}
-          />
+          >
+            {renderActions?.(bookmark)}
+          </BookmarkRow>
         ))}
       </ul>
       {bookmarks.length > limit && (
         <button
           type="button"
+          tabIndex={0}
           onClick={() => setLimit(limit + PAGE_SIZE)}
           className="ui-button ui-button-quiet mx-auto mt-3"
         >
@@ -57,32 +71,33 @@ function Rows({ bookmarks, contents, locale, texts }: RowsProps) {
 }
 
 /** Properties of the list. */
-interface BookmarkListProps {
+interface BookmarkListProps extends Pick<
+  RowsProps,
+  "locale" | "onOpen" | "renderActions"
+> {
   initial: Contents | null;
   initialSection: Section;
-  locale: Locale;
   texts: RowsProps["texts"] & ErrorTexts;
   /** Messages in place of an empty list. */
   empty: { library: ReactNode; folder: ReactNode; search: ReactNode };
-  /** Message under the bookmarks that are not in an account. */
-  localNote: ReactNode;
+  /** Message under the bookmarks. */
+  note?: ReactNode;
 }
 
 /** Bookmarks of the open section, or the results of the search. */
 export function BookmarkList({
   initial,
   initialSection,
-  locale,
   texts,
   empty,
-  localNote,
+  note,
+  ...rows
 }: BookmarkListProps) {
   const { contents, section, query, bookmarks } = useVisibleBookmarks(
     initial,
     initialSection,
   );
   const error = useStore(changeError);
-  const isLocal = useStore(library)?.user === null;
   const isWide = query !== "" || section === "all";
   const emptySection = section === "all" ? empty.library : empty.folder;
 
@@ -98,14 +113,14 @@ export function BookmarkList({
           key={`${section} ${query}`}
           bookmarks={bookmarks}
           contents={isWide ? contents : null}
-          locale={locale}
           texts={texts}
+          {...rows}
         />
       )}
       {contents &&
         bookmarks.length === 0 &&
         (query ? empty.search : emptySection)}
-      {isLocal && bookmarks.length > 0 && !query && localNote}
+      {bookmarks.length > 0 && !query && note}
     </>
   );
 }

@@ -43,6 +43,7 @@ function FolderNode({ folder, ...tree }: FolderNodeProps) {
         {hasChildren && (
           <button
             type="button"
+            tabIndex={0}
             aria-expanded={isOpen}
             aria-label={folder.name}
             onClick={() => setIsOpen(!isOpen)}

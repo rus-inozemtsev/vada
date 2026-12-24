@@ -12,6 +12,9 @@ import {
 } from "@/lib/focus";
 import { isCommand } from "@/lib/keys";
 
+/** Actions by the codes of their keys. */
+export type Commands = Record<string, () => void>;
+
 /** Actions of the bookmark manager that have a key. */
 interface ShortcutActions {
   onAddBookmark: () => void;
@@ -27,6 +30,10 @@ interface ShortcutActions {
   onShowSections: () => void;
   /** Clears the search. */
   onEscape: () => void;
+  /** Actions of the app by the code of the key that is pressed with the main modifier. */
+  commands?: Commands;
+  /** Actions of the app for the main modifier with Shift. */
+  shiftCommands?: Commands;
 }
 
 /** Returns true if the element takes typed text. */
@@ -56,18 +63,21 @@ export function useShortcuts(actions: ShortcutActions): void {
     }
     const { code, ctrlKey, metaKey, altKey, shiftKey } = event;
     const isTyping = isField(event.target);
-    const listKeys: Record<string, () => void> = {
+    const listKeys: Commands = {
       KeyE: actions.onEdit,
       Delete: actions.onRemove,
       Backspace: actions.onRemove,
     };
-    let keys: Record<string, () => void> = {};
+    let keys: Commands = {};
     if (isCommand(event) && !shiftKey) {
       keys = {
+        ...actions.commands,
         KeyK: focusSearch,
         Slash: actions.onShowHelp,
         ...(!isTyping && { ...listKeys, KeyZ: actions.onUndo }),
       };
+    } else if (isCommand(event)) {
+      keys = actions.shiftCommands ?? {};
     } else if (ctrlKey && altKey && !metaKey && !shiftKey) {
       keys = { KeyN: actions.onAddBookmark };
     } else if (!ctrlKey && !altKey && !metaKey) {

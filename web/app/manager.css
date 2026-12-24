@@ -1,0 +1,19 @@
+/**
+ * Styles of the bookmark manager on the website and in the Mac app.
+ *
+ * @see https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants
+ */
+@custom-variant apple (&:where([data-platform="apple"] *));
+
+@layer base {
+  @media (width < 48rem) {
+    :root:has([data-bottom-bar]) {
+      --bottom-bar: calc(var(--bar-height) + env(safe-area-inset-bottom));
+    }
+  }
+
+  h1,
+  h2 {
+    @apply font-semibold tracking-tight;
+  }
+}

@@ -13,5 +13,12 @@ interface ActionButtonProps extends Omit<
 
 /** Button that runs one of the common actions of the bookmark manager. */
 export function ActionButton({ action, ...props }: ActionButtonProps) {
-  return <button type="button" onClick={() => runAction(action)} {...props} />;
+  return (
+    <button
+      type="button"
+      tabIndex={0}
+      onClick={() => runAction(action)}
+      {...props}
+    />
+  );
 }

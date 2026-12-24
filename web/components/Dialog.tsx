@@ -18,6 +18,10 @@ import { isCommand } from "@/lib/keys";
 /** Properties of the dialog. */
 interface DialogProps {
   title: string;
+  /** Text of the main button. Without it the button says that the form is saved. */
+  submitLabel?: string;
+  /** Whether the form deletes something. */
+  isDangerous?: boolean;
   texts: ErrorTexts & { save: string; cancel: string };
   onSubmit: (data: FormData) => Promise<void>;
   onClose: () => void;
@@ -27,6 +31,8 @@ interface DialogProps {
 /** Modal form that closes after a successful submission and shows an error otherwise. */
 export function Dialog({
   title,
+  submitLabel,
+  isDangerous = false,
   texts,
   onSubmit,
   onClose,
@@ -84,13 +90,15 @@ export function Dialog({
         <div className="ui-dialog-buttons">
           <button
             type="submit"
+            tabIndex={0}
             disabled={isPending}
-            className="ui-button ui-button-primary"
+            className={`ui-button ${isDangerous ? "ui-button-danger" : "ui-button-primary"}`}
           >
-            {texts.save}
+            {submitLabel ?? texts.save}
           </button>
           <button
             type="button"
+            tabIndex={0}
             onClick={() => ref.current?.close()}
             className="ui-button ui-button-quiet"
           >

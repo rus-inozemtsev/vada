@@ -22,6 +22,8 @@ The bookmark manager at `/app` works without an account and without a connection
 - Only the parts that change in the browser are client components. `web/components/Workspace.tsx` puts them together on the server.
 - The browser can install it as an app. The installed app on Android and Windows accepts pages from the system Share menu.
 
+The Mac app shows the same components: [vada-desktop](https://github.com/rus-inozemtsev/vada-desktop) builds them from `web/components` and `web/lib` and replaces only the files that keep the bookmarks. After a change here run `bun run check` in both repositories.
+
 A website cannot open a link in a chosen browser or react to keys outside its window. The Mac app does both.
 
 ## Keyboard

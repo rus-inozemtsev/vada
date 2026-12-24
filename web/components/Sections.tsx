@@ -4,13 +4,12 @@ import { FolderTree } from "@/components/FolderTree";
 import { IconButton } from "@/components/IconButton";
 import { SectionButton } from "@/components/SectionButton";
 import { runAction, runChange } from "@/lib/actions";
-import { saveBookmark, saveFolder } from "@/lib/changes";
 import type { DroppedItem } from "@/lib/drag";
 import { useContents } from "@/lib/library";
+import { moveItem } from "@/lib/operations";
 import { findFolder, openSection, useSection } from "@/lib/section";
 import { searchText } from "@/lib/state";
 import { useStore } from "@/lib/store";
-import { saveChange } from "@/lib/sync";
 import type { Contents, Section } from "@/lib/types";
 
 /** Properties of the list of the sections. */
@@ -26,22 +25,9 @@ interface SectionsProps {
   };
 }
 
-/** Moves a dropped bookmark or folder to a folder. */
-function moveItem({ kind, id }: DroppedItem, folderId: string | null): void {
-  void runChange(() =>
-    saveChange((data) => {
-      if (kind === "bookmark") {
-        const bookmark = data.bookmarks.find((item) => item.id === id);
-        return bookmark
-          ? saveBookmark(data, { ...bookmark, folderId }, bookmark)
-          : data;
-      }
-      const folder = data.folders.find((item) => item.id === id);
-      return folder && id !== folderId
-        ? saveFolder(data, { name: folder.name, parentId: folderId }, id)
-        : data;
-    }),
-  );
+/** Moves a dropped item to a folder and shows the error if there is one. */
+function dropItem(item: DroppedItem, folderId: string | null): void {
+  void runChange(() => moveItem(item, folderId));
 }
 
 /** Sections of the bookmark manager with the folder tree and the numbers of bookmarks. */
@@ -79,7 +65,7 @@ export function Sections({ initial, initialSection, texts }: SectionsProps) {
           count={counts.get("none")}
           isCurrent={current === "none"}
           onSelect={() => openSection("none")}
-          onDropItem={(item) => moveItem(item, null)}
+          onDropItem={(item) => dropItem(item, null)}
         />
       </div>
       <div className="mt-4 mb-1 flex items-center justify-between pl-3">
@@ -99,11 +85,12 @@ export function Sections({ initial, initialSection, texts }: SectionsProps) {
         counts={counts}
         section={current}
         onSelect={openSection}
-        onDropItem={moveItem}
+        onDropItem={dropItem}
       />
       {contents && folders.length === 0 && (
         <button
           type="button"
+          tabIndex={0}
           onClick={() => runAction("addFolder")}
           className="ui-button ui-button-quiet self-start"
         >
