@@ -231,7 +231,7 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
       <BottomBar
         {...data}
         texts={{
-          bookmarks: device.bookmarks,
+          bookmarks: texts.bookmarks,
           folders: texts.folders,
           add: texts.add,
         }}

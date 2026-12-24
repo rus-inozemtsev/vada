@@ -6,7 +6,6 @@ import type { SyncStatus } from "@/lib/sync";
 /** Texts about the installation, the updates and the data on the device. */
 interface DeviceMessages {
   menu: string;
-  bookmarks: string;
   install: string;
   /** Steps of the installation in Safari on a phone or a tablet. */
   installPhone: string[];
@@ -131,7 +130,6 @@ export const messages: Record<Locale, Messages> = {
     manager: managerMessages.be,
     device: {
       menu: "Меню",
-      bookmarks: "Закладкі",
       install: "Усталяваць",
       installPhone: [
         "Націсніце «Падзяліцца» ў Safari.",
@@ -242,7 +240,6 @@ export const messages: Record<Locale, Messages> = {
     manager: managerMessages.ru,
     device: {
       menu: "Меню",
-      bookmarks: "Закладки",
       install: "Установить",
       installPhone: [
         "Нажмите «Поделиться» в Safari.",
@@ -353,7 +350,6 @@ export const messages: Record<Locale, Messages> = {
     manager: managerMessages.en,
     device: {
       menu: "Menu",
-      bookmarks: "Bookmarks",
       install: "Install",
       installPhone: [
         "Tap Share in Safari.",

@@ -6,6 +6,7 @@ import { SectionButton } from "@/components/SectionButton";
 import { runAction, runChange } from "@/lib/actions";
 import type { DroppedItem } from "@/lib/drag";
 import { useContents } from "@/lib/library";
+import type { Locale } from "@/lib/locales";
 import { moveItem } from "@/lib/operations";
 import { findFolder, openSection, useSection } from "@/lib/section";
 import { searchText } from "@/lib/state";
@@ -16,6 +17,8 @@ import type { Contents, Section } from "@/lib/types";
 interface SectionsProps {
   initial: Contents | null;
   initialSection: Section;
+  /** Language of the order of the folders. */
+  locale?: Locale;
   texts: {
     all: string;
     noFolder: string;
@@ -31,12 +34,17 @@ function dropItem(item: DroppedItem, folderId: string | null): void {
 }
 
 /** Sections of the bookmark manager with the folder tree and the numbers of bookmarks. */
-export function Sections({ initial, initialSection, texts }: SectionsProps) {
+export function Sections({
+  initial,
+  initialSection,
+  locale = "en",
+  texts,
+}: SectionsProps) {
   const contents = useContents(initial);
   const section = useSection(initialSection, contents);
   const current = useStore(searchText).trim() ? "" : section;
   const folders = (contents?.folders ?? []).toSorted((a, b) =>
-    a.name.localeCompare(b.name, "en"),
+    a.name.localeCompare(b.name, locale),
   );
   const counts = new Map<string, number>();
   if (contents !== initial) {

@@ -77,7 +77,7 @@ export function BookmarkRow({
             }
           }}
           draggable={false}
-          className="block truncate font-medium outline-none after:absolute after:inset-0 after:rounded-control focus-visible:after:ring-3 focus-visible:after:ring-foreground/30 focus-visible:after:ring-inset"
+          className="block scroll-my-9 truncate font-medium outline-none after:absolute after:inset-0 after:rounded-control focus-visible:after:ring-3 focus-visible:after:ring-foreground/30 focus-visible:after:ring-inset"
         >
           {bookmark.title}
         </a>

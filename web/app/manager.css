@@ -9,6 +9,7 @@
   @media (width < 48rem) {
     :root:has([data-bottom-bar]) {
       --bottom-bar: calc(var(--bar-height) + env(safe-area-inset-bottom));
+      scroll-padding-bottom: var(--bottom-bar);
     }
   }
 

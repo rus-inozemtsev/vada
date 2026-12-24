@@ -7,14 +7,16 @@ export type ShortcutRow = [string[], string];
 interface PlatformKeys {
   /** Keys of a new bookmark. */
   add: string[];
-  /** Keys that only one of them has. */
-  extra?: ShortcutRow[];
+  /** Keys for a bookmark that only one of them has. */
+  bookmark?: ShortcutRow[];
+  /** Keys for the window that only one of them has. */
+  window?: ShortcutRow[];
 }
 
 /** Lists the keys of the bookmark manager. */
 export function shortcutRows(
   texts: ManagerMessages,
-  { add, extra = [] }: PlatformKeys,
+  { add, bookmark = [], window = [] }: PlatformKeys,
 ): ShortcutRow[] {
   const { keys } = texts;
   return [
@@ -22,6 +24,7 @@ export function shortcutRows(
     [add, texts.addBookmark],
     [["F"], texts.newFolder],
     [["Enter"], keys.open],
+    ...bookmark,
     [["⌘E", "E"], texts.edit],
     [["⌘↩"], texts.save],
     [["⌘⌫", "⌫"], texts.remove],
@@ -29,7 +32,7 @@ export function shortcutRows(
     [["↑", "↓", "Home", "End"], keys.move],
     [["←", "→"], keys.switchList],
     [["Esc"], keys.close],
-    ...extra,
+    ...window,
     [["⌘/", "?"], texts.shortcuts],
   ];
 }

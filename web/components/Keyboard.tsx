@@ -56,7 +56,10 @@ export function Keyboard({ onEscape, ...commands }: KeyboardProps) {
       focusSections();
     },
     onEscape: () => {
-      if (searchText.get()) {
+      const panel = document.getElementById(SECTIONS_PANEL);
+      if (panel?.matches(":popover-open")) {
+        panel.hidePopover();
+      } else if (searchText.get()) {
         searchText.set("");
       } else {
         onEscape?.();

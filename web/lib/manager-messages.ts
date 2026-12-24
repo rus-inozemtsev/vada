@@ -8,6 +8,7 @@ export interface ManagerMessages {
   addBookmark: string;
   address: string;
   all: string;
+  bookmarks: string;
   cancel: string;
   deleted: string;
   clearSearch: string;
@@ -55,6 +56,7 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     addBookmark: "Новая закладка",
     address: "Адрас",
     all: "Усе закладкі",
+    bookmarks: "Закладкі",
     cancel: "Скасаваць",
     deleted: "Выдалена",
     clearSearch: "Ачысціць пошук",
@@ -98,6 +100,7 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     addBookmark: "Новая закладка",
     address: "Адрес",
     all: "Все закладки",
+    bookmarks: "Закладки",
     cancel: "Отмена",
     deleted: "Удалено",
     clearSearch: "Очистить поиск",
@@ -141,6 +144,7 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     addBookmark: "New bookmark",
     address: "Address",
     all: "All bookmarks",
+    bookmarks: "Bookmarks",
     cancel: "Cancel",
     deleted: "Deleted",
     clearSearch: "Clear the search",

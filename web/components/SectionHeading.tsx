@@ -27,7 +27,9 @@ export function SectionHeading({
   const folder = findFolder(contents, section);
   const isSearch = useStore(searchText).trim() !== "";
   return (
-    <div className={`h-10 items-center px-3 ${isSearch ? "hidden" : "flex"}`}>
+    <div
+      className={`h-10 shrink-0 items-center px-3 ${isSearch ? "hidden" : "flex"}`}
+    >
       <h1 className="min-w-0 truncate text-xl">
         {folder?.name ?? (section === "none" ? texts.noFolder : texts.all)}
       </h1>

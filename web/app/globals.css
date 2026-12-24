@@ -25,6 +25,10 @@
 }
 
 @layer base {
+  :root:has([data-bottom-bar]) {
+    scroll-padding-top: calc(var(--bar-height) + env(safe-area-inset-top));
+  }
+
   body {
     @apply bg-background text-lg text-foreground;
   }
