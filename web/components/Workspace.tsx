@@ -96,7 +96,7 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
     <ActionButton action="addBookmark" className={ACTION_BUTTON}>
       <Icon name="add" />
       {texts.add}
-      <Keys className="font-sans text-xs font-normal opacity-70 pointer-coarse:hidden">
+      <Keys className="font-sans text-xs font-normal opacity-70 max-md:hidden pointer-coarse:hidden">
         N
       </Keys>
     </ActionButton>

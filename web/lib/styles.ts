@@ -42,5 +42,5 @@ export const WINDOW =
 export const BORDERED_BUTTON =
   "inline-flex h-control shrink-0 items-center gap-2 rounded-control border border-line px-3.5 outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 disabled:cursor-default disabled:opacity-50 pointer-coarse:h-touch";
 
-/** Styles of the name of a key next to an action. It is hidden on touch screens. */
-export const HINT = `${KEY} pointer-coarse:hidden`;
+/** Styles of the name of a key next to an action. It is hidden on touch screens and in narrow windows. */
+export const HINT = `${KEY} max-md:hidden pointer-coarse:hidden`;
