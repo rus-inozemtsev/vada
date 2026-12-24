@@ -3,13 +3,10 @@
  * @see https://nextjs.org/docs/app/getting-started/images#local-images
  */
 import type { Metadata, Viewport } from "next";
-import type { StaticImageData } from "next/image";
 import { publicUrl } from "@/lib/env";
 import { isLegalDocument, legalPage, legalTexts } from "@/lib/legal";
 import { type Locale, localePaths } from "@/lib/locales";
-import previewBe from "@/images/preview-be.png";
-import previewEn from "@/images/preview-en.png";
-import previewRu from "@/images/preview-ru.png";
+import preview from "@/images/preview.png";
 import { messages } from "@/lib/messages";
 
 /** Color of the browser interface around the page. */
@@ -19,13 +16,6 @@ export const THEME_COLOR = "oklch(98% 0.016 73.684)";
 export const APP_VIEWPORT: Viewport = {
   themeColor: THEME_COLOR,
   viewportFit: "cover",
-};
-
-/** Preview pictures of the site by language. */
-const PREVIEWS: Record<Locale, StaticImageData> = {
-  en: previewEn,
-  be: previewBe,
-  ru: previewRu,
 };
 
 /** Title and description of a page. */
@@ -47,7 +37,7 @@ function pageMetadata(
 ): Metadata {
   const paths = localePaths(page);
   const url = paths[locale];
-  const { src, width, height } = PREVIEWS[locale];
+  const { src, width, height } = preview;
   return {
     metadataBase: publicUrl(),
     title,
@@ -62,7 +52,7 @@ function pageMetadata(
       url,
       title,
       description,
-      images: [{ url: src, width, height }],
+      images: [{ url: src, width, height, alt: "Vada by Plotno" }],
     },
     twitter: { card: "summary_large_image" },
   };
