@@ -26,7 +26,7 @@ export const be: LegalTexts = {
       {
         heading: "Ваш акаўнт",
         paragraphs: [
-          "Адзін акаўнт plotno працуе ва ўсіх нашых сэрвісах. Ён захоўваецца на [auth.plotno.by](https://auth.plotno.by).",
+          "Адзін акаўнт Plotno працуе ва ўсіх нашых сэрвісах. Ён захоўваецца на [auth.plotno.by](https://auth.plotno.by).",
         ],
         items: [
           "Мы захоўваем ваша імя, пошту і хэш пароля. Сам пароль мы не захоўваем.",
@@ -83,13 +83,13 @@ export const be: LegalTexts = {
       {
         heading: "Сэрвіс і яго код",
         paragraphs: [
-          "Vada бясплатная. Яе зыходны код адкрыты ў [нашым акаўнце на GitHub](https://github.com/rus-inozemtsev) па ліцэнзіі [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0) з [дадатковымі дазволамі](https://github.com/rus-inozemtsev/vada/blob/main/ADDITIONAL-PERMISSIONS.md). Гэтыя ўмовы не абмяжоўваюць правоў, якія дае ліцэнзія.",
+          "Усе функцыі Vada бясплатныя. У акаўнце Plotno ёсць 500 МБ сховішча на ўсе прадукты разам, больш месца можна атрымаць па [тарыфе](https://plotno.by/be/pricing). Зыходны код Vada адкрыты ў [нашым акаўнце на GitHub](https://github.com/rus-inozemtsev) па ліцэнзіі [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0) з [дадатковымі дазволамі](https://github.com/rus-inozemtsev/vada/blob/main/ADDITIONAL-PERMISSIONS.md). Гэтыя ўмовы не абмяжоўваюць правоў, якія дае ліцэнзія.",
         ],
       },
       {
         heading: "Ваш акаўнт",
         items: [
-          "Vada працуе без акаўнта. Акаўнт plotno патрэбны, каб адны і тыя ж закладкі былі на ўсіх прыладах. Без яго закладкі ёсць толькі на вашай прыладзе, і браўзер можа іх сцерці. Пакажыце пошту, да якой у вас ёсць доступ: на яе прыйдзе пацвярджэнне.",
+          "Vada працуе без акаўнта. Акаўнт Plotno патрэбны, каб адны і тыя ж закладкі былі на ўсіх прыладах. Без яго закладкі ёсць толькі на вашай прыладзе, і браўзер можа іх сцерці. Пакажыце пошту, да якой у вас ёсць доступ: на яе прыйдзе пацвярджэнне.",
           "Трымайце пароль у сакрэце. Вы адказваеце за тое, што робіцца пад вашым акаўнтам.",
         ],
       },

@@ -26,7 +26,7 @@ export const en: LegalTexts = {
       {
         heading: "Your account",
         paragraphs: [
-          "One plotno account works for all our services. It is kept by [auth.plotno.by](https://auth.plotno.by).",
+          "One Plotno account works for all our services. It is kept by [auth.plotno.by](https://auth.plotno.by).",
         ],
         items: [
           "We store your name, your email and a hash of your password. We do not store the password itself.",
@@ -83,13 +83,13 @@ export const en: LegalTexts = {
       {
         heading: "The service and its code",
         paragraphs: [
-          "Vada is free. Its source code is public in [our GitHub account](https://github.com/rus-inozemtsev) under the [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0) with [additional permissions](https://github.com/rus-inozemtsev/vada/blob/main/ADDITIONAL-PERMISSIONS.md). These terms do not limit the rights that the license gives you.",
+          "All features of Vada are free. A Plotno account has 500 MB of storage for all products together, and you can get more space with a [plan](https://plotno.by/pricing). The source code of Vada is public in [our GitHub account](https://github.com/rus-inozemtsev) under the [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0) with [additional permissions](https://github.com/rus-inozemtsev/vada/blob/main/ADDITIONAL-PERMISSIONS.md). These terms do not limit the rights that the license gives you.",
         ],
       },
       {
         heading: "Your account",
         items: [
-          "Vada works without an account. You need a plotno account to have the same bookmarks on all your devices. Without it, the bookmarks are only on your device, and the browser may erase them. Give an email that you can open: we send the confirmation there.",
+          "Vada works without an account. You need a Plotno account to have the same bookmarks on all your devices. Without it, the bookmarks are only on your device, and the browser may erase them. Give an email that you can open: we send the confirmation there.",
           "Keep your password secret. You are responsible for what is done under your account.",
         ],
       },
