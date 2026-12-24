@@ -16,6 +16,9 @@ const SECTIONS = "button[data-section]";
 /** Selector of the button of the open section. */
 const CURRENT_SECTION = `${SECTIONS}[aria-current=true]`;
 
+/** Selector of the button that returns a deleted item. */
+const UNDO = "button[data-undo]";
+
 /** Finds the visible elements that match a selector. */
 function findVisible(selector: string): HTMLElement[] {
   return [...document.querySelectorAll<HTMLElement>(selector)].filter(
@@ -102,7 +105,7 @@ export function moveFocusToEdge(edge: "first" | "last"): void {
  * Finds the bookmark that gets the focus after a bookmark is deleted.
  *
  * - returns a function that moves the focus to the next or the previous bookmark
- * - the function moves the focus to the search field if there are no other bookmarks
+ * - the function moves the focus to the button that returns the bookmark if there are no other bookmarks
  */
 export function focusAfterRemoval(id: string): () => void {
   const items = findVisible(BOOKMARKS);
@@ -112,7 +115,7 @@ export function focusAfterRemoval(id: string): () => void {
     if (neighbor) {
       neighbor.focus();
     } else {
-      focusSearch();
+      focusFirst(UNDO);
     }
   };
 }

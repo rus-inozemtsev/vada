@@ -34,7 +34,13 @@ import {
 } from "@/lib/focus";
 import type { Locale } from "@/lib/locales";
 import { errorText, messages } from "@/lib/messages";
-import { ACTION_BUTTON, FIELD, KEY, QUIET_BUTTON } from "@/lib/styles";
+import {
+  ACTION_BUTTON,
+  FIELD,
+  KEY,
+  QUIET_BUTTON,
+  TEXT_BUTTON,
+} from "@/lib/styles";
 import type { Account, Bookmark, Folder, Section } from "@/lib/types";
 import { useBookmarks } from "@/lib/use-bookmarks";
 import { useDebounced } from "@/lib/use-debounced";
@@ -234,12 +240,20 @@ export function Manager({
     isEmpty && !list.isLoading && !query && section === "all";
 
   const menu = (
-    <AccountMenu
-      locale={locale}
-      account={account}
-      accountUrl={accountUrl}
-      onSignOut={removal.finish}
-    />
+    <div className="flex shrink-0 items-center gap-3">
+      <a
+        href={DOWNLOAD_URL}
+        className={`text-sm! whitespace-nowrap max-sm:hidden ${TEXT_BUTTON}`}
+      >
+        {messages[locale].download}
+      </a>
+      <AccountMenu
+        locale={locale}
+        account={account}
+        accountUrl={accountUrl}
+        onSignOut={removal.finish}
+      />
+    </div>
   );
 
   const addButton = (
@@ -308,10 +322,6 @@ export function Manager({
 
   const tools = (
     <>
-      <a href={DOWNLOAD_URL} className={QUIET_BUTTON}>
-        <Icon name="download" />
-        {messages[locale].download}
-      </a>
       <button
         type="button"
         aria-keyshortcuts="?"
@@ -484,13 +494,6 @@ export function Manager({
               text={texts.emptyHint}
             >
               {addButton}
-              <a
-                href={DOWNLOAD_URL}
-                className={`max-sm:hidden ${QUIET_BUTTON}`}
-              >
-                <Icon name="download" />
-                {messages[locale].download}
-              </a>
             </EmptyState>
           )}
           {isEmpty && !list.isLoading && !query && !isLibraryEmpty && (

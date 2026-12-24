@@ -20,6 +20,7 @@ export function UndoNotice({ texts, onUndo }: UndoNoticeProps) {
       {texts.deleted}
       <button
         type="button"
+        data-undo
         onClick={onUndo}
         className={`font-semibold text-foreground ${QUIET_BUTTON}`}
       >
