@@ -24,9 +24,9 @@ export function isLocale(value: string | null | undefined): value is Locale {
   return typeof value === "string" && Object.hasOwn(LOCALES, value);
 }
 
-/** Builds the link to a page of the bookmark manager from a page in the given language. */
-export function appLink(locale: Locale, path = APP_PATH): string {
-  return `${path}?${LANGUAGE_PARAMETER}=${locale}`;
+/** Builds the link to the bookmark manager from a page in the given language. */
+export function appLink(locale: Locale): string {
+  return `${APP_PATH}?${LANGUAGE_PARAMETER}=${locale}`;
 }
 
 /** Builds the path of a page in one language. */

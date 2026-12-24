@@ -37,9 +37,9 @@ export interface Messages {
   description: string;
   headline: string;
   lead: string;
-  start: string;
   signIn: string;
   open: string;
+  openInBrowser: string;
   download: string;
   docs: string;
   languages: string;
@@ -62,9 +62,9 @@ export const messages: Record<Locale, Messages> = {
       "Адны закладкі для ўсіх браўзераў, акаўнтаў і прылад. З дрэвам папак, пошукам і кіраваннем з клавіятуры.",
     headline: "Адны закладкі для ўсіх браўзераў і\u00a0акаўнтаў",
     lead: "Праца ў адным браўзеры, асабістае ў другім, яшчэ тры профілі ў трэцім. Закладкі ў Vada агульныя для ўсіх і заўсёды пад рукой.",
-    start: "Пачаць",
     signIn: "Увайсці",
     open: "Адкрыць",
+    openInBrowser: "Адкрыць у браўзеры",
     download: "Спампаваць для Mac",
     docs: "Дакументацыя",
     languages: "Мова",
@@ -172,9 +172,9 @@ export const messages: Record<Locale, Messages> = {
       "Одни закладки для всех браузеров, аккаунтов и устройств. С деревом папок, поиском и управлением с клавиатуры.",
     headline: "Одни закладки для всех браузеров и\u00a0аккаунтов",
     lead: "Работа в одном браузере, личное в другом, ещё три профиля в третьем. Закладки в Vada общие для всех и всегда под рукой.",
-    start: "Начать",
     signIn: "Войти",
     open: "Открыть",
+    openInBrowser: "Открыть в браузере",
     download: "Скачать для Mac",
     docs: "Документация",
     languages: "Язык",
@@ -282,9 +282,9 @@ export const messages: Record<Locale, Messages> = {
       "One set of bookmarks for all your browsers, accounts and devices. With nested folders, search and full keyboard control.",
     headline: "One set of bookmarks for every browser and\u00a0account",
     lead: "Work in one browser, personal in another, three more profiles in a third. Vada keeps one set of bookmarks for all of them, always at hand.",
-    start: "Get started",
     signIn: "Sign in",
     open: "Open",
+    openInBrowser: "Open in the browser",
     download: "Download for Mac",
     docs: "Docs",
     languages: "Language",

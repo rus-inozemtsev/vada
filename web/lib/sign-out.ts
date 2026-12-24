@@ -3,7 +3,6 @@ import { ask } from "@/lib/ask";
 import { hasChanges } from "@/lib/changes";
 import { changeLibrary, library } from "@/lib/library";
 import { sync } from "@/lib/sync";
-import { SIGNED_IN_KEY } from "@/lib/visitor";
 
 /**
  * Ends the session and erases the data of this device.
@@ -24,6 +23,5 @@ export async function signOut(page: string): Promise<void> {
     throw new Error(`The sign-out ended with status ${status}`);
   }
   await changeLibrary(() => null);
-  localStorage.removeItem(SIGNED_IN_KEY);
   window.location.assign(page);
 }

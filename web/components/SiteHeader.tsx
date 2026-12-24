@@ -1,9 +1,11 @@
+/**
+ * @see https://tailwindcss.com/docs/responsive-design
+ */
 import { Brand } from "@/components/Brand";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { docsUrl } from "@/lib/docs";
-import { appLink, type Locale, SIGN_IN_PATH } from "@/lib/locales";
+import { appLink, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
-import { TEXT_BUTTON } from "@/lib/styles";
 
 /** Properties of the header. */
 interface SiteHeaderProps {
@@ -12,27 +14,40 @@ interface SiteHeaderProps {
   page?: string;
 }
 
-/** Header of the pages of the site. */
+/**
+ * Header of the pages of the site.
+ *
+ * - shows the brand, the documentation, the languages and the link to the app in one row
+ * - moves the documentation and the languages to the second row on narrow screens
+ */
 export function SiteHeader({ locale, page }: SiteHeaderProps) {
-  const { docs, languages, signIn } = messages[locale];
+  const { docs, languages, open, openInBrowser } = messages[locale];
   return (
-    <header className="flex h-10 items-center gap-3 text-base sm:gap-6">
-      <span className="mr-auto">
-        <Brand locale={locale} />
-      </span>
+    <header className="flex flex-wrap items-center gap-y-4 text-base">
+      <Brand locale={locale} />
       <a
-        href={docsUrl(locale)}
-        className={`hidden lowercase sm:inline ${TEXT_BUTTON}`}
+        href={appLink(locale)}
+        className="ui-button ui-button-brand ui-page-size ml-auto md:hidden"
       >
-        {docs}
+        {open}
       </a>
-      <LanguageSwitcher current={locale} label={languages} page={page} />
-      <a
-        href={appLink(locale, SIGN_IN_PATH)}
-        className={`lowercase signed-in:hidden ${TEXT_BUTTON}`}
-      >
-        {signIn}
-      </a>
+      <div className="flex w-full items-center md:ml-8 md:w-auto md:flex-1">
+        <a
+          href={docsUrl(locale)}
+          className="lowercase underline-offset-4 hover:underline"
+        >
+          {docs}
+        </a>
+        <div className="ml-auto">
+          <LanguageSwitcher current={locale} label={languages} page={page} />
+        </div>
+        <a
+          href={appLink(locale)}
+          className="ui-button ui-button-secondary ui-page-size ml-6 max-md:hidden"
+        >
+          {openInBrowser}
+        </a>
+      </div>
     </header>
   );
 }
