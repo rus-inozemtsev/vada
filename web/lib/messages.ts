@@ -56,6 +56,7 @@ export interface Messages {
   signIn: string;
   openBookmarks: string;
   download: string;
+  docs: string;
   languages: string;
   ornament: string;
   /** Texts of the page for an address that does not exist. */
@@ -78,6 +79,7 @@ export const messages: Record<Locale, Messages> = {
     signIn: "Увайсці",
     openBookmarks: "Адкрыць закладкі",
     download: "Спампаваць для Mac",
+    docs: "Дакументацыя",
     languages: "Мова",
     ornament: "Арнамент «Вада»: тры хвалі з чырвоных крыжыкаў",
     notFound: {
@@ -177,6 +179,7 @@ export const messages: Record<Locale, Messages> = {
     signIn: "Войти",
     openBookmarks: "Открыть закладки",
     download: "Скачать для Mac",
+    docs: "Документация",
     languages: "Язык",
     ornament: "Орнамент «Вада»: три волны из красных крестиков",
     notFound: {
@@ -276,6 +279,7 @@ export const messages: Record<Locale, Messages> = {
     signIn: "Sign in",
     openBookmarks: "Open bookmarks",
     download: "Download for Mac",
+    docs: "Docs",
     languages: "Language",
     ornament: "The “Vada” ornament: three waves of red cross-stitches",
     notFound: {
