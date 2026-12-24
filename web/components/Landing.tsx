@@ -11,13 +11,8 @@ import { appLink, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
 import { BRAND_BUTTON, TEXT_BUTTON } from "@/lib/styles";
 
-/** First columns of the advantages: every second row is shifted to the right like a wave. */
-const COLUMNS = [
-  "md:col-start-1",
-  "md:col-start-6",
-  "md:col-start-4",
-  "md:col-start-9",
-];
+/** Advantage that fills the height of two rows. */
+const MAIN_ILLUSTRATION = "browsers";
 
 /** Page about the product. Its main button opens the bookmarks. */
 export function Landing({ locale }: { locale: Locale }) {
@@ -50,22 +45,33 @@ export function Landing({ locale }: { locale: Locale }) {
           <AppPreview locale={locale} />
         </section>
         <Water />
-        <ul className="mx-auto mt-16 grid max-w-page gap-x-8 gap-y-12 px-gutter sm:grid-cols-2 md:grid-cols-12 lg:gap-y-16">
-          {texts.features.map(({ illustration, title, text }, index) => (
-            <li
-              key={illustration}
-              className={`flex gap-5 sm:block md:col-span-4 ${COLUMNS[index % COLUMNS.length]}`}
-            >
-              <Illustration
-                name={illustration}
-                className="size-16 shrink-0 sm:size-18"
-              />
-              <div className="sm:mt-4">
-                <h2 className="text-xl">{title}</h2>
-                <p className="mt-1 text-base text-muted">{text}</p>
-              </div>
-            </li>
-          ))}
+        <ul className="mx-auto mt-16 grid max-w-page gap-x-10 gap-y-12 px-gutter sm:grid-cols-2 md:grid-cols-3 lg:gap-x-14 lg:gap-y-16">
+          {texts.features.map(({ illustration, title, text }) => {
+            const isMain = illustration === MAIN_ILLUSTRATION;
+            return (
+              <li
+                key={illustration}
+                className={`flex gap-5 sm:block ${isMain ? "md:col-start-3 md:row-span-2 md:row-start-1" : ""}`}
+              >
+                <Illustration
+                  name={illustration}
+                  className={`size-16 shrink-0 sm:size-18 ${isMain ? "md:size-48 lg:size-60" : ""}`}
+                />
+                <div className="sm:mt-4">
+                  <h2
+                    className={`text-xl ${isMain ? "md:text-2xl lg:text-3xl" : ""}`}
+                  >
+                    {title}
+                  </h2>
+                  <p
+                    className={`mt-1 text-base text-muted ${isMain ? "md:mt-2 lg:text-lg" : ""}`}
+                  >
+                    {text}
+                  </p>
+                </div>
+              </li>
+            );
+          })}
         </ul>
       </main>
       <div className="mx-auto w-full max-w-page px-gutter pb-gutter">
