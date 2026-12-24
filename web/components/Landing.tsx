@@ -19,7 +19,7 @@ export function Landing({ locale }: { locale: Locale }) {
   return (
     <div className="flex min-h-svh flex-col">
       <div className="mx-auto w-full max-w-page px-gutter pt-gutter">
-        <SiteHeader locale={locale} />
+        <SiteHeader locale={locale} isLanding />
       </div>
       <main className="flex-1 py-16">
         <section className="mx-auto mb-16 grid max-w-page grid-cols-[minmax(0,1fr)] items-end gap-10 px-gutter lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-14">

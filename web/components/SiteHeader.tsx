@@ -13,6 +13,8 @@ interface SiteHeaderProps {
   locale: Locale;
   /** Path of the page without the language. */
   page?: string;
+  /** The link to the app is the main button of the landing page on narrow screens. */
+  isLanding?: boolean;
 }
 
 /**
@@ -21,14 +23,18 @@ interface SiteHeaderProps {
  * - shows the brand, the documentation, the languages and the link to the app in one row
  * - moves the documentation and the languages to the second row on narrow screens
  */
-export function SiteHeader({ locale, page }: SiteHeaderProps) {
+export function SiteHeader({
+  locale,
+  page,
+  isLanding = false,
+}: SiteHeaderProps) {
   const { docs, languages, open, openInBrowser } = messages[locale];
   return (
     <header className="flex flex-wrap items-center gap-y-4 text-base">
       <Brand locale={locale} />
       <a
         href={appLink(locale)}
-        className="ui-button ui-button-brand ui-page-size ml-auto md:hidden"
+        className={`ui-button ui-page-size ml-auto md:hidden ${isLanding ? "ui-button-brand" : "ui-button-secondary"}`}
       >
         {open}
       </a>
