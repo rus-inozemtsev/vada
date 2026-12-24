@@ -8,14 +8,8 @@ import { WATER_COLORS, WATER_ROWS } from "@/lib/water";
 /** Identifier of the pattern in the document. */
 const PATTERN_ID = "water";
 
-/** Number of rows in a wave. */
-const WAVE_HEIGHT = 3;
-
-/** First cell of each wave from the top one, counted from the middle of the page. */
-const STARTS = [-8, -24, -240];
-
-/** Last cell of the waves, counted from the middle of the page. */
-const END = 240;
+/** Number of repetitions on each side of the middle one. */
+const REPETITIONS = 60;
 
 /** Number of cells in a row of the pattern. */
 const WIDTH = WATER_ROWS[0].length;
@@ -24,11 +18,10 @@ const WIDTH = WATER_ROWS[0].length;
 const HEIGHT = WATER_ROWS.length;
 
 /**
- * Embroidered water with a stepped shore on the left.
+ * Embroidered water over the whole width of the page.
  *
- * - scales the height of the pattern to the height of the element
- * - starts each wave at its own distance from the middle
- * - continues every wave beyond the right edge
+ * - scales one repetition of the pattern to the height of the element
+ * - continues the pattern on both sides beyond the element
  * - appears from the bottom to the top
  */
 export function Water() {
@@ -36,7 +29,7 @@ export function Water() {
     <div aria-hidden className="animate-rise overflow-hidden">
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="mx-auto block h-18 overflow-visible sm:h-29"
+        className="mx-auto block h-12 overflow-visible sm:h-18"
       >
         <pattern
           id={PATTERN_ID}
@@ -55,16 +48,12 @@ export function Water() {
             ))}
           </g>
         </pattern>
-        {STARTS.map((start, wave) => (
-          <rect
-            key={start}
-            x={start}
-            y={wave * WAVE_HEIGHT}
-            width={END - start}
-            height={WAVE_HEIGHT}
-            fill={`url(#${PATTERN_ID})`}
-          />
-        ))}
+        <rect
+          x={-REPETITIONS * WIDTH}
+          width={(2 * REPETITIONS + 1) * WIDTH}
+          height={HEIGHT}
+          fill={`url(#${PATTERN_ID})`}
+        />
       </svg>
     </div>
   );
