@@ -2,6 +2,7 @@
  * @see https://nextjs.org/docs/app/api-reference/components/link
  */
 import Link from "next/link";
+import { DOWNLOAD_URL } from "@/lib/download";
 import { LEGAL_DOCUMENTS, legalPath, legalTexts } from "@/lib/legal";
 import { LOCALES, type Locale } from "@/lib/locales";
 import { messages } from "@/lib/messages";
@@ -20,7 +21,7 @@ const LINK_CLASS =
  * Renders the footer of the site in one language.
  *
  * - shows the title of the product with a link to the main page
- * - shows links to the legal pages and to the GitHub account
+ * - shows links to the Mac app, to the legal pages and to the GitHub account
  * - shows the years of the product
  */
 export function Footer({ locale }: { locale: Locale }) {
@@ -33,6 +34,9 @@ export function Footer({ locale }: { locale: Locale }) {
         </Link>
       </p>
       <nav className="flex flex-col items-start gap-3 sm:flex-row sm:gap-5 lg:ml-auto">
+        <a href={DOWNLOAD_URL} className={`hidden sm:inline ${LINK_CLASS}`}>
+          {messages[locale].download}
+        </a>
         {LEGAL_DOCUMENTS.map((document) => (
           <Link
             key={document}

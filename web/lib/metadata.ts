@@ -6,7 +6,12 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { publicUrl } from "@/lib/env";
 import { isLegalDocument, legalPage, legalTexts } from "@/lib/legal";
-import { type Locale, localePaths } from "@/lib/locales";
+import {
+  ABOUT_PAGE,
+  type Locale,
+  localePath,
+  localePaths,
+} from "@/lib/locales";
 import { messages } from "@/lib/messages";
 
 /** Color of the browser interface around the page. */
@@ -48,6 +53,14 @@ async function pageMetadata(
 /** Builds the metadata of the home page in one language. */
 export function homeMetadata(locale: Locale): Promise<Metadata> {
   return pageMetadata(locale, messages[locale]);
+}
+
+/** Builds the metadata of the landing page for signed-in visitors. The home page is its canonical address. */
+export async function aboutMetadata(locale: Locale): Promise<Metadata> {
+  return {
+    ...(await pageMetadata(locale, messages[locale], ABOUT_PAGE)),
+    alternates: { canonical: localePath(locale) },
+  };
 }
 
 /** Builds the metadata of a legal page. Returns no metadata if there is no such document. */

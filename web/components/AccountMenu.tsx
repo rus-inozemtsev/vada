@@ -1,11 +1,15 @@
 /**
  * @see https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details
  * @see https://react.dev/reference/react/useEffect
+ * @see https://nextjs.org/docs/app/api-reference/components/link
  */
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { Messages } from "@/lib/messages";
+import Link from "next/link";
+import { DOWNLOAD_URL } from "@/lib/download";
+import { ABOUT_PAGE, type Locale, localePath } from "@/lib/locales";
+import { messages } from "@/lib/messages";
 import { TEXT_BUTTON } from "@/lib/styles";
 import type { Account } from "@/lib/types";
 
@@ -15,19 +19,20 @@ const ITEM =
 
 /** Properties of the account menu. */
 interface AccountMenuProps {
+  locale: Locale;
   account: Account;
   accountUrl: string;
-  texts: Messages["manager"];
   onSignOut: () => void;
 }
 
-/** Name of the signed-in user that opens a menu with the account page and the sign-out. */
+/** Name of the signed-in user that opens a menu with the account page, the Mac app, the landing page and the sign-out. */
 export function AccountMenu({
+  locale,
   account,
   accountUrl,
-  texts,
   onSignOut,
 }: AccountMenuProps) {
+  const { download, manager: texts } = messages[locale];
   const ref = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
@@ -56,10 +61,16 @@ export function AccountMenu({
       >
         {account.name?.trim() || account.email || texts.account}
       </summary>
-      <div className="absolute right-0 z-10 mt-2 min-w-40 rounded-xl border border-line bg-background p-1.5 shadow-lg">
+      <div className="absolute right-0 z-10 mt-2 w-max min-w-40 rounded-xl border border-line bg-background p-1.5 shadow-lg">
         <a href={accountUrl} className={ITEM}>
           {texts.account}
         </a>
+        <a href={DOWNLOAD_URL} className={ITEM}>
+          {download}
+        </a>
+        <Link href={localePath(locale, ABOUT_PAGE)} className={ITEM}>
+          {texts.about}
+        </Link>
         <button type="button" onClick={onSignOut} className={ITEM}>
           {texts.signOut}
         </button>

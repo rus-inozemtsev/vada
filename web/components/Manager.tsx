@@ -200,9 +200,9 @@ export function Manager({
         </span>
         <LanguageSwitcher current={locale} label={messages[locale].languages} />
         <AccountMenu
+          locale={locale}
           account={account}
           accountUrl={accountUrl}
-          texts={texts}
           onSignOut={signOut}
         />
       </header>

@@ -4,6 +4,9 @@ export const LOCALES = { en: "/", be: "/be", ru: "/ru" } as const;
 /** Language of the website. */
 export type Locale = keyof typeof LOCALES;
 
+/** Path of the landing page without the language. */
+export const ABOUT_PAGE = "/about";
+
 /** Builds the path of a page in one language. */
 export function localePath(locale: Locale, page = ""): string {
   return `${LOCALES[locale]}${page}`.replace("//", "/");

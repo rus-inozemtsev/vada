@@ -2,6 +2,7 @@ import type { Locale } from "@/lib/locales";
 
 /** Texts of the bookmark manager. */
 interface ManagerMessages {
+  about: string;
   account: string;
   add: string;
   addBookmark: string;
@@ -50,6 +51,7 @@ export interface Messages {
   lead: string;
   start: string;
   signIn: string;
+  openBookmarks: string;
   download: string;
   languages: string;
   ornament: string;
@@ -69,6 +71,7 @@ export const messages: Record<Locale, Messages> = {
     lead: "Праца ў адным браўзеры, асабістае ў другім, яшчэ тры профілі ў трэцім. Закладкі ў Vada агульныя для ўсіх і заўсёды пад рукой.",
     start: "Пачаць",
     signIn: "Увайсці",
+    openBookmarks: "Адкрыць закладкі",
     download: "Спампаваць для Mac",
     languages: "Мова",
     ornament: "Арнамент «Вада»: тры хвалі з чырвоных крыжыкаў",
@@ -105,6 +108,7 @@ export const messages: Record<Locale, Messages> = {
       },
     ],
     manager: {
+      about: "Пра Vada",
       account: "Акаўнт",
       add: "Дадаць",
       addBookmark: "Новая закладка",
@@ -153,6 +157,7 @@ export const messages: Record<Locale, Messages> = {
     lead: "Работа в одном браузере, личное в другом, ещё три профиля в третьем. Закладки в Vada общие для всех и всегда под рукой.",
     start: "Начать",
     signIn: "Войти",
+    openBookmarks: "Открыть закладки",
     download: "Скачать для Mac",
     languages: "Язык",
     ornament: "Орнамент «Вада»: три волны из красных крестиков",
@@ -189,6 +194,7 @@ export const messages: Record<Locale, Messages> = {
       },
     ],
     manager: {
+      about: "О Vada",
       account: "Аккаунт",
       add: "Добавить",
       addBookmark: "Новая закладка",
@@ -237,6 +243,7 @@ export const messages: Record<Locale, Messages> = {
     lead: "Work in one browser, personal in another, three more profiles in a third. Vada keeps one set of bookmarks for all of them, always at hand.",
     start: "Get started",
     signIn: "Sign in",
+    openBookmarks: "Open bookmarks",
     download: "Download for Mac",
     languages: "Language",
     ornament: "The “Vada” ornament: three waves of red cross-stitches",
@@ -273,6 +280,7 @@ export const messages: Record<Locale, Messages> = {
       },
     ],
     manager: {
+      about: "About Vada",
       account: "Account",
       add: "Add",
       addBookmark: "New bookmark",
