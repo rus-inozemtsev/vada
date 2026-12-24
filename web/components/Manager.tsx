@@ -306,6 +306,25 @@ export function Manager({
     </>
   );
 
+  const tools = (
+    <>
+      <a href={DOWNLOAD_URL} className={QUIET_BUTTON}>
+        <Icon name="download" />
+        {messages[locale].download}
+      </a>
+      <button
+        type="button"
+        aria-keyshortcuts="?"
+        onClick={() => setForm({ kind: "shortcuts" })}
+        className={QUIET_BUTTON}
+      >
+        <Icon name="keyboard" />
+        {texts.shortcuts}
+        <kbd className={`ml-auto ${KEY}`}>?</kbd>
+      </button>
+    </>
+  );
+
   return (
     <div className="flex min-h-svh text-sm">
       <aside className="sticky top-0 hidden h-svh w-sidebar shrink-0 flex-col border-r border-line bg-hover/40 lg:flex">
@@ -318,22 +337,7 @@ export function Manager({
         >
           {tree}
         </nav>
-        <div className="flex flex-col border-t border-line p-2">
-          <a href={DOWNLOAD_URL} className={QUIET_BUTTON}>
-            <Icon name="download" />
-            {messages[locale].download}
-          </a>
-          <button
-            type="button"
-            aria-keyshortcuts="?"
-            onClick={() => setForm({ kind: "shortcuts" })}
-            className={QUIET_BUTTON}
-          >
-            <Icon name="keyboard" />
-            {texts.shortcuts}
-            <kbd className={`ml-auto ${KEY}`}>?</kbd>
-          </button>
-        </div>
+        <div className="flex flex-col border-t border-line p-2">{tools}</div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -399,6 +403,9 @@ export function Manager({
                 className="mt-2 flex flex-col rounded-control border border-line bg-hover/40 p-2"
               >
                 {tree}
+                <div className="mt-3 flex flex-col border-t border-line pt-2">
+                  {tools}
+                </div>
               </nav>
             )}
           </div>
