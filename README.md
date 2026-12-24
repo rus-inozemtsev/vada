@@ -98,7 +98,7 @@ bun test
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[PolyForm Strict License 1.0.0](LICENSE).
 
 ## Deployment
 

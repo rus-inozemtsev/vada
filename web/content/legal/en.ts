@@ -83,7 +83,7 @@ export const en: LegalTexts = {
       {
         heading: "The service and its code",
         paragraphs: [
-          "Vada is free. Its source code is public in [our GitHub account](https://github.com/rus-inozemtsev) under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). These terms do not limit the rights that the license gives you.",
+          "Vada is free. Its source code is public in [our GitHub account](https://github.com/rus-inozemtsev) under the [PolyForm Strict License 1.0.0](https://polyformproject.org/licenses/strict/1.0.0). These terms do not limit the rights that the license gives you.",
         ],
       },
       {
