@@ -1,6 +1,6 @@
 /**
  * @see https://elysiajs.com/essential/validation.html
- * @see https://orm.drizzle.team/docs/insert#on-conflict-do-nothing
+ * @see https://orm.drizzle.team/docs/insert#insert-returning
  * @see https://www.postgresql.org/docs/current/functions-matching.html#FUNCTIONS-LIKE
  */
 import { and, desc, eq, ilike, isNull, or, type SQL, sql } from "drizzle-orm";
@@ -131,19 +131,19 @@ export const bookmarkRoutes = new Elysia({ prefix: "/bookmarks" })
         if (folderId && !(await hasFolder(tx, userId, folderId))) {
           return status(404, { error: "folder_not_found" });
         }
-        const [created] = await tx
-          .insert(bookmarks)
-          .values({ userId, folderId, url, title: body.title?.trim() || url })
-          .onConflictDoNothing()
-          .returning(bookmarkFields);
-        if (created) {
-          return status(201, created);
-        }
         const [existing] = await tx
           .select(bookmarkFields)
           .from(bookmarks)
-          .where(sameAddress(userId, url));
-        return existing;
+          .where(sameAddress(userId, url))
+          .limit(1);
+        if (existing) {
+          return existing;
+        }
+        const [created] = await tx
+          .insert(bookmarks)
+          .values({ userId, folderId, url, title: body.title?.trim() || url })
+          .returning(bookmarkFields);
+        return status(201, created);
       });
     },
     {
@@ -168,11 +168,12 @@ export const bookmarkRoutes = new Elysia({ prefix: "/bookmarks" })
           return status(404, { error: "folder_not_found" });
         }
         if (url) {
-          const [existing] = await tx
+          const existing = await tx
             .select({ id: bookmarks.id })
             .from(bookmarks)
             .where(sameAddress(userId, url));
-          if (existing && existing.id !== params.id) {
+          const isOwn = existing.some(({ id }) => id === params.id);
+          if (existing.length > 0 && !isOwn) {
             return status(409, { error: "bookmark_exists" });
           }
         }

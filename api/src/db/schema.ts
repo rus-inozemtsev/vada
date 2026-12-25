@@ -9,7 +9,6 @@ import {
   pgTable,
   text,
   timestamp,
-  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 
@@ -31,7 +30,7 @@ export const folders = pgTable(
   ],
 );
 
-/** Bookmarks of the users. A user has at most one bookmark for each address. */
+/** Bookmarks of the users. */
 export const bookmarks = pgTable(
   "bookmarks",
   {
@@ -45,7 +44,7 @@ export const bookmarks = pgTable(
       .defaultNow(),
   },
   (table) => [
-    uniqueIndex("bookmarks_user_id_url_idx").on(
+    index("bookmarks_user_id_url_md5_idx").on(
       table.userId,
       sql`md5(${table.url})`,
     ),

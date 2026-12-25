@@ -7,6 +7,7 @@ import {
   describeChanges,
   hasChanges,
   type LocalData,
+  recordOrigins,
 } from "@/lib/changes";
 import { changeLibrary, library, loadLibrary } from "@/lib/library";
 import { createStore } from "@/lib/store";
@@ -102,7 +103,7 @@ export async function saveChange(
   change: (data: LocalData) => LocalData,
   delay = DELAY,
 ): Promise<void> {
-  await changeLibrary(change);
+  await changeLibrary((data) => recordOrigins(data, change(data)));
   clearTimeout(timer);
   timer = setTimeout(() => void sync(), delay);
 }

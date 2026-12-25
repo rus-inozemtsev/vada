@@ -11,6 +11,7 @@ import {
   EMPTY_DATA,
   hasChanges,
   type LocalData,
+  recordOrigins,
   restore,
   saveBookmark,
   saveFolder,
@@ -95,4 +96,40 @@ test("moves local bookmarks to an account and does not mix accounts", () => {
   expect(connectAccount(data, bob, EMPTY_DATA).bookmarks).toHaveLength(0);
   const deleted = deleteBookmark(data, "b");
   expect(connectAccount(deleted, ann, screen).bookmarks).toHaveLength(1);
+});
+
+test("keeps the version of the last exchange and the replaced versions", () => {
+  const rename = (data: LocalData, title: string) => {
+    const [item] = data.bookmarks;
+    if (!item) {
+      throw new Error("There is no bookmark");
+    }
+    const next = saveBookmark(data, { ...item, title }, item);
+    return recordOrigins(data, next);
+  };
+  const contents = add(EMPTY_DATA, "a", "https://a.test");
+  const synced = { ...EMPTY_DATA, bookmarks: contents.bookmarks };
+  const first = rename(synced, "First");
+  const second = rename(first, "Second");
+  const [origin] = describeChanges(second).bookmarkOrigins;
+  expect(origin).toMatchObject({ id: "a", base: synced.bookmarks[0] });
+  expect(origin?.sent.map(({ title }) => title)).toEqual(["First"]);
+
+  const deleted = recordOrigins(second, deleteBookmark(second, "a"));
+  const known = deleted.bookmarkOrigins.get("a");
+  expect(known?.base).toEqual(origin?.base ?? null);
+  expect(known?.sent.map(({ title }) => title)).toEqual(["First", "Second"]);
+  const added = recordOrigins(synced, add(synced, "b", "https://b.test"));
+  expect(added.bookmarkOrigins.get("b")?.base).toBeNull();
+  expect(acceptAnswer(added, synced, added).bookmarkOrigins.size).toBe(0);
+});
+
+test("edits one of two bookmarks with the same address", () => {
+  const { bookmarks } = add(EMPTY_DATA, "a", "https://a.test");
+  const copies = [...bookmarks, ...bookmarks.map((x) => ({ ...x, id: "b" }))];
+  const data = { ...EMPTY_DATA, bookmarks: copies };
+  const url = "https://a.test/";
+  const values = { url, title: "New", folderId: null };
+  const next = saveBookmark(data, values, { id: "b", createdAt: 1 });
+  expect(next.bookmarks.map(({ title }) => title)).toEqual([url, "New"]);
 });

@@ -339,3 +339,193 @@ test("merges the bookmarks of a device without losses and duplicates", async () 
   expect(last.body.bookmarks).toHaveLength(1);
   expect(last.body.bookmarks[0].folderId).toBe(work.id);
 });
+
+/** Creates a user whose devices exchange changes with their origins. */
+function createDevices() {
+  const user = `c${crypto.randomUUID()}`;
+  const sync = async (changes: object) => {
+    const { status, body } = await call(user, "POST", "/sync", {
+      folders: [],
+      bookmarks: [],
+      deletedFolders: [],
+      deletedBookmarks: [],
+      ...changes,
+    });
+    expect(status).toBe(200);
+    return body;
+  };
+  const createFolder = async (name: string, parentId: string | null = null) =>
+    (await call(user, "POST", "/folders", { name, parentId })).body;
+  const createBookmark = async (folderId: string | null = null) => {
+    const { body } = await call(user, "POST", "/bookmarks", {
+      url: "https://a.test/",
+      title: "Old",
+      folderId,
+    });
+    return { ...body, createdAt: Date.parse(body.createdAt) };
+  };
+  return { sync, createFolder, createBookmark };
+}
+
+/** Describes what a device knows about an item. */
+const originOf = <T extends { id: string }>(
+  base: T,
+  sent: T[] = [],
+  copyId: string = crypto.randomUUID(),
+) => ({ id: base.id, base, sent, copyId });
+
+test("keeps an edited bookmark that another device deletes", async () => {
+  const { sync, createBookmark } = createDevices();
+  const base = await createBookmark();
+  const edited = { ...base, title: "New" };
+  const bookmarkOrigins = [originOf(base)];
+  await sync({ bookmarks: [edited], bookmarkOrigins });
+  const later = await sync({ deletedBookmarks: [base.id], bookmarkOrigins });
+  expect(later.bookmarks).toEqual([edited]);
+
+  const known = [originOf(edited)];
+  const gone = await sync({
+    deletedBookmarks: [base.id],
+    bookmarkOrigins: known,
+  });
+  expect(gone.bookmarks).toEqual([]);
+  const newest = { ...edited, title: "Newest" };
+  const back = await sync({ bookmarks: [newest], bookmarkOrigins: known });
+  expect(back.bookmarks).toEqual([newest]);
+});
+
+test("joins changes of different fields and keeps both versions of one field", async () => {
+  const { sync, createFolder, createBookmark } = createDevices();
+  const base = await createBookmark();
+  const folder = await createFolder("Work");
+  const bookmarkOrigins = [originOf(base)];
+  await sync({ bookmarks: [{ ...base, title: "First" }], bookmarkOrigins });
+  const moved = { ...base, folderId: folder.id };
+  const joined = await sync({
+    bookmarks: [moved],
+    bookmarkOrigins: [originOf(base)],
+  });
+  expect(joined.bookmarks).toEqual([{ ...moved, title: "First" }]);
+
+  const origin = originOf(base);
+  const second = { ...base, title: "Second" };
+  const changes = { bookmarks: [second], bookmarkOrigins: [origin] };
+  const both = await sync(changes);
+  expect(both.bookmarks).toHaveLength(2);
+  expect(both.bookmarks).toContainEqual({ ...moved, title: "First" });
+  expect(both.bookmarks).toContainEqual({
+    ...second,
+    id: origin.copyId,
+    folderId: folder.id,
+  });
+  expect((await sync(changes)).bookmarks).toHaveLength(2);
+
+  const third = { ...base, title: "Third" };
+  const repeated = await sync({
+    bookmarks: [third],
+    bookmarkOrigins: [{ ...origin, sent: [second] }],
+  });
+  const titles = repeated.bookmarks.map(
+    (item: { title: string }) => item.title,
+  );
+  expect(titles.sort()).toEqual(["First", "Third"]);
+});
+
+test("does not take a lost answer for a change of another device", async () => {
+  const { sync, createBookmark } = createDevices();
+  const base = await createBookmark();
+  const first = { ...base, title: "First" };
+  await sync({ bookmarks: [first], bookmarkOrigins: [originOf(base)] });
+  const second = { ...base, title: "Second" };
+  const next = await sync({
+    bookmarks: [second],
+    bookmarkOrigins: [originOf(base, [first])],
+  });
+  expect(next.bookmarks).toEqual([second]);
+  const reverted = await sync({
+    bookmarks: [base],
+    bookmarkOrigins: [originOf(base, [first, second])],
+  });
+  expect(reverted.bookmarks).toEqual([base]);
+  const empty = await sync({
+    deletedBookmarks: [base.id],
+    bookmarkOrigins: [originOf(base, [first, second])],
+  });
+  expect(empty.bookmarks).toEqual([]);
+});
+
+test("keeps a renamed folder with its contents when another device deletes it", async () => {
+  const { sync, createFolder, createBookmark } = createDevices();
+  const top = await createFolder("Top");
+  const folder = await createFolder("Work", top.id);
+  const bookmark = await createBookmark(folder.id);
+  const renamed = { ...folder, name: "Job" };
+  await sync({ folders: [renamed], folderOrigins: [originOf(folder)] });
+  const deletion = {
+    bookmarks: [{ ...bookmark, folderId: top.id }],
+    bookmarkOrigins: [originOf(bookmark)],
+    deletedFolders: [folder.id],
+  };
+  const kept = await sync({ ...deletion, folderOrigins: [originOf(folder)] });
+  expect(kept.folders).toContainEqual(renamed);
+  expect(kept.bookmarks).toEqual([bookmark]);
+
+  const gone = await sync({ ...deletion, folderOrigins: [originOf(renamed)] });
+  expect(gone.folders).toEqual([top]);
+  expect(gone.bookmarks).toEqual([{ ...bookmark, folderId: top.id }]);
+
+  const back = await sync({
+    folders: [{ ...renamed, name: "Office" }],
+    folderOrigins: [originOf(renamed)],
+  });
+  expect(back.folders).toContainEqual({ ...renamed, name: "Office" });
+});
+
+test("does not return a deleted bookmark that was only in a deleted folder", async () => {
+  const { sync, createFolder, createBookmark } = createDevices();
+  const folder = await createFolder("Work");
+  const bookmark = await createBookmark(folder.id);
+  await sync({
+    deletedBookmarks: [bookmark.id],
+    bookmarkOrigins: [originOf(bookmark)],
+  });
+  const answer = await sync({
+    bookmarks: [{ ...bookmark, folderId: null }],
+    bookmarkOrigins: [originOf(bookmark)],
+    deletedFolders: [folder.id],
+    folderOrigins: [originOf(folder)],
+  });
+  expect(answer).toEqual({ folders: [], bookmarks: [] });
+});
+
+test("deletes a bookmark whose folder was deleted elsewhere", async () => {
+  const { sync, createFolder, createBookmark } = createDevices();
+  const folder = await createFolder("Work");
+  const bookmark = await createBookmark(folder.id);
+  await sync({ deletedFolders: [folder.id] });
+  const answer = await sync({
+    deletedBookmarks: [bookmark.id],
+    bookmarkOrigins: [originOf(bookmark)],
+  });
+  expect(answer.bookmarks).toEqual([]);
+});
+
+test("keeps both names of a folder that was renamed twice", async () => {
+  const { sync, createFolder } = createDevices();
+  const folder = await createFolder("Work");
+  await sync({
+    folders: [{ ...folder, name: "Job" }],
+    folderOrigins: [originOf(folder)],
+  });
+  const origin = originOf(folder);
+  const changes = {
+    folders: [{ ...folder, name: "Office" }],
+    folderOrigins: [origin],
+  };
+  const answer = await sync(changes);
+  expect(answer.folders).toEqual([
+    { ...folder, name: "Job" },
+    { id: origin.copyId, parentId: null, name: "Office" },
+  ]);
+  expect(await sync(changes)).toEqual(answer);
+});

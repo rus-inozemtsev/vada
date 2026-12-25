@@ -9,6 +9,9 @@ const MAX_TITLE_LENGTH = 1000;
 /** Longest name of a folder. */
 const MAX_NAME_LENGTH = 200;
 
+/** Largest number of replaced versions of an item. */
+const MAX_SENT = 20;
+
 /** Schemes of the addresses that can be saved. */
 const PROTOCOLS = ["http:", "https:"];
 
@@ -26,12 +29,25 @@ export class ChangeError extends Error {
   }
 }
 
+/** What this device knows about an item that it has changed or deleted. */
+export interface Origin<T> {
+  /** Item after the last exchange, or null for an item that was added on this device. */
+  base: T | null;
+  /** Versions that this device has replaced since then. */
+  sent: T[];
+  /** Identifier of a separate item for the version of this device. */
+  copyId: string;
+}
+
 /** Data that the browser keeps on the device. */
 export interface LocalData extends Contents {
   /** Items that were added or edited after the last exchange with the service. */
   changed: Set<string>;
   deletedFolders: Set<string>;
   deletedBookmarks: Set<string>;
+  /** Origins of the changed and deleted items by their identifiers. */
+  folderOrigins: Map<string, Origin<Folder>>;
+  bookmarkOrigins: Map<string, Origin<Bookmark>>;
   /** User with whose account the data is exchanged. */
   user: User | null;
   /** Time of the last exchange in milliseconds. */
@@ -53,6 +69,8 @@ export const EMPTY_DATA: LocalData = {
   changed: new Set(),
   deletedFolders: new Set(),
   deletedBookmarks: new Set(),
+  folderOrigins: new Map(),
+  bookmarkOrigins: new Map(),
   user: null,
   syncedAt: null,
   revision: "",
@@ -110,7 +128,7 @@ function isInside(
  * Adds a bookmark or replaces the one with the same identifier.
  *
  * - converts the address to its canonical form
- * - rejects an address outside the web and an address that is saved already
+ * - rejects an address outside the web and a new address that is saved already
  * - uses the address in place of an empty title
  */
 export function saveBookmark(
@@ -127,7 +145,9 @@ export function saveBookmark(
   ) {
     throw new ChangeError("invalid_url");
   }
-  if (data.bookmarks.some((item) => item.url === url && item.id !== id)) {
+  const isSaved = (item: Bookmark) => item.url === url;
+  const isKept = data.bookmarks.some((item) => item.id === id && isSaved(item));
+  if (!isKept && data.bookmarks.some(isSaved)) {
     throw new ChangeError("bookmark_exists");
   }
   checkFolder(data, folderId);
@@ -247,6 +267,66 @@ export function connectAccount(
   };
 }
 
+/**
+ * Adds the previous versions of the changed items of one kind to their origins.
+ *
+ * - keeps the version of the last exchange when an item changes for the first time
+ * - then keeps each version that a change replaces
+ */
+function addVersions<T extends { id: string }>(
+  origins: Map<string, Origin<T>>,
+  before: T[],
+  after: T[],
+  { changed, deletedFolders, deletedBookmarks }: LocalData,
+  pending: Set<string>,
+): Map<string, Origin<T>> {
+  const next = new Map(origins);
+  const items = new Map(after.map((item) => [item.id, item]));
+  const previous = new Map(before.map((item) => [item.id, item]));
+  for (const id of new Set([...previous.keys(), ...items.keys()])) {
+    const item = previous.get(id);
+    const origin = origins.get(id);
+    const isReplaced = item !== undefined && item !== items.get(id);
+    const wasPending =
+      changed.has(id) || deletedFolders.has(id) || deletedBookmarks.has(id);
+    if (!wasPending && (isReplaced || pending.has(id))) {
+      const base = item ?? null;
+      next.set(id, { base, sent: [], copyId: crypto.randomUUID() });
+    } else if (origin && isReplaced) {
+      const sent = [...origin.sent, item].slice(-MAX_SENT);
+      next.set(id, { ...origin, sent });
+    }
+  }
+  return next;
+}
+
+/** Adds the previous versions of the folders and the bookmarks to a change. */
+export function recordOrigins(before: LocalData, after: LocalData): LocalData {
+  const { changed } = after;
+  return {
+    ...after,
+    folderOrigins: addVersions(
+      after.folderOrigins,
+      before.folders,
+      after.folders,
+      before,
+      changed,
+    ),
+    bookmarkOrigins: addVersions(
+      after.bookmarkOrigins,
+      before.bookmarks,
+      after.bookmarks,
+      before,
+      changed,
+    ),
+  };
+}
+
+/** Lists the origins with the identifiers of their items. */
+function listOrigins<T>(origins: Map<string, Origin<T>>) {
+  return [...origins].map(([id, origin]) => ({ id, ...origin }));
+}
+
 /** Builds the request that sends the changes to the service. */
 export function describeChanges(data: LocalData) {
   const isChanged = ({ id }: { id: string }) => data.changed.has(id);
@@ -256,6 +336,8 @@ export function describeChanges(data: LocalData) {
     bookmarks: data.bookmarks.filter(isChanged),
     deletedFolders: [...data.deletedFolders],
     deletedBookmarks: [...data.deletedBookmarks],
+    folderOrigins: listOrigins(data.folderOrigins),
+    bookmarkOrigins: listOrigins(data.bookmarkOrigins),
   };
 }
 

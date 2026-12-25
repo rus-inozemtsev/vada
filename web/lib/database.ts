@@ -30,7 +30,7 @@ function open(): Promise<IDBDatabase> {
 /**
  * Changes the data in one transaction.
  *
- * - reads the current data
+ * - reads the current data and adds the fields that an older record does not have
  * - writes the result with a new revision if the data has changed
  * - deletes the record if the result is null
  * - writes nothing if the change throws an error
@@ -49,7 +49,7 @@ export async function updateData(
       let failure: unknown;
       request.onsuccess = () => {
         try {
-          const data: LocalData = request.result ?? EMPTY_DATA;
+          const data: LocalData = { ...EMPTY_DATA, ...request.result };
           const next = change(data);
           result = next ?? EMPTY_DATA;
           if (next === null) {

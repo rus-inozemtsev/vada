@@ -60,6 +60,9 @@ An application with its own copy of the bookmarks sends its changes to `POST /ap
 
 - An optional `userId` protects the data of one user from another: the service answers 409 if the request belongs to a different account.
 - A repeated request changes nothing.
+- `folderOrigins` and `bookmarkOrigins` describe the changed and deleted items: `base` is the item after the last exchange, `sent` has the versions that the device has replaced since then, and `copyId` is an identifier for a separate item. Without them the latest request wins.
+- An edited item stays if another device has deleted it.
+- Changes of different fields are joined. If two devices give a bookmark different values, both versions stay as separate bookmarks. If they give a folder different names, both folders stay, and the contents are in the first one. The latest move of a folder wins.
 - A new folder joins an existing one with the same name and parent. A new bookmark is left out if its address is saved already.
 - The answer has the full state, and the application puts it in place of its copy.
 
