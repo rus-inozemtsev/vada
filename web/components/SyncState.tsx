@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusText } from "@/components/StatusText";
 import { library } from "@/lib/library";
 import type { Messages } from "@/lib/messages";
 import { useStore } from "@/lib/store";
@@ -19,8 +20,8 @@ export function SyncState({ isSignedIn, texts }: SyncStateProps) {
   const hasUser = data ? data.user !== null : isSignedIn;
   const hasFailed = hasUser && (status === "failed" || status === "offline");
   return (
-    <span role="status" className={hasFailed ? "text-danger" : "text-muted"}>
+    <StatusText hasFailed={hasFailed}>
       {texts[hasUser ? status : "local"]}
-    </span>
+    </StatusText>
   );
 }

@@ -76,7 +76,7 @@ export function Sections({
           onDropItem={(item) => dropItem(item, null)}
         />
       </div>
-      <div className="mt-4 mb-1 flex items-center justify-between pl-2">
+      <div className="mt-4 mb-1 flex items-center justify-between pr-1 pl-2">
         <h2 className="text-xs font-normal tracking-normal text-faint">
           {texts.folders}
         </h2>

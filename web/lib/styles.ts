@@ -6,7 +6,7 @@ export const TEXT_BUTTON =
 export const NOTICE =
   "ui-notice fixed bottom-[calc(var(--bottom-bar,0px)+1rem)] left-1/2 z-40 -translate-x-1/2";
 
-/** Styles of the name of a key next to an action. It is hidden on touch screens and in narrow windows. */
+/** Styles of the name of a key next to an action. It is hidden on touch screens and on narrow screens of the website. */
 export const HINT = "ui-key phone:hidden pointer-coarse:hidden";
 
 /** Larger touch area of a small link on touch screens. */

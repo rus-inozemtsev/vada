@@ -4,7 +4,7 @@
 import { ChangeError } from "@/lib/changes";
 import { focusSearch } from "@/lib/focus";
 import { openSection } from "@/lib/section";
-import { openSidebar, toggleSidebar } from "@/lib/sidebar";
+import { toggleSidebar } from "@/lib/sidebar";
 import { changeError, openForm, searchText } from "@/lib/state";
 
 /** Actions of the buttons that have no state of their own. */
@@ -18,10 +18,7 @@ const ACTIONS = {
   openAll: () => openSection("all"),
   openSettings: () => openDialog("settings"),
   openShortcuts: () => openDialog("shortcuts"),
-  search: () => {
-    openSidebar();
-    focusSearch();
-  },
+  search: focusSearch,
   toggleSidebar,
 } as const;
 

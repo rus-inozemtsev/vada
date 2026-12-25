@@ -9,8 +9,10 @@ import type { User } from "@/lib/types";
 interface SessionButtonProps {
   /** User whose session the server has found. */
   initial: User | null;
-  /** Name of the menu for a visitor without an account. */
+  /** Name of the menu of a signed-in user. */
   label: string;
+  /** Text for a visitor without an account. */
+  signedOut: string;
   isCompact?: boolean;
 }
 
@@ -18,13 +20,15 @@ interface SessionButtonProps {
 export function SessionButton({
   initial,
   label,
+  signedOut,
   isCompact,
 }: SessionButtonProps) {
   const data = useStore(library);
+  const user = data ? data.user : initial;
   return (
     <AccountButton
-      user={data ? data.user : initial}
-      label={label}
+      user={user}
+      label={user ? label : signedOut}
       isCompact={isCompact}
     />
   );

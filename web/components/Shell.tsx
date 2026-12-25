@@ -55,13 +55,15 @@ export function Shell({
         {windowHeader}
         {heading}
         <div className="flex shrink-0 compact:hidden">{search}</div>
-        <nav
-          aria-label={sectionsLabel}
-          className="-mx-2 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 pb-4 compact:*:hidden"
-        >
-          {sections}
-        </nav>
-        <p className="truncate px-2 pt-1 text-xs compact:text-center compact:text-wrap compact:not-has-[.text-danger]:sr-only">
+        <div className="-mx-2 flex min-h-0 flex-1 flex-col">
+          <nav
+            aria-label={sectionsLabel}
+            className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-2 pb-4 compact:hidden"
+          >
+            {sections}
+          </nav>
+        </div>
+        <p className="truncate px-2 pt-1 text-xs compact:overflow-visible compact:not-has-[button]:sr-only">
           {status}
         </p>
         {account}

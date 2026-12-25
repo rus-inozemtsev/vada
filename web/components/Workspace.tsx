@@ -60,7 +60,8 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
   const accountButton = (isCompact: boolean) => (
     <SessionButton
       initial={session?.user ?? null}
-      label={texts.signedOut}
+      label={texts.account}
+      signedOut={texts.signedOut}
       isCompact={isCompact}
     />
   );

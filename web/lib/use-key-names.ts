@@ -4,7 +4,7 @@
 import { useSyncExternalStore } from "react";
 import { isApple, nameKeys } from "@/lib/keys";
 
-/** Does nothing, because the platform does not change. */
+/** Subscription of a value that never changes. */
 function subscribe(): () => void {
   return () => {};
 }

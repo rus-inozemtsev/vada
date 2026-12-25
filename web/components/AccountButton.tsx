@@ -10,7 +10,7 @@ import type { User } from "@/lib/types";
 interface AccountButtonProps {
   /** Signed-in user, or null without an account. */
   user: Pick<User, "name" | "email"> | null;
-  /** Name of the menu for a visitor without an account. */
+  /** Name of the menu, or the text for a visitor without an account. */
   label: string;
   /** Tells whether the button is only a circle. */
   isCompact?: boolean;
@@ -23,6 +23,7 @@ export function AccountButton({
   isCompact = false,
 }: AccountButtonProps) {
   const name = user?.name?.trim() || user?.email;
+  const title = name ? `${label}: ${name}` : label;
   const letters = user && initials(user.name, user.email);
   const circle = (
     <span
@@ -38,8 +39,8 @@ export function AccountButton({
         type="button"
         tabIndex={0}
         popoverTarget={ACCOUNT_MENU}
-        aria-label={name ?? label}
-        title={name ?? label}
+        aria-label={title}
+        title={title}
         className="grid size-control shrink-0 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-foreground/30 pointer-coarse:-mr-1.5 pointer-coarse:size-touch"
       >
         {circle}
@@ -51,8 +52,8 @@ export function AccountButton({
       type="button"
       tabIndex={0}
       popoverTarget={ACCOUNT_MENU}
-      aria-label={name ?? label}
-      title={name ?? label}
+      aria-label={title}
+      title={title}
       className="flex h-11 w-full shrink-0 items-center gap-2.5 rounded-control px-2 text-left outline-none hover:bg-hover compact:justify-center compact:px-0 focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset"
     >
       {circle}

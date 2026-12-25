@@ -3,6 +3,7 @@
  * @see https://developer.mozilla.org/en-US/docs/Web/HTML/How_to/Use_data_attributes
  * @see https://developer.mozilla.org/en-US/docs/Web/API/Element/checkVisibility
  */
+import { openSidebar } from "@/lib/sidebar";
 
 /** Selector of the search field. */
 const SEARCH = "[data-search]";
@@ -36,8 +37,9 @@ function focusFirst(selector: string): boolean {
   return element !== undefined;
 }
 
-/** Moves the focus to the search field and selects its text. */
+/** Makes the side panel wide, moves the focus to the search field and selects its text. */
 export function focusSearch(): void {
+  openSidebar();
   const [field] = findVisible(SEARCH);
   field?.focus();
   if (field instanceof HTMLInputElement) {
