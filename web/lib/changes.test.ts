@@ -65,12 +65,13 @@ test("returns deleted items", () => {
   const data = createTree();
   const folder = restore(
     deleteFolder(data, "middle"),
+    "middle",
     selectFolder(data, "middle"),
   );
   expect(folder.folders).toHaveLength(3);
   expect(folder.bookmarks).toEqual(data.bookmarks);
   expect(folder.deletedFolders.size).toBe(0);
-  const bookmark = restore(deleteBookmark(data, "a"), {
+  const bookmark = restore(deleteBookmark(data, "a"), "a", {
     folders: [],
     bookmarks: data.bookmarks,
   });
@@ -113,12 +114,15 @@ test("keeps the version of the last exchange and the replaced versions", () => {
   const second = rename(first, "Second");
   const [origin] = describeChanges(second).bookmarkOrigins;
   expect(origin).toMatchObject({ id: "a", base: synced.bookmarks[0] });
-  expect(origin?.sent.map(({ title }) => title)).toEqual(["First"]);
+  expect(origin?.sent.map(({ item }) => item.title)).toEqual(["First"]);
 
   const deleted = recordOrigins(second, deleteBookmark(second, "a"));
   const known = deleted.bookmarkOrigins.get("a");
   expect(known?.base).toEqual(origin?.base ?? null);
-  expect(known?.sent.map(({ title }) => title)).toEqual(["First", "Second"]);
+  expect(known?.sent.map(({ item }) => item.title)).toEqual([
+    "First",
+    "Second",
+  ]);
   const added = recordOrigins(synced, add(synced, "b", "https://b.test"));
   expect(added.bookmarkOrigins.get("b")?.base).toBeNull();
   expect(acceptAnswer(added, synced, added).bookmarkOrigins.size).toBe(0);
@@ -132,4 +136,25 @@ test("edits one of two bookmarks with the same address", () => {
   const values = { url, title: "New", folderId: null };
   const next = saveBookmark(data, values, { id: "b", createdAt: 1 });
   expect(next.bookmarks.map(({ title }) => title)).toEqual([url, "New"]);
+});
+
+test("marks a returned bookmark and keeps later changes of the contents", () => {
+  const folder = { id: "f", parentId: null, name: "Work" };
+  const bookmark = {
+    id: "a",
+    folderId: "f",
+    url: "https://a.test/",
+    title: "Old",
+    createdAt: 1,
+  };
+  const items = { folders: [folder], bookmarks: [bookmark] };
+  const data = {
+    ...EMPTY_DATA,
+    folders: [],
+    bookmarks: [{ ...bookmark, folderId: null, title: "New" }],
+  };
+  const returned = restore(data, "f", items);
+  expect(returned.bookmarks).toEqual([{ ...bookmark, title: "New" }]);
+  expect(returned.folderOrigins.get("f")?.isReturned).toBe(true);
+  expect(returned.bookmarkOrigins.has("a")).toBe(false);
 });

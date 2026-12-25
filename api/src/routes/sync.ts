@@ -42,10 +42,11 @@ function originsSchema<T extends TSchema>(item: T) {
       t.Object({
         id: idSchema,
         base: t.Nullable(item),
-        sent: t.Array(item, { maxItems: MAX_SENT }),
-        copyId: idSchema,
+        version: idSchema,
+        sent: t.Array(t.Object({ id: idSchema, item }), { maxItems: MAX_SENT }),
+        isReturned: t.Boolean(),
       }),
-      { maxItems: MAX_ITEMS },
+      { maxItems: 2 * MAX_ITEMS },
     ),
   );
 }

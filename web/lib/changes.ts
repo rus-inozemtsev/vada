@@ -10,7 +10,7 @@ const MAX_TITLE_LENGTH = 1000;
 const MAX_NAME_LENGTH = 200;
 
 /** Largest number of replaced versions of an item. */
-const MAX_SENT = 20;
+const MAX_SENT = 100;
 
 /** Schemes of the addresses that can be saved. */
 const PROTOCOLS = ["http:", "https:"];
@@ -33,10 +33,12 @@ export class ChangeError extends Error {
 export interface Origin<T> {
   /** Item after the last exchange, or null for an item that was added on this device. */
   base: T | null;
-  /** Versions that this device has replaced since then. */
-  sent: T[];
-  /** Identifier of a separate item for the version of this device. */
-  copyId: string;
+  /** Identifier of the current version. */
+  version: string;
+  /** Versions that this device has replaced since the last exchange. */
+  sent: { id: string; item: T }[];
+  /** Tells whether the user has deleted the item and returned it. */
+  isReturned: boolean;
 }
 
 /** Data that the browser keeps on the device. */
@@ -229,16 +231,66 @@ export function deleteFolder(data: LocalData, id: string): LocalData {
   };
 }
 
-/** Returns deleted or moved items to their previous state. */
-export function restore(data: LocalData, items: Contents): LocalData {
-  const ids = [...items.folders, ...items.bookmarks].map(({ id }) => id);
+/** Marks an item that the user has returned, so that the service adds it again. */
+function markReturned<T extends { id: string }>(
+  origins: Map<string, Origin<T>>,
+  item: T | undefined,
+): Map<string, Origin<T>> {
+  if (!item) {
+    return origins;
+  }
+  const { base, sent } = origins.get(item.id) ?? { base: null, sent: [] };
+  const version = crypto.randomUUID();
+  return new Map([
+    ...origins,
+    [item.id, { base, version, sent, isReturned: true }],
+  ]);
+}
+
+/**
+ * Returns a deleted item and moves its contents back.
+ *
+ * - keeps the deleted item if the service has returned it
+ * - moves only the contents that still exist and keeps their other changes
+ */
+export function restore(
+  data: LocalData,
+  id: string,
+  items: Contents,
+): LocalData {
+  const hasFolder = data.folders.some((item) => item.id === id);
+  const hasBookmark = data.bookmarks.some((item) => item.id === id);
+  const folder = items.folders.find((item) => item.id === id);
+  const bookmark = items.bookmarks.find((item) => item.id === id);
+  const lostFolder = hasFolder ? undefined : folder;
+  const lostBookmark = hasBookmark ? undefined : bookmark;
+  const inside = new Set(
+    [...items.folders, ...items.bookmarks]
+      .map((item) => item.id)
+      .filter((item) => item !== id),
+  );
+  const folders = data.folders.map((item) =>
+    inside.has(item.id) ? { ...item, parentId: id } : item,
+  );
+  const bookmarks = data.bookmarks.map((item) =>
+    inside.has(item.id) ? { ...item, folderId: id } : item,
+  );
+  const moved = [...data.folders, ...data.bookmarks]
+    .map((item) => item.id)
+    .filter((item) => inside.has(item));
+  const returned = [lostFolder, lostBookmark].flatMap((item) => item ?? []);
   return {
     ...data,
-    folders: items.folders.reduce(put, data.folders),
-    bookmarks: items.bookmarks.reduce(put, data.bookmarks),
-    changed: include(data.changed, ids),
-    deletedFolders: exclude(data.deletedFolders, ids),
-    deletedBookmarks: exclude(data.deletedBookmarks, ids),
+    folders: lostFolder ? [...folders, lostFolder] : folders,
+    bookmarks: lostBookmark ? [...bookmarks, lostBookmark] : bookmarks,
+    changed: include(data.changed, [
+      ...moved,
+      ...returned.map((item) => item.id),
+    ]),
+    deletedFolders: exclude(data.deletedFolders, [id]),
+    deletedBookmarks: exclude(data.deletedBookmarks, [id]),
+    folderOrigins: markReturned(data.folderOrigins, lostFolder),
+    bookmarkOrigins: markReturned(data.bookmarkOrigins, lostBookmark),
   };
 }
 
@@ -289,12 +341,13 @@ function addVersions<T extends { id: string }>(
     const isReplaced = item !== undefined && item !== items.get(id);
     const wasPending =
       changed.has(id) || deletedFolders.has(id) || deletedBookmarks.has(id);
-    if (!wasPending && (isReplaced || pending.has(id))) {
+    const version = crypto.randomUUID();
+    if (origin && isReplaced) {
+      const sent = [...origin.sent, { id: origin.version, item }];
+      next.set(id, { ...origin, version, sent: sent.slice(-MAX_SENT) });
+    } else if (!origin && !wasPending && (isReplaced || pending.has(id))) {
       const base = item ?? null;
-      next.set(id, { base, sent: [], copyId: crypto.randomUUID() });
-    } else if (origin && isReplaced) {
-      const sent = [...origin.sent, item].slice(-MAX_SENT);
-      next.set(id, { ...origin, sent });
+      next.set(id, { base, version, sent: [], isReturned: false });
     }
   }
   return next;

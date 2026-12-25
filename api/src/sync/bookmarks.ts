@@ -6,10 +6,11 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import type { Transaction } from "../db/client";
 import { bookmarks } from "../db/schema";
 import { bookmarkFields, normalizeUrl } from "../routes/bookmarks";
-import { isUntouched, merge, type Origin } from "./merge";
+import { addVersion, findTarget, indexVersions, isSame, merge } from "./merge";
 import { comparePlaces, isMoved } from "./places";
 import { chunks, findForeignIds } from "./queries";
 import type {
+  BookmarkChange,
   BookmarkChanges,
   BookmarkValues,
   FolderChanges,
@@ -30,7 +31,7 @@ function cleanBookmark(
   const url = normalizeUrl(text) ?? "";
   return {
     url,
-    title: title.trim().slice(0, MAX_TITLE_LENGTH) || url,
+    title: title.trim().slice(0, MAX_TITLE_LENGTH).trim() || url,
     folderId,
   };
 }
@@ -38,11 +39,11 @@ function cleanBookmark(
 /**
  * Saves the changed bookmarks of a device and deletes the ones that it has deleted.
  *
- * - leaves out addresses that are not web addresses
+ * - leaves out the versions that were received before and the addresses that are not web addresses
  * - keeps a deleted bookmark that was changed elsewhere
  * - joins the changes of a known bookmark, and adds a separate bookmark if they contradict each other
  * - leaves out a bookmark that was deleted elsewhere and was only moved out of a deleted folder here
- * - adds the edited bookmarks that were deleted elsewhere and the new ones whose addresses are not saved yet
+ * - adds the edited and returned bookmarks that do not exist and the new ones whose addresses are not saved yet
  * - puts a saved bookmark without a folder in the folder of a new one with the same address
  */
 export async function saveBookmarks(
@@ -53,48 +54,38 @@ export async function saveBookmarks(
   resolve: ResolveFolder,
 ): Promise<void> {
   const rows = await tx
-    .select(bookmarkFields)
+    .select({ ...bookmarkFields, versions: bookmarks.versions })
     .from(bookmarks)
     .where(eq(bookmarks.userId, userId));
   const saved = new Map(rows.map((row) => [row.id, row]));
+  const received = indexVersions(rows);
   const added = new Map<string, typeof bookmarks.$inferInsert>();
+  const addedChanges: BookmarkChange[] = [];
 
-  /** Converts a change and its origin to the form of the saved bookmark. */
-  const compare = (
-    change: BookmarkValues,
+  /** Finds the folder of a changed bookmark and the folder that the device knew before. */
+  const findPlaces = (
+    current: string | null,
+    previous: string | null,
     folderId: string | null,
-    origin: Origin<BookmarkValues> | undefined,
-  ) => {
-    const { place, base, sent } = comparePlaces(
-      change,
-      folderId,
-      origin,
-      (item) => item.folderId,
-      folderChanges,
-      resolve,
-    );
-    return {
-      values: cleanBookmark(change, place),
-      origin: origin && {
-        base: origin.base && cleanBookmark(origin.base, base),
-        sent: origin.sent.map((version, index) =>
-          cleanBookmark(version, sent[index] ?? null),
-        ),
-        copyId: origin.copyId,
-      },
-    };
-  };
+  ) => comparePlaces(current, previous, folderId, folderChanges, resolve);
 
   const deleted = deletedIds.flatMap((id) => {
-    const row = saved.get(id);
     const origin = origins.get(id);
-    if (!row || !origin) {
-      return row ? [id] : [];
+    if (!origin) {
+      return saved.has(id) ? [id] : [];
     }
-    const { url, title, folderId } = row;
-    const known = compare(origin.base ?? row, folderId, origin).origin;
-    const isDeleted = !known || isUntouched({ url, title, folderId }, known);
-    return isDeleted ? [id, origin.copyId] : [origin.copyId];
+    const target = findTarget(id, origin, received);
+    const row = saved.get(target.id);
+    if (!row || !target.base) {
+      return [];
+    }
+    const { folderId } = target.base;
+    const { base } = findPlaces(folderId, folderId, row.folderId);
+    const isKnown = isSame(
+      cleanBookmark(row, row.folderId),
+      cleanBookmark(target.base, base),
+    );
+    return isKnown ? [row.id] : [];
   });
   for (const part of chunks(deleted)) {
     await tx
@@ -104,66 +95,88 @@ export async function saveBookmarks(
   for (const id of deleted) {
     saved.delete(id);
   }
-  const owners = new Map([...saved.values()].map(({ id, url }) => [url, id]));
-
-  /** Replaces the values of a saved bookmark. */
-  const update = async (id: string, values: BookmarkValues) => {
-    await tx.update(bookmarks).set(values).where(eq(bookmarks.id, id));
-    owners.set(values.url, id);
-  };
 
   /** Adds a bookmark. */
-  const add = (id: string, values: BookmarkValues, createdAt: number) => {
-    added.set(id, { ...values, id, userId, createdAt: new Date(createdAt) });
-    owners.set(values.url, id);
+  const add = (change: BookmarkChange, folderId: string | null) => {
+    const { createdAt } = change;
+    const isTaken = saved.has(change.id) || added.has(change.id);
+    const id = isTaken ? crypto.randomUUID() : change.id;
+    added.set(id, {
+      ...cleanBookmark(change, folderId),
+      id,
+      userId,
+      createdAt: new Date(createdAt),
+      versions: addVersion([], origins.get(change.id)),
+    });
   };
 
   for (const change of items) {
     const url = normalizeUrl(change.url);
-    if (!url || url.length > MAX_URL_LENGTH) {
+    const origin = origins.get(change.id);
+    if (
+      !url ||
+      url.length > MAX_URL_LENGTH ||
+      (origin && received.has(origin.version))
+    ) {
       continue;
     }
-    const { id, createdAt } = change;
+    const { id, base } = findTarget(change.id, origin, received);
     const row = saved.get(id);
-    const { values, origin } = compare(
-      change,
-      row?.folderId ?? null,
-      origins.get(id),
+    if (!row) {
+      addedChanges.push(change);
+      continue;
+    }
+    const places = base
+      ? findPlaces(change.folderId, base.folderId, row.folderId)
+      : { change: resolve(change.folderId), base: null };
+    const { item, hasConflict } = merge(
+      cleanBookmark(row, row.folderId),
+      cleanBookmark(change, places.change),
+      base && cleanBookmark(base, places.base),
     );
-    const base = origins.get(id)?.base;
-    if (row) {
-      const { title, folderId } = row;
-      const current = { url: row.url, title, folderId };
-      const { item, hasConflict } = merge(current, values, origin);
-      if (!hasConflict) {
-        await update(id, item);
-      } else if (origin && saved.has(origin.copyId)) {
-        await update(origin.copyId, values);
-      } else if (origin) {
-        add(origin.copyId, values, createdAt);
-      }
-    } else if (base) {
-      if (
+    if (hasConflict) {
+      add(change, places.change);
+    } else {
+      const versions = addVersion(row.versions, origin);
+      Object.assign(row, item, { versions });
+      await tx
+        .update(bookmarks)
+        .set({ ...item, versions })
+        .where(eq(bookmarks.id, id));
+    }
+  }
+
+  const owners = new Map(
+    [...saved.values(), ...added.values()].map(({ id, url }) => [url, id]),
+  );
+  for (const change of addedChanges) {
+    const { id, title, folderId } = change;
+    const origin = origins.get(id);
+    const base = origin?.base;
+    const url = normalizeUrl(change.url) ?? "";
+    const place = resolve(folderId);
+    const ownerId = owners.get(url);
+    if (base && !origin.isReturned) {
+      const isEdited =
         base.url !== change.url ||
-        base.title !== change.title ||
-        isMoved(change.folderId, base.folderId, folderChanges)
-      ) {
-        add(id, { ...values, folderId: resolve(change.folderId) }, createdAt);
+        base.title !== title ||
+        isMoved(folderId, base.folderId, folderChanges);
+      if (isEdited) {
+        add(change, place);
       }
-    } else if (!owners.has(url)) {
-      add(id, values, createdAt);
-    } else if (values.folderId) {
-      const { folderId } = values;
-      const ownerId = owners.get(url) ?? id;
-      const pending = added.get(ownerId);
-      if (pending) {
-        pending.folderId ??= folderId;
-      } else {
-        await tx
-          .update(bookmarks)
-          .set({ folderId })
-          .where(and(eq(bookmarks.id, ownerId), isNull(bookmarks.folderId)));
+    } else if (origin?.isReturned || !ownerId) {
+      add(change, place);
+      owners.set(url, id);
+    } else if (added.has(ownerId)) {
+      const owner = added.get(ownerId);
+      if (owner) {
+        owner.folderId ??= place;
       }
+    } else if (place) {
+      await tx
+        .update(bookmarks)
+        .set({ folderId: place })
+        .where(and(eq(bookmarks.id, ownerId), isNull(bookmarks.folderId)));
     }
   }
 

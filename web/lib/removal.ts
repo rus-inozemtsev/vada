@@ -16,6 +16,8 @@ const UNDO_TIME = 10_000;
 
 /** Deletion that the user can undo. */
 interface Removal {
+  /** Identifier of the deleted item. */
+  id: string;
   /** Previous state of the deleted item and of the items inside it. */
   items: Contents;
   /** Moves the focus to the returned item. */
@@ -41,6 +43,7 @@ export async function removeBookmark(bookmark: Bookmark): Promise<void> {
   const moveFocus = focusAfterRemoval(id);
   await saveChange((data) => deleteBookmark(data, id), UNDO_TIME);
   offerUndo({
+    id,
     items: { folders: [], bookmarks: [bookmark] },
     onUndo: () => focusBookmark(id),
   });
@@ -56,6 +59,7 @@ export async function removeFolder({ id, parentId }: Folder): Promise<void> {
   const next = parentId ?? "all";
   await saveChange((data) => deleteFolder(data, id), UNDO_TIME);
   offerUndo({
+    id,
     items,
     onUndo: () => {
       openSection(id);
@@ -71,7 +75,7 @@ export async function undoRemoval(): Promise<void> {
   const last = removal.get();
   if (last) {
     removal.set(null);
-    await saveChange((data) => restore(data, last.items));
+    await saveChange((data) => restore(data, last.id, last.items));
     setTimeout(last.onUndo);
   }
 }

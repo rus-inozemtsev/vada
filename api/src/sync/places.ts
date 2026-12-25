@@ -1,5 +1,12 @@
-import type { Origin } from "./merge";
 import type { FolderChanges, ResolveFolder } from "./types";
+
+/** Folder of a changed item in a merge with the saved item. */
+interface Places {
+  /** Folder to which the device moves the item. */
+  change: string | null;
+  /** Folder that the device knew before. */
+  base: string | null;
+}
 
 /**
  * Tells whether the user of a device has moved an item to another folder.
@@ -21,35 +28,30 @@ export function isMoved(
     !visited.has(expected)
   ) {
     visited.add(expected);
-    expected = origins.get(expected)?.base?.parentId ?? null;
+    const origin = origins.get(expected);
+    const folder = origin?.sent.at(-1)?.item ?? origin?.base;
+    expected = folder?.parentId ?? null;
   }
   return current !== previous && current !== expected;
 }
 
 /**
- * Finds the folder of a changed item and the folders that the device knows.
+ * Compares the folder of a changed item with the saved one.
  *
  * - keeps the saved folder if the user of the device has not moved the item
  * - treats the saved folder as known if the previous folder does not exist
  */
-export function comparePlaces<T>(
-  change: T,
+export function comparePlaces(
+  current: string | null,
+  previous: string | null,
   saved: string | null,
-  origin: Origin<T> | undefined,
-  getPlace: (item: T) => string | null,
   changes: FolderChanges,
   resolve: ResolveFolder,
-) {
-  const sent = (origin?.sent ?? []).map((item) => resolve(getPlace(item)));
-  const current = getPlace(change);
-  if (!origin?.base) {
-    return { place: resolve(current), base: null, sent };
-  }
-  const base = getPlace(origin.base);
-  const isKept = !isMoved(current, base, changes) && !sent.includes(saved);
+): Places {
+  const known = resolve(previous);
+  const isDeleted = previous !== null && known === null;
   return {
-    place: isKept ? saved : resolve(current),
-    base: resolve(base) === base ? base : saved,
-    sent,
+    change: isMoved(current, previous, changes) ? resolve(current) : saved,
+    base: isDeleted ? saved : known,
   };
 }

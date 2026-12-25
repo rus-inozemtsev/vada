@@ -6,7 +6,14 @@ import { eq } from "drizzle-orm";
 import type { Transaction } from "../db/client";
 import { folders } from "../db/schema";
 import { folderFields, removeFolder } from "../routes/folders";
-import { isUntouched, merge } from "./merge";
+import {
+  addVersion,
+  findTarget,
+  indexVersions,
+  isSame,
+  merge,
+  type Origin,
+} from "./merge";
 import { comparePlaces, isMoved } from "./places";
 import { findForeignIds } from "./queries";
 import type {
@@ -19,19 +26,31 @@ import type {
 /** Longest name of a folder. */
 const MAX_NAME_LENGTH = 200;
 
+/** New parent of a saved folder. */
+type Move = Pick<FolderChange, "id" | "parentId">;
+
 /** Converts the name of a folder to the form in which it is saved. */
 function cleanName(name: string): string {
-  return name.trim().slice(0, MAX_NAME_LENGTH) || "?";
+  return name.trim().slice(0, MAX_NAME_LENGTH).trim() || "?";
+}
+
+/** Reads the folders of a user with the versions that they have received. */
+function loadFolders(tx: Transaction, userId: string) {
+  return tx
+    .select({ ...folderFields, versions: folders.versions })
+    .from(folders)
+    .where(eq(folders.userId, userId));
 }
 
 /**
  * Saves the changed folders of a device.
  *
+ * - leaves out the versions that were received before
  * - leaves out a folder that was deleted elsewhere and was only moved out of a deleted folder here
  * - adds the new folders, each one after its parent
  * - uses an existing folder with the same name and parent in place of a new one
- * - renames and moves the known folders, except for a move that makes a cycle
- * - adds a separate folder for a name if the folder was renamed elsewhere too
+ * - renames the known folders, and adds a separate folder if one was renamed elsewhere too
+ * - moves the known folders, except for a move that makes a cycle
  * - returns a function that finds the saved folder for an identifier of the device
  */
 export async function saveFolders(
@@ -40,52 +59,78 @@ export async function saveFolders(
   changes: FolderChanges,
 ): Promise<ResolveFolder> {
   const { deletedIds, origins } = changes;
-  const rows = await tx
-    .select(folderFields)
-    .from(folders)
-    .where(eq(folders.userId, userId));
+  const rows = await loadFolders(tx, userId);
   const saved = new Map(rows.map((folder) => [folder.id, folder]));
+  const received = indexVersions(rows);
   const reusable = rows.filter(({ id }) => !deletedIds.has(id));
-  const known = changes.folders.filter(({ id }) => saved.has(id));
+  const savedIds = new Map<string, string | null>();
+  const added = new Map<string, FolderChange>();
+  const known: {
+    change: FolderChange;
+    id: string;
+    base: FolderChange | null;
+  }[] = [];
+  const moves: Move[] = [];
 
-  /** Tells whether the user of the device has added or changed a folder. */
+  /** Tells whether the user of the device has added, changed or returned a folder. */
   const isEdited = ({ id, name, parentId }: FolderChange) => {
-    const base = origins.get(id)?.base;
+    const origin = origins.get(id);
+    const base = origin?.base;
     return (
-      !base || base.name !== name || isMoved(parentId, base.parentId, changes)
+      !base ||
+      origin.isReturned ||
+      base.name !== name ||
+      isMoved(parentId, base.parentId, changes)
     );
   };
 
-  const added = new Map(
-    changes.folders
-      .filter((item) => !saved.has(item.id) && isEdited(item))
-      .map((item) => [item.id, item]),
-  );
-  const copyIds = [...origins.values()].map(({ copyId }) => copyId);
-  const foreign = await findForeignIds(tx, folders, userId, [
-    ...added.keys(),
-    ...copyIds,
-  ]);
-  const savedIds = new Map<string, string | null>();
+  for (const change of changes.folders) {
+    const origin = origins.get(change.id);
+    const receivedId = origin && received.get(origin.version);
+    const { id, base } = findTarget(change.id, origin, received);
+    if (receivedId) {
+      savedIds.set(change.id, receivedId);
+    } else if (saved.has(id)) {
+      savedIds.set(change.id, id);
+      known.push({ change, id, base });
+    } else if (isEdited(change)) {
+      added.set(change.id, change);
+    }
+  }
+  const foreign = await findForeignIds(tx, folders, userId, [...added.keys()]);
 
   /** Returns the saved folder for an identifier of the device. */
   const resolve = (id: string | null): string | null =>
     id && (savedIds.get(id) ?? (saved.has(id) ? id : null));
 
+  /** Remembers the version that a saved folder has received. */
+  const receive = async (id: string, origin?: Origin<FolderChange>) => {
+    const folder = saved.get(id);
+    if (folder && origin) {
+      folder.versions = addVersion(folder.versions, origin);
+      const { versions } = folder;
+      await tx.update(folders).set({ versions }).where(eq(folders.id, id));
+    }
+  };
+
   /** Finds a saved folder by its name and parent, or adds it. */
   const insert = async (
     newId: string,
     { name, parentId }: FolderValues,
+    origin?: Origin<FolderChange>,
   ): Promise<string> => {
     const same = reusable.find(
       (folder) => folder.parentId === parentId && folder.name === name,
     );
     if (same) {
+      await receive(same.id, origin);
       return same.id;
     }
-    const id = foreign.has(newId) ? crypto.randomUUID() : newId;
-    await tx.insert(folders).values({ id, userId, parentId, name });
-    saved.set(id, { id, parentId, name });
+    const isTaken = foreign.has(newId) || saved.has(newId);
+    const id = isTaken ? crypto.randomUUID() : newId;
+    const versions = addVersion([], origin);
+    await tx.insert(folders).values({ id, userId, parentId, name, versions });
+    saved.set(id, { id, parentId, name, versions });
     return id;
   };
 
@@ -100,8 +145,9 @@ export async function saveFolders(
     }
     for (const change of path) {
       const parentId = resolve(change.parentId);
-      const name = cleanName(change.name);
-      savedIds.set(change.id, await insert(change.id, { name, parentId }));
+      const values = { name: cleanName(change.name), parentId };
+      const id = await insert(change.id, values, origins.get(change.id));
+      savedIds.set(change.id, id);
     }
   };
 
@@ -115,59 +161,57 @@ export async function saveFolders(
     return false;
   };
 
-  /** Replaces the name and the parent of a saved folder. */
-  const update = async (id: string, { name, parentId }: FolderValues) => {
-    const folder = saved.get(id);
-    if (folder) {
-      folder.name = name;
-      if (!isInside(parentId, id)) {
-        folder.parentId = parentId;
+  /** Moves the folders and tries the moves that make a cycle again after the others. */
+  const applyMoves = async (all: Move[]) => {
+    const blocked: Move[] = [];
+    for (const move of all) {
+      const folder = saved.get(move.id);
+      if (isInside(move.parentId, move.id)) {
+        blocked.push(move);
+      } else if (folder && folder.parentId !== move.parentId) {
+        folder.parentId = move.parentId;
+        await tx
+          .update(folders)
+          .set({ parentId: move.parentId })
+          .where(eq(folders.id, move.id));
       }
-      await tx
-        .update(folders)
-        .set({ name, parentId: folder.parentId })
-        .where(eq(folders.id, id));
+    }
+    if (blocked.length > 0 && blocked.length < all.length) {
+      await applyMoves(blocked);
     }
   };
 
   for (const change of added.values()) {
     await add(change);
   }
-  for (const change of known) {
-    const folder = saved.get(change.id);
+  for (const { change, id, base } of known) {
+    const folder = saved.get(id);
+    const origin = origins.get(change.id);
     if (folder) {
-      const origin = origins.get(change.id);
-      const { place: parentId } = comparePlaces(
-        change,
-        folder.parentId,
-        origin,
-        (item) => item.parentId,
-        changes,
-        resolve,
-      );
+      const parentId =
+        base && !isMoved(change.parentId, base.parentId, changes)
+          ? folder.parentId
+          : resolve(change.parentId);
       const name = cleanName(change.name);
       const { item, hasConflict } = merge(
-        { name: folder.name },
+        { name: cleanName(folder.name) },
         { name },
-        origin && {
-          base: origin.base && { name: cleanName(origin.base.name) },
-          sent: origin.sent.map((version) => ({
-            name: cleanName(version.name),
-          })),
-          copyId: origin.copyId,
-        },
+        base && { name: cleanName(base.name) },
       );
-      await update(change.id, { ...item, parentId });
-      if (hasConflict && origin) {
-        const copy = { name, parentId: folder.parentId };
-        if (saved.has(origin.copyId)) {
-          await update(origin.copyId, copy);
-        } else {
-          await insert(origin.copyId, copy);
-        }
+      moves.push({ id, parentId });
+      if (hasConflict) {
+        await insert(change.id, { name, parentId: folder.parentId }, origin);
+      } else {
+        folder.name = item.name;
+        await tx
+          .update(folders)
+          .set({ name: item.name })
+          .where(eq(folders.id, id));
+        await receive(id, origin);
       }
     }
   }
+  await applyMoves(moves);
   return resolve;
 }
 
@@ -183,39 +227,34 @@ export async function deleteFolders(
   changes: FolderChanges,
   resolve: ResolveFolder,
 ): Promise<void> {
-  const rows = await tx
-    .select(folderFields)
-    .from(folders)
-    .where(eq(folders.userId, userId));
-  const deleted = rows.filter(({ id, name, parentId }) => {
+  const rows = await loadFolders(tx, userId);
+  const saved = new Map(rows.map((folder) => [folder.id, folder]));
+  const received = indexVersions(rows);
+  const deleted = [...changes.deletedIds].flatMap((id) => {
     const origin = changes.origins.get(id);
-    if (!changes.deletedIds.has(id) || !origin) {
-      return changes.deletedIds.has(id);
+    if (!origin) {
+      return saved.has(id) ? [id] : [];
     }
-    const places = comparePlaces(
-      origin.base ?? { id, name, parentId },
+    const target = findTarget(id, origin, received);
+    const folder = saved.get(target.id);
+    if (!folder || !target.base || (!origin.base && target.id !== id)) {
+      return [];
+    }
+    const { name, parentId } = target.base;
+    const { base } = comparePlaces(
       parentId,
-      origin,
-      (item) => item.parentId,
+      parentId,
+      folder.parentId,
       changes,
       resolve,
     );
-    return isUntouched(
-      { name, parentId },
-      {
-        base: origin.base && {
-          name: cleanName(origin.base.name),
-          parentId: places.base,
-        },
-        sent: origin.sent.map((version, index) => ({
-          name: cleanName(version.name),
-          parentId: places.sent[index] ?? null,
-        })),
-        copyId: origin.copyId,
-      },
+    const isKnown = isSame(
+      { name: cleanName(folder.name), parentId: folder.parentId },
+      { name: cleanName(name), parentId: base },
     );
+    return isKnown ? [folder.id] : [];
   });
-  for (const { id } of deleted) {
+  for (const id of deleted) {
     await removeFolder(tx, userId, id);
   }
 }

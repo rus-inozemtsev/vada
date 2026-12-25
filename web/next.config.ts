@@ -1,6 +1,7 @@
 /**
  * @see https://nextjs.org/docs/app/api-reference/config/next-config-js/output
  * @see https://nextjs.org/docs/app/api-reference/config/next-config-js/reactCompiler
+ * @see https://nextjs.org/docs/app/api-reference/config/next-config-js/proxyClientMaxBodySize
  * @see https://nextjs.org/docs/app/api-reference/config/next-config-js/turbopack
  * @see https://nextjs.org/docs/app/api-reference/config/next-config-js/headers
  * @see https://nextjs.org/docs/app/api-reference/config/next-config-js/redirects
@@ -10,6 +11,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   reactCompiler: true,
+  experimental: { proxyClientMaxBodySize: "64mb" },
   headers: async () => [
     {
       source: "/:path*",

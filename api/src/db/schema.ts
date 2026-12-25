@@ -20,6 +20,11 @@ export const folders = pgTable(
     userId: text("user_id").notNull(),
     parentId: uuid("parent_id").references((): AnyPgColumn => folders.id),
     name: text("name").notNull(),
+    /** Identifiers of the latest versions that were received from the devices. */
+    versions: uuid("versions")
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -39,6 +44,11 @@ export const bookmarks = pgTable(
     folderId: uuid("folder_id").references(() => folders.id),
     url: text("url").notNull(),
     title: text("title").notNull(),
+    /** Identifiers of the latest versions that were received from the devices. */
+    versions: uuid("versions")
+      .array()
+      .notNull()
+      .default(sql`'{}'::uuid[]`),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
