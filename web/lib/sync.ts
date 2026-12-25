@@ -8,10 +8,10 @@ import {
   hasChanges,
   type LocalData,
   recordOrigins,
+  type SyncAnswer,
 } from "@/lib/changes";
 import { changeLibrary, library, loadLibrary } from "@/lib/library";
 import { createStore } from "@/lib/store";
-import type { Contents } from "@/lib/types";
 
 /** State of the exchange with the service. */
 export type SyncStatus =
@@ -52,7 +52,7 @@ async function send(data: LocalData): Promise<Response | null> {
  * Makes the bookmarks on this device and in the account the same.
  *
  * - does nothing without an account
- * - sends the changes and replaces the local data with the answer
+ * - sends the changes and applies the answer to the local data
  * - starts again if the local data has changed during the request
  * - opens the page again if another user has signed in
  */
@@ -72,7 +72,7 @@ async function exchange(): Promise<void> {
       syncStatus.set(isSignedOut ? "signedOut" : failure);
       return;
     }
-    const answer: Contents = await response.json();
+    const answer: SyncAnswer = await response.json();
     data = await changeLibrary((current) =>
       acceptAnswer(current, answer, sent),
     );

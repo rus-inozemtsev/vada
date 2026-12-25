@@ -65,6 +65,7 @@ An application with its own copy of the bookmarks sends its changes to `POST /ap
 - Changes of different fields are joined. If two devices give a bookmark different values, both versions stay as separate bookmarks. If they give a folder different names, both folders stay, and the contents are in the first one. The latest move of a folder wins.
 - A new folder joins an existing one with the same name and parent. A new bookmark is left out if its address is saved already.
 - The answer has the full state, and the application puts it in place of its copy.
+- The answer also has `revision`, a hash of the full state. An application whose copy has no changes can send it back. If the state is still the same, the answer has only `revision` and `isUnchanged`, and the application keeps its copy.
 
 ## Run locally
 

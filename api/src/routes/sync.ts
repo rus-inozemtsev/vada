@@ -1,6 +1,7 @@
 /**
  * @see https://elysiajs.com/essential/validation.html
  * @see https://orm.drizzle.team/docs/select
+ * @see https://bun.sh/docs/runtime/hashing#bun-cryptohasher
  */
 import { asc, desc, eq } from "drizzle-orm";
 import { Elysia, t } from "elysia";
@@ -57,6 +58,9 @@ function indexOrigins<T>(items: (Origin<T> & { id: string })[] = []) {
   return new Map(items.map((origin) => [origin.id, origin]));
 }
 
+/** All folders and bookmarks of a user in the format of the answer. */
+type Library = Awaited<ReturnType<typeof loadLibrary>>;
+
 /** Returns all folders and bookmarks of a user. */
 async function loadLibrary(tx: Transaction, userId: string) {
   const folderRows = await tx
@@ -78,6 +82,21 @@ async function loadLibrary(tx: Transaction, userId: string) {
   };
 }
 
+/**
+ * Prepares the answer to a device.
+ *
+ * - calculates the revision of the library from its contents
+ * - leaves the contents out if the device has the same revision
+ */
+function describeLibrary(library: Library, knownRevision?: string) {
+  const revision = new Bun.CryptoHasher("sha256")
+    .update(JSON.stringify(library))
+    .digest("hex");
+  return revision === knownRevision
+    ? { revision, isUnchanged: true }
+    : { revision, ...library };
+}
+
 /** Route that exchanges changes with a device that keeps its own copy of the bookmarks. */
 export const syncRoutes = new Elysia().use(userPlugin).post(
   "/sync",
@@ -86,6 +105,8 @@ export const syncRoutes = new Elysia().use(userPlugin).post(
     body: t.Object({
       /** Account to which the data of the device belongs. */
       userId: t.Optional(t.String()),
+      /** Revision of the library that the device keeps without changes. */
+      revision: t.Optional(t.String()),
       folders: t.Array(folderSchema, { maxItems: MAX_ITEMS }),
       bookmarks: t.Array(bookmarkSchema, { maxItems: MAX_ITEMS }),
       deletedFolders: t.Array(idSchema, { maxItems: MAX_ITEMS }),
@@ -114,7 +135,7 @@ export const syncRoutes = new Elysia().use(userPlugin).post(
       const resolve = await saveFolders(tx, userId, folderChanges);
       await saveBookmarks(tx, userId, bookmarkChanges, folderChanges, resolve);
       await deleteFolders(tx, userId, folderChanges, resolve);
-      return loadLibrary(tx, userId);
+      return describeLibrary(await loadLibrary(tx, userId), body.revision);
     });
   },
 );

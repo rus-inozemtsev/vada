@@ -598,7 +598,7 @@ test("does not return a deleted bookmark that was only in a deleted folder", asy
     deletedFolders: [folder.id],
     folderOrigins: [originOf(folder)],
   });
-  expect(answer).toEqual({ folders: [], bookmarks: [] });
+  expect(answer).toMatchObject({ folders: [], bookmarks: [] });
 });
 
 test("deletes a bookmark whose folder was deleted elsewhere", async () => {
@@ -676,4 +676,30 @@ test("rejects a change without known fields", async () => {
       });
     }
   }
+});
+
+test("leaves the library out of the answer if the device has the same one", async () => {
+  const { sync, createFolder, createBookmark } = createDevices();
+  const folder = await createFolder("Work");
+  const bookmark = await createBookmark(folder.id);
+  const { revision, ...library } = await sync({});
+  expect(library).toEqual({ folders: [folder], bookmarks: [bookmark] });
+  const same = await sync({ revision });
+  expect(same).toEqual({ revision, isUnchanged: true });
+
+  const edited = { ...bookmark, title: "New" };
+  await sync({ bookmarks: [edited], bookmarkOrigins: [originOf(bookmark)] });
+  const changed = await sync({ revision });
+  expect(changed).toMatchObject({ folders: [folder], bookmarks: [edited] });
+  expect(changed.revision).not.toBe(revision);
+
+  await sync({
+    deletedBookmarks: [bookmark.id],
+    bookmarkOrigins: [originOf(edited)],
+  });
+  const smaller = await sync({ revision: changed.revision });
+  expect(smaller).toMatchObject({ folders: [folder], bookmarks: [] });
+
+  const other = await createDevices().sync({ revision: smaller.revision });
+  expect(other).toMatchObject({ folders: [], bookmarks: [] });
 });

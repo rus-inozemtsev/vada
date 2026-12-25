@@ -29,6 +29,13 @@ const add = (
   folderId: string | null = null,
 ) => saveBookmark(data, { url, title: "", folderId }, { id, createdAt: 1 });
 
+/** Creates an answer of the service with the given contents. */
+const answerOf = ({ folders, bookmarks }: LocalData) => ({
+  folders,
+  bookmarks,
+  revision: "library",
+});
+
 /** Creates a chain of three folders with a bookmark in the middle one. */
 function createTree(): LocalData {
   const top = saveFolder(EMPTY_DATA, { name: " Top ", parentId: null }, "top");
@@ -82,8 +89,8 @@ test("returns deleted items", () => {
 test("keeps changes that are made during an exchange", () => {
   const sent = { ...add(EMPTY_DATA, "a", "https://a.test"), revision: "1" };
   const changed = { ...add(sent, "b", "https://b.test"), revision: "2" };
-  expect(acceptAnswer(changed, EMPTY_DATA, sent)).toBe(changed);
-  const accepted = acceptAnswer(changed, changed, changed);
+  expect(acceptAnswer(changed, answerOf(EMPTY_DATA), sent)).toBe(changed);
+  const accepted = acceptAnswer(changed, answerOf(changed), changed);
   expect(hasChanges(accepted)).toBe(false);
   expect(accepted.bookmarks).toHaveLength(2);
 });
@@ -125,7 +132,9 @@ test("keeps the version of the last exchange and the replaced versions", () => {
   ]);
   const added = recordOrigins(synced, add(synced, "b", "https://b.test"));
   expect(added.bookmarkOrigins.get("b")?.base).toBeNull();
-  expect(acceptAnswer(added, synced, added).bookmarkOrigins.size).toBe(0);
+  expect(
+    acceptAnswer(added, answerOf(synced), added).bookmarkOrigins.size,
+  ).toBe(0);
 });
 
 test("edits one of two bookmarks with the same address", () => {
@@ -157,4 +166,33 @@ test("marks a returned bookmark and keeps later changes of the contents", () => 
   expect(returned.bookmarks).toEqual([{ ...bookmark, title: "New" }]);
   expect(returned.folderOrigins.get("f")?.isReturned).toBe(true);
   expect(returned.bookmarkOrigins.has("a")).toBe(false);
+});
+
+test("sends the revision of the library only for its exact copy", () => {
+  const screen = add(EMPTY_DATA, "a", "https://a.test");
+  const connected = connectAccount(EMPTY_DATA, ann, screen);
+  expect(describeChanges(connected).revision).toBeUndefined();
+  const copy = acceptAnswer(connected, answerOf(connected), connected);
+  expect(describeChanges(copy).revision).toBe("library");
+
+  const same = acceptAnswer(
+    copy,
+    { revision: "library", isUnchanged: true },
+    copy,
+  );
+  expect(same.bookmarks).toBe(copy.bookmarks);
+  expect(describeChanges(same).revision).toBe("library");
+  expect(() =>
+    acceptAnswer(copy, { revision: "other", isUnchanged: true }, copy),
+  ).toThrow();
+
+  const changed = add(copy, "b", "https://b.test");
+  expect(describeChanges(changed).revision).toBeUndefined();
+  const reopened = connectAccount(copy, ann, screen);
+  expect(describeChanges(reopened).revision).toBe("library");
+  const newer = add(EMPTY_DATA, "c", "https://c.test");
+  const mixed = connectAccount(copy, ann, newer);
+  expect(describeChanges(mixed).revision).toBeUndefined();
+  const other = connectAccount(copy, bob, EMPTY_DATA);
+  expect(describeChanges(other).revision).toBeUndefined();
 });

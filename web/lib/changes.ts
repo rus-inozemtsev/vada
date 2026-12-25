@@ -56,7 +56,14 @@ export interface LocalData extends Contents {
   syncedAt: number | null;
   /** Identifier of the latest change. */
   revision: string;
+  /** Revision of the library of the service that this data is a copy of. */
+  libraryRevision: string | null;
 }
+
+/** Answer of the service. It has no contents if the device has sent the revision of the same library. */
+export type SyncAnswer = { revision: string } & (
+  (Contents & { isUnchanged?: undefined }) | { isUnchanged: true }
+);
 
 /** Values of a bookmark that the user enters. */
 export type BookmarkValues = Pick<Bookmark, "url" | "title" | "folderId">;
@@ -76,6 +83,7 @@ export const EMPTY_DATA: LocalData = {
   user: null,
   syncedAt: null,
   revision: "",
+  libraryRevision: null,
 };
 
 /** Returns true if there are changes that the service has not received. */
@@ -89,6 +97,16 @@ function put<T extends { id: string }>(items: T[], item: T): T[] {
   return items.some(({ id }) => id === item.id)
     ? items.map((current) => (current.id === item.id ? item : current))
     : [...items, item];
+}
+
+/** Tells whether a list has an item with the same values. */
+function hasSame<T extends { id: string }>(items: T[], item: T): boolean {
+  const current = items.find(({ id }) => id === item.id);
+  const fields = Object.keys(item) as (keyof T)[];
+  return (
+    current !== undefined &&
+    fields.every((field) => current[field] === item[field])
+  );
 }
 
 /** Returns a copy of the set with the given values. */
@@ -307,6 +325,7 @@ export function restore(
  * - erases the data of another user
  * - keeps the data that was added without an account
  * - adds the items of the first screen that have no local changes
+ * - forgets the revision of the library if one of them differs from the local copy
  */
 export function connectAccount(
   data: LocalData,
@@ -318,11 +337,17 @@ export function connectAccount(
     !own.changed.has(id) &&
     !own.deletedFolders.has(id) &&
     !own.deletedBookmarks.has(id);
+  const folders = contents.folders.filter(isNew);
+  const bookmarks = contents.bookmarks.filter(isNew);
+  const isCopy =
+    folders.every((item) => hasSame(own.folders, item)) &&
+    bookmarks.every((item) => hasSame(own.bookmarks, item));
   return {
     ...own,
     user,
-    folders: contents.folders.filter(isNew).reduce(put, own.folders),
-    bookmarks: contents.bookmarks.filter(isNew).reduce(put, own.bookmarks),
+    folders: folders.reduce(put, own.folders),
+    bookmarks: bookmarks.reduce(put, own.bookmarks),
+    libraryRevision: isCopy ? own.libraryRevision : null,
   };
 }
 
@@ -382,6 +407,11 @@ export function recordOrigins(before: LocalData, after: LocalData): LocalData {
   };
 }
 
+/** Returns the revision of the library if the data is its exact copy. */
+function knownRevision(data: LocalData): string | undefined {
+  return hasChanges(data) ? undefined : (data.libraryRevision ?? undefined);
+}
+
 /** Lists the origins with the identifiers of their items. */
 function listOrigins<T>(origins: Map<string, Origin<T>>) {
   return [...origins].map(([id, origin]) => ({ id, ...origin }));
@@ -392,6 +422,7 @@ export function describeChanges(data: LocalData) {
   const isChanged = ({ id }: { id: string }) => data.changed.has(id);
   return {
     userId: data.user?.id,
+    revision: knownRevision(data),
     folders: data.folders.filter(isChanged),
     bookmarks: data.bookmarks.filter(isChanged),
     deletedFolders: [...data.deletedFolders],
@@ -401,13 +432,29 @@ export function describeChanges(data: LocalData) {
   };
 }
 
-/** Replaces the data with the answer of the service if nothing has changed since the request. */
+/**
+ * Applies the answer of the service.
+ *
+ * - keeps the data if it has changed since the request
+ * - keeps the contents if the library of the service is the same
+ * - otherwise replaces the data with the answer
+ */
 export function acceptAnswer(
   data: LocalData,
-  { folders, bookmarks }: Contents,
-  { revision, user }: LocalData,
+  answer: SyncAnswer,
+  sent: LocalData,
 ): LocalData {
-  return data.revision === revision
-    ? { ...EMPTY_DATA, folders, bookmarks, user, syncedAt: Date.now() }
-    : data;
+  if (data.revision !== sent.revision) {
+    return data;
+  }
+  const syncedAt = Date.now();
+  if (answer.isUnchanged) {
+    if (knownRevision(sent) !== answer.revision) {
+      throw new Error("The service has left out a library that is not known");
+    }
+    return { ...data, syncedAt };
+  }
+  const { folders, bookmarks, revision: libraryRevision } = answer;
+  const { user } = sent;
+  return { ...EMPTY_DATA, folders, bookmarks, user, syncedAt, libraryRevision };
 }
