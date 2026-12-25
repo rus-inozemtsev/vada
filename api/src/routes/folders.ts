@@ -21,6 +21,11 @@ const nameSchema = t.String({ minLength: 1, maxLength: 200, pattern: "\\S" });
 const parentSchema = t.Nullable(t.String({ format: "uuid" }));
 const paramsSchema = t.Object({ id: t.String({ format: "uuid" }) });
 
+/** Tells whether a change of an item has none of the known fields. */
+export function isEmptyChange(values: object): boolean {
+  return Object.keys(values).length === 0;
+}
+
 /** Condition that selects a folder of a user. */
 function ownFolder(userId: string, id: string) {
   return and(eq(folders.id, id), eq(folders.userId, userId));
@@ -112,18 +117,19 @@ export async function removeFolder(
 /** Routes of the folder tree. */
 export const folderRoutes = new Elysia({ prefix: "/folders" })
   .use(userPlugin)
-  .get(
-    "/",
-    ({ userId }) =>
-      db
-        .select(folderFields)
-        .from(folders)
-        .where(eq(folders.userId, userId))
-        .orderBy(asc(folders.name), asc(folders.id)),
-    { signedIn: true },
+  .get("/", { signedIn: true }, ({ userId }) =>
+    db
+      .select(folderFields)
+      .from(folders)
+      .where(eq(folders.userId, userId))
+      .orderBy(asc(folders.name), asc(folders.id)),
   )
   .post(
     "/",
+    {
+      signedIn: true,
+      body: t.Object({ name: nameSchema, parentId: parentSchema }),
+    },
     ({ userId, body, status }) =>
       changeTree(userId, async (tx) => {
         if (body.parentId && !(await hasFolder(tx, userId, body.parentId))) {
@@ -139,15 +145,19 @@ export const folderRoutes = new Elysia({ prefix: "/folders" })
           .returning(folderFields);
         return status(201, folder);
       }),
-    {
-      signedIn: true,
-      body: t.Object({ name: nameSchema, parentId: parentSchema }),
-    },
   )
   .patch(
     "/:id",
-    ({ userId, params, body, status }) =>
-      changeTree(userId, async (tx) => {
+    {
+      signedIn: true,
+      params: paramsSchema,
+      body: t.Partial(t.Object({ name: nameSchema, parentId: parentSchema })),
+    },
+    ({ userId, params, body, status }) => {
+      if (isEmptyChange(body)) {
+        return status(422, { error: "invalid_request" });
+      }
+      return changeTree(userId, async (tx) => {
         if (body.parentId) {
           if (!(await hasFolder(tx, userId, body.parentId))) {
             return status(404, { error: "folder_not_found" });
@@ -162,17 +172,12 @@ export const folderRoutes = new Elysia({ prefix: "/folders" })
           .where(ownFolder(userId, params.id))
           .returning(folderFields);
         return folder ?? status(404, { error: "folder_not_found" });
-      }),
-    {
-      signedIn: true,
-      params: paramsSchema,
-      body: t.Partial(t.Object({ name: nameSchema, parentId: parentSchema }), {
-        minProperties: 1,
-      }),
+      });
     },
   )
   .delete(
     "/:id",
+    { signedIn: true, params: paramsSchema },
     ({ userId, params, status }) =>
       changeTree(userId, async (tx) => {
         if (!(await removeFolder(tx, userId, params.id))) {
@@ -180,5 +185,4 @@ export const folderRoutes = new Elysia({ prefix: "/folders" })
         }
         return status(204);
       }),
-    { signedIn: true, params: paramsSchema },
   );

@@ -632,3 +632,48 @@ test("keeps both names of a folder that was renamed twice", async () => {
   ]);
   expect(await sync(changes)).toEqual(answer);
 });
+
+test("answers with the format of its errors to requests that it does not read", async () => {
+  const folder = JSON.stringify({ name: "Work", parentId: null });
+  for (const [type, body] of [
+    ["text/plain", folder],
+    ["application/octet-stream", folder],
+    ["application/json", "{"],
+    ["multipart/form-data; boundary=x", "abc"],
+  ] as const) {
+    const response = await app.handle(
+      new Request(`${ORIGIN}/api/folders`, {
+        method: "POST",
+        headers: {
+          "content-type": type,
+          cookie: "session=errors",
+          origin: ORIGIN,
+        },
+        body,
+      }),
+    );
+    expect(response.status).toBe(422);
+    expect(await response.json()).toEqual({ error: "invalid_request" });
+  }
+  expect(await call("errors", "GET", "/unknown")).toEqual({
+    status: 404,
+    body: { error: "not_found" },
+  });
+  expect(await call("errors", "HEAD", "/folders")).toEqual({
+    status: 200,
+    body: null,
+  });
+});
+
+test("rejects a change without known fields", async () => {
+  const { createFolder } = createDevices();
+  const folder = await createFolder("Work");
+  for (const path of [`/folders/${folder.id}`, `/bookmarks/${folder.id}`]) {
+    for (const change of [{}, { unknown: 1 }]) {
+      expect(await call("errors", "PATCH", path, change)).toEqual({
+        status: 422,
+        body: { error: "invalid_request" },
+      });
+    }
+  }
+});

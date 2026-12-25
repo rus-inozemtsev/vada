@@ -8,7 +8,7 @@ import { Elysia, t } from "elysia";
 import { db } from "../db/client";
 import { bookmarks } from "../db/schema";
 import { userPlugin } from "../user";
-import { changeTree, hasFolder } from "./folders";
+import { changeTree, hasFolder, isEmptyChange } from "./folders";
 
 /** Number of bookmarks on one page of the list. */
 const PAGE_SIZE = 100;
@@ -89,6 +89,16 @@ export const bookmarkRoutes = new Elysia({ prefix: "/bookmarks" })
   .use(userPlugin)
   .get(
     "/",
+    {
+      signedIn: true,
+      query: t.Object({
+        folder: t.Optional(
+          t.Union([t.Literal(NO_FOLDER), t.String({ format: "uuid" })]),
+        ),
+        q: t.Optional(t.String({ maxLength: 200 })),
+        offset: t.Optional(t.Integer({ minimum: 0 })),
+      }),
+    },
     async ({ userId, query }) => {
       const rows = await db
         .select(bookmarkFields)
@@ -108,19 +118,17 @@ export const bookmarkRoutes = new Elysia({ prefix: "/bookmarks" })
         hasMore: rows.length > PAGE_SIZE,
       };
     },
-    {
-      signedIn: true,
-      query: t.Object({
-        folder: t.Optional(
-          t.Union([t.Literal(NO_FOLDER), t.String({ format: "uuid" })]),
-        ),
-        q: t.Optional(t.String({ maxLength: 200 })),
-        offset: t.Optional(t.Integer({ minimum: 0 })),
-      }),
-    },
   )
   .post(
     "/",
+    {
+      signedIn: true,
+      body: t.Object({
+        url: urlSchema,
+        title: t.Optional(titleSchema),
+        folderId: t.Optional(folderSchema),
+      }),
+    },
     ({ userId, body, status }) => {
       const url = normalizeUrl(body.url);
       if (!url) {
@@ -146,18 +154,24 @@ export const bookmarkRoutes = new Elysia({ prefix: "/bookmarks" })
         return status(201, created);
       });
     },
-    {
-      signedIn: true,
-      body: t.Object({
-        url: urlSchema,
-        title: t.Optional(titleSchema),
-        folderId: t.Optional(folderSchema),
-      }),
-    },
   )
   .patch(
     "/:id",
+    {
+      signedIn: true,
+      params: paramsSchema,
+      body: t.Partial(
+        t.Object({
+          url: urlSchema,
+          title: titleSchema,
+          folderId: folderSchema,
+        }),
+      ),
+    },
     ({ userId, params, body, status }) => {
+      if (isEmptyChange(body)) {
+        return status(422, { error: "invalid_request" });
+      }
       const url = body.url === undefined ? undefined : normalizeUrl(body.url);
       if (url === null) {
         return status(422, { error: "invalid_url" });
@@ -192,21 +206,10 @@ export const bookmarkRoutes = new Elysia({ prefix: "/bookmarks" })
         return bookmark ?? status(404, { error: "bookmark_not_found" });
       });
     },
-    {
-      signedIn: true,
-      params: paramsSchema,
-      body: t.Partial(
-        t.Object({
-          url: urlSchema,
-          title: titleSchema,
-          folderId: folderSchema,
-        }),
-        { minProperties: 1 },
-      ),
-    },
   )
   .delete(
     "/:id",
+    { signedIn: true, params: paramsSchema },
     async ({ userId, params, status }) => {
       const rows = await db
         .delete(bookmarks)
@@ -216,5 +219,4 @@ export const bookmarkRoutes = new Elysia({ prefix: "/bookmarks" })
         ? status(204)
         : status(404, { error: "bookmark_not_found" });
     },
-    { signedIn: true, params: paramsSchema },
   );

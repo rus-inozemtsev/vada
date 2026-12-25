@@ -3,7 +3,8 @@
  * @see https://orm.drizzle.team/docs/select
  */
 import { asc, desc, eq } from "drizzle-orm";
-import { Elysia, t, type TSchema } from "elysia";
+import { Elysia, t } from "elysia";
+import type { TSchema } from "typebox";
 import type { Transaction } from "../db/client";
 import { bookmarks, folders } from "../db/schema";
 import { saveBookmarks } from "../sync/bookmarks";
@@ -80,6 +81,21 @@ async function loadLibrary(tx: Transaction, userId: string) {
 /** Route that exchanges changes with a device that keeps its own copy of the bookmarks. */
 export const syncRoutes = new Elysia().use(userPlugin).post(
   "/sync",
+  {
+    signedIn: true,
+    body: t.Object({
+      /** Account to which the data of the device belongs. */
+      userId: t.Optional(t.String()),
+      folders: t.Array(folderSchema, { maxItems: MAX_ITEMS }),
+      bookmarks: t.Array(bookmarkSchema, { maxItems: MAX_ITEMS }),
+      deletedFolders: t.Array(idSchema, { maxItems: MAX_ITEMS }),
+      deletedBookmarks: t.Array(idSchema, { maxItems: MAX_ITEMS }),
+      /** Previous versions of the changed and deleted folders. */
+      folderOrigins: originsSchema(folderSchema),
+      /** Previous versions of the changed and deleted bookmarks. */
+      bookmarkOrigins: originsSchema(bookmarkSchema),
+    }),
+  },
   ({ userId, body, status }) => {
     if (body.userId !== undefined && body.userId !== userId) {
       return status(409, { error: "other_account" });
@@ -100,20 +116,5 @@ export const syncRoutes = new Elysia().use(userPlugin).post(
       await deleteFolders(tx, userId, folderChanges, resolve);
       return loadLibrary(tx, userId);
     });
-  },
-  {
-    signedIn: true,
-    body: t.Object({
-      /** Account to which the data of the device belongs. */
-      userId: t.Optional(t.String()),
-      folders: t.Array(folderSchema, { maxItems: MAX_ITEMS }),
-      bookmarks: t.Array(bookmarkSchema, { maxItems: MAX_ITEMS }),
-      deletedFolders: t.Array(idSchema, { maxItems: MAX_ITEMS }),
-      deletedBookmarks: t.Array(idSchema, { maxItems: MAX_ITEMS }),
-      /** Previous versions of the changed and deleted folders. */
-      folderOrigins: originsSchema(folderSchema),
-      /** Previous versions of the changed and deleted bookmarks. */
-      bookmarkOrigins: originsSchema(bookmarkSchema),
-    }),
   },
 );
