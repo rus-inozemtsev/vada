@@ -5,7 +5,6 @@
 import {
   acceptAnswer,
   describeChanges,
-  hasChanges,
   type LocalData,
   recordOrigins,
   type SyncAnswer,
@@ -73,10 +72,13 @@ async function exchange(): Promise<void> {
       return;
     }
     const answer: SyncAnswer = await response.json();
-    data = await changeLibrary((current) =>
-      acceptAnswer(current, answer, sent),
-    );
-    if (!hasChanges(data)) {
+    let isAccepted = false;
+    data = await changeLibrary((current) => {
+      const next = acceptAnswer(current, answer, sent);
+      isAccepted = next !== current;
+      return next;
+    });
+    if (isAccepted) {
       syncStatus.set("synced");
       return;
     }
