@@ -251,7 +251,7 @@ function markReturned<T extends { id: string }>(
  * Returns a deleted item and moves its contents back.
  *
  * - keeps the deleted item if the service has returned it
- * - moves only the contents that still exist and keeps their other changes
+ * - moves only the contents that are still where the deletion has put them
  */
 export function restore(
   data: LocalData,
@@ -269,15 +269,22 @@ export function restore(
       .map((item) => item.id)
       .filter((item) => item !== id),
   );
+  const isRaised = (item: string, place: string | null) =>
+    inside.has(item) && place === folder?.parentId;
   const folders = data.folders.map((item) =>
-    inside.has(item.id) ? { ...item, parentId: id } : item,
+    isRaised(item.id, item.parentId) ? { ...item, parentId: id } : item,
   );
   const bookmarks = data.bookmarks.map((item) =>
-    inside.has(item.id) ? { ...item, folderId: id } : item,
+    isRaised(item.id, item.folderId) ? { ...item, folderId: id } : item,
   );
-  const moved = [...data.folders, ...data.bookmarks]
-    .map((item) => item.id)
-    .filter((item) => inside.has(item));
+  const known = new Set<Folder | Bookmark>([
+    ...data.folders,
+    ...data.bookmarks,
+  ]);
+  const moved = [
+    ...folders.filter((item) => !known.has(item)),
+    ...bookmarks.filter((item) => !known.has(item)),
+  ].map((item) => item.id);
   const returned = [lostFolder, lostBookmark].flatMap((item) => item ?? []);
   return {
     ...data,

@@ -33,12 +33,17 @@ interface Merged<T> {
 /** Largest number of versions that a saved item remembers. */
 const MAX_VERSIONS = 50;
 
-/** Adds a version to the ones that a saved item has received. */
+/** Adds the current and the replaced versions of a device to the ones that a saved item has received. */
 export function addVersion(
   versions: string[],
   origin: Origin<unknown> | undefined,
 ): string[] {
-  return origin ? [...versions, origin.version].slice(-MAX_VERSIONS) : versions;
+  if (!origin) {
+    return versions;
+  }
+  const replaced = origin.sent.map((version) => version.id);
+  const all = new Set([...versions, ...replaced, origin.version]);
+  return [...all].slice(-MAX_VERSIONS);
 }
 
 /** Finds the saved items by the identifiers of the versions that they have received. */

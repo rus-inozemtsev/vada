@@ -498,6 +498,34 @@ test("adds a new bookmark with an address that another one no longer has", async
   expect(answer.bookmarks).toContainEqual(added);
 });
 
+test("keeps a new folder apart from a renamed one with the same old name", async () => {
+  const { sync, createFolder } = createDevices();
+  const folder = await createFolder("Work");
+  const added = { id: crypto.randomUUID(), parentId: null, name: "Work" };
+  const renamed = { ...folder, name: "Archive" };
+  const answer = await sync({
+    folders: [renamed, added],
+    folderOrigins: [originOf(folder), { ...originOf(added), base: null }],
+  });
+  expect(answer.folders).toHaveLength(2);
+  expect(answer.folders).toContainEqual(renamed);
+  expect(answer.folders).toContainEqual(added);
+});
+
+test("leaves out a request that arrives after a later one", async () => {
+  const { sync, createBookmark } = createDevices();
+  const base = await createBookmark();
+  const origin = originOf(base);
+  const first = { ...base, title: "First" };
+  const second = { ...base, title: "Second" };
+  await sync({
+    bookmarks: [second],
+    bookmarkOrigins: [replaceVersion(origin, first)],
+  });
+  const answer = await sync({ bookmarks: [first], bookmarkOrigins: [origin] });
+  expect(answer.bookmarks).toEqual([second]);
+});
+
 test("adds a deleted bookmark that the user returns", async () => {
   const { sync, createBookmark } = createDevices();
   const base = await createBookmark();

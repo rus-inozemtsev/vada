@@ -48,7 +48,7 @@ function loadFolders(tx: Transaction, userId: string) {
  * - leaves out the versions that were received before
  * - leaves out a folder that was deleted elsewhere and was only moved out of a deleted folder here
  * - adds the new folders, each one after its parent
- * - uses an existing folder with the same name and parent in place of a new one
+ * - uses an unchanged folder with the same name and parent in place of a new one
  * - renames the known folders, and adds a separate folder if one was renamed elsewhere too
  * - moves the known folders, except for a move that makes a cycle
  * - returns a function that finds the saved folder for an identifier of the device
@@ -62,7 +62,6 @@ export async function saveFolders(
   const rows = await loadFolders(tx, userId);
   const saved = new Map(rows.map((folder) => [folder.id, folder]));
   const received = indexVersions(rows);
-  const reusable = rows.filter(({ id }) => !deletedIds.has(id));
   const savedIds = new Map<string, string | null>();
   const added = new Map<string, FolderChange>();
   const known: {
@@ -98,6 +97,11 @@ export async function saveFolders(
     }
   }
   const foreign = await findForeignIds(tx, folders, userId, [...added.keys()]);
+
+  const changedIds = new Set(known.map(({ id }) => id));
+  const reusable = rows.filter(
+    ({ id }) => !deletedIds.has(id) && !changedIds.has(id),
+  );
 
   /** Returns the saved folder for an identifier of the device. */
   const resolve = (id: string | null): string | null =>
