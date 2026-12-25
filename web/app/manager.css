@@ -4,8 +4,17 @@
  * @see https://tailwindcss.com/docs/adding-custom-styles#adding-custom-variants
  */
 @custom-variant apple (&:where([data-platform="apple"] *));
-@custom-variant desktop (&:where([data-desktop] *));
 @custom-variant app-dark (&:where([data-theme="app-dark"] *));
+@custom-variant compact (&:where([data-sidebar="compact"] *));
+
+/** Narrow screen of the website. The Mac app keeps the side panel in a window of any width. */
+@custom-variant phone {
+  @media (width < 48rem) {
+    &:where(:root:not([data-desktop]) *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-panel: var(--panel);

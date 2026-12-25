@@ -48,7 +48,7 @@ export function AccountMenu({ locale, isSignedIn }: AccountMenuProps) {
         <span className="mr-auto">{manager.shortcuts}</span>
         <Keys className={HINT}>?</Keys>
       </ActionButton>
-      <a href={DOWNLOAD_URL} className="ui-menu-item md:hidden">
+      <a href={DOWNLOAD_URL} className="ui-menu-item not-phone:hidden">
         {download}
       </a>
       <InstallButton label={device.install} />

@@ -34,11 +34,11 @@ export function SectionHeading({
     folder?.name ?? (section === "none" ? texts.noFolder : texts.all);
   return (
     <>
-      <h1 className="min-w-0 truncate text-xl md:text-sm md:font-medium md:tracking-normal">
+      <h1 className="min-w-0 truncate text-sm font-medium tracking-normal phone:text-xl phone:font-semibold phone:tracking-tight">
         {isSearch ? texts.found : name}
       </h1>
       {folder && !isSearch && (
-        <div className="flex max-md:ml-auto">
+        <div className="flex phone:ml-auto">
           <IconButton
             icon="edit"
             label={texts.edit}

@@ -21,6 +21,7 @@ export function shortcutRows(
   const { keys } = texts;
   return [
     [["⌘K", "/"], keys.search],
+    [["⌘B"], keys.sidebar],
     [add, texts.addBookmark],
     [["F"], texts.newFolder],
     [["Enter"], keys.open],

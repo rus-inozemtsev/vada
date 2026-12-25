@@ -7,7 +7,7 @@ export const NOTICE =
   "ui-notice fixed bottom-[calc(var(--bottom-bar,0px)+1rem)] left-1/2 z-40 -translate-x-1/2";
 
 /** Styles of the name of a key next to an action. It is hidden on touch screens and in narrow windows. */
-export const HINT = "ui-key max-md:hidden pointer-coarse:hidden";
+export const HINT = "ui-key phone:hidden pointer-coarse:hidden";
 
 /** Larger touch area of a small link on touch screens. */
 export const TOUCH_AREA =
@@ -15,4 +15,4 @@ export const TOUCH_AREA =
 
 /** Styles of the menu of the account. It opens above the side panel, or under the header of a narrow screen. */
 export const MENU =
-  "ui-menu fixed inset-auto max-h-[calc(100dvh-env(safe-area-inset-top)-6.25rem)] w-60 overflow-y-auto overscroll-contain max-md:top-[calc(env(safe-area-inset-top)+3.25rem)] max-md:right-[calc(env(safe-area-inset-right)+1rem)] md:bottom-21 md:left-[calc(env(safe-area-inset-left)+0.5rem)]";
+  "ui-menu fixed inset-auto max-h-[calc(100dvh-env(safe-area-inset-top)-6.25rem)] w-60 overflow-y-auto overscroll-contain bottom-21 left-[calc(env(safe-area-inset-left)+0.5rem)] phone:top-[calc(env(safe-area-inset-top)+3.25rem)] phone:right-[calc(env(safe-area-inset-right)+1rem)] phone:bottom-auto phone:left-auto";

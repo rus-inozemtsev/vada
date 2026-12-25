@@ -5,6 +5,7 @@ import { focusedBookmark, focusedSection, focusSections } from "@/lib/focus";
 import { library } from "@/lib/library";
 import { removeBookmark, removeFolder, undoRemoval } from "@/lib/removal";
 import { SECTIONS_PANEL } from "@/lib/element-ids";
+import { openSidebar } from "@/lib/sidebar";
 import { openForm, searchText } from "@/lib/state";
 import type { Bookmark, Folder } from "@/lib/types";
 import { type Commands, useShortcuts } from "@/lib/use-shortcuts";
@@ -51,8 +52,13 @@ export function Keyboard({ onEscape, ...commands }: KeyboardProps) {
         (folder) => void runChange(() => removeFolder(folder)),
       ),
     onUndo: () => void runChange(undoRemoval),
+    onSearch: () => runAction("search"),
+    onToggleSidebar: () => runAction("toggleSidebar"),
     onShowSections: () => {
-      document.getElementById(SECTIONS_PANEL)?.showPopover();
+      openSidebar();
+      if (!focusSections()) {
+        document.getElementById(SECTIONS_PANEL)?.showPopover();
+      }
       focusSections();
     },
     onEscape: () => {

@@ -1,6 +1,9 @@
 /** Identifier of the panel with the sections on a narrow screen. */
 export const SECTIONS_PANEL = "sections";
 
+/** Identifier of the button that makes the side panel narrow or wide. */
+export const SIDEBAR_BUTTON = "sidebar-button";
+
 /** Identifier of the menu of the account. */
 export const ACCOUNT_MENU = "account-menu";
 

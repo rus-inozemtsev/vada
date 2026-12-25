@@ -2,8 +2,6 @@
  * @see https://v2.tauri.app/learn/window-customization/#manual-implementation-of-data-tauri-drag-region
  */
 import type { ReactNode } from "react";
-import { AddButton } from "@/components/AddButton";
-import { Icon } from "@/components/Icon";
 import { SectionHeading } from "@/components/SectionHeading";
 import type { ManagerMessages } from "@/lib/manager-messages";
 import type { Contents, Section } from "@/lib/types";
@@ -14,26 +12,22 @@ interface ToolbarProps {
   initialSection: Section;
   texts: Pick<
     ManagerMessages,
-    "add" | "all" | "edit" | "found" | "noFolder" | "remove"
+    "all" | "edit" | "found" | "noFolder" | "remove"
   >;
-  /** Links before the main button. */
+  /** Links at the end of the row. */
   children?: ReactNode;
 }
 
-/** Row above the bookmarks with the name of the open section and the main button. It moves the window of the Mac app. */
+/** Row above the bookmarks with the name of the open section. It moves the window of the Mac app. */
 export function Toolbar({ texts, children, ...data }: ToolbarProps) {
   return (
     <div
       data-tauri-drag-region="deep"
-      className="flex h-11 shrink-0 items-center gap-3 border-line px-4 md:h-bar md:border-b"
+      className="flex h-bar shrink-0 items-center gap-3 border-b border-line px-4 phone:h-11 phone:border-b-0"
     >
       <SectionHeading {...data} texts={texts} />
-      <div className="ml-auto flex shrink-0 items-center gap-4 max-md:hidden">
+      <div className="ml-auto flex shrink-0 items-center phone:hidden">
         {children}
-        <AddButton {...data}>
-          <Icon name="add" />
-          {texts.add}
-        </AddButton>
       </div>
     </div>
   );

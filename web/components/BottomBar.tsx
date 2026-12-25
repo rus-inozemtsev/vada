@@ -23,7 +23,7 @@ export function BottomBar({ initial, initialSection, texts }: BottomBarProps) {
   return (
     <div
       data-bottom-bar
-      className="fixed inset-x-0 bottom-0 z-20 flex h-(--bottom-bar) items-center gap-1 border-t border-line bg-background pr-[max(1rem,env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] pl-[max(0.5rem,env(safe-area-inset-left))] md:hidden pointer-coarse:group-has-[input:focus]:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 hidden h-(--bottom-bar) items-center gap-1 border-t border-line bg-background pr-[max(1rem,env(safe-area-inset-right))] pb-[env(safe-area-inset-bottom)] pl-[max(0.5rem,env(safe-area-inset-left))] phone:flex pointer-coarse:group-has-[input:focus]:hidden"
     >
       <ActionButton action="openAll" className={ITEM}>
         <Icon name="bookmark" />

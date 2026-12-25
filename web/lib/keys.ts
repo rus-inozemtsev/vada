@@ -8,6 +8,11 @@ const KEY_NAMES: [string, string][] = [
   ["↩", "Enter"],
 ];
 
+/** Returns true on the devices of Apple, whose keyboards have their own signs of the keys. */
+export function isApple(): boolean {
+  return document.documentElement.dataset.platform === "apple";
+}
+
 /** Returns true if the main modifier of the platform is pressed without the others. */
 export function isCommand(event: {
   altKey: boolean;
@@ -15,8 +20,7 @@ export function isCommand(event: {
   metaKey: boolean;
 }): boolean {
   const { altKey, ctrlKey, metaKey } = event;
-  const isApple = document.documentElement.dataset.platform === "apple";
-  return !altKey && (isApple ? metaKey && !ctrlKey : ctrlKey && !metaKey);
+  return !altKey && (isApple() ? metaKey && !ctrlKey : ctrlKey && !metaKey);
 }
 
 /** Writes a shortcut with the names of the keys on keyboards without the signs of macOS. */

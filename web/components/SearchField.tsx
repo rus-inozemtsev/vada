@@ -7,7 +7,7 @@ import { useStore } from "@/lib/store";
 
 /** Styles of the field in the side panel. */
 const QUIET =
-  "h-8 px-2 hover:bg-hover has-focus:bg-selected has-focus:text-foreground";
+  "h-control px-2 hover:bg-hover has-focus:bg-selected has-focus:text-foreground";
 
 /** Styles of the field in the header of a narrow screen. */
 const BORDERED = "h-control border border-field bg-surface px-3";

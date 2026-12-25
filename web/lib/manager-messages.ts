@@ -24,6 +24,8 @@ export interface ManagerMessages {
   folder: string;
   folders: string;
   invalidUrl: string;
+  /** Action that makes the side panel narrow. */
+  compactPanel: string;
   /** Descriptions of the keys. */
   keys: {
     close: string;
@@ -31,6 +33,7 @@ export interface ManagerMessages {
     move: string;
     open: string;
     search: string;
+    sidebar: string;
     switchList: string;
   };
   loading: string;
@@ -52,6 +55,8 @@ export interface ManagerMessages {
   theme: Record<Theme | "title", string>;
   topLevel: string;
   undo: string;
+  /** Action that makes the side panel wide. */
+  widePanel: string;
 }
 
 /** Texts of the bookmark manager in each language. */
@@ -83,6 +88,7 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
       move: "Рухацца па спісе",
       open: "Адкрыць",
       search: "Пошук",
+      sidebar: "Вузкая або шырокая панэль",
       switchList: "Перайсці да папак або закладак",
     },
     loading: "Загрузка…",
@@ -107,6 +113,8 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     },
     topLevel: "На верхнім узроўні",
     undo: "Вярнуць",
+    widePanel: "Пашырыць панэль",
+    compactPanel: "Звузіць панэль",
   },
   ru: {
     about: "О Vada",
@@ -135,6 +143,7 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
       move: "Двигаться по списку",
       open: "Открыть",
       search: "Поиск",
+      sidebar: "Узкая или широкая панель",
       switchList: "Перейти к папкам или закладкам",
     },
     loading: "Загрузка…",
@@ -159,6 +168,8 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     },
     topLevel: "На верхнем уровне",
     undo: "Вернуть",
+    widePanel: "Расширить панель",
+    compactPanel: "Сузить панель",
   },
   en: {
     about: "About Vada",
@@ -187,6 +198,7 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
       move: "Move through the list",
       open: "Open",
       search: "Search",
+      sidebar: "Narrow or wide panel",
       switchList: "Go to the folders or the bookmarks",
     },
     loading: "Loading…",
@@ -211,5 +223,7 @@ export const managerMessages: Record<Locale, ManagerMessages> = {
     },
     topLevel: "At the top level",
     undo: "Undo",
+    widePanel: "Make the panel wide",
+    compactPanel: "Make the panel narrow",
   },
 };

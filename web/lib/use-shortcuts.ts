@@ -5,7 +5,6 @@
 import { useEffect, useEffectEvent } from "react";
 import {
   focusBookmarks,
-  focusSearch,
   focusSections,
   isMenuOpen,
   moveFocus,
@@ -27,6 +26,9 @@ interface ShortcutActions {
   /** Returns the item that was just deleted. */
   onUndo: () => void;
   onShowHelp: () => void;
+  onSearch: () => void;
+  /** Makes the side panel narrow or wide. */
+  onToggleSidebar: () => void;
   /** Opens the hidden list of the sections and moves the focus there. */
   onShowSections: () => void;
   /** Clears the search. */
@@ -73,7 +75,8 @@ export function useShortcuts(actions: ShortcutActions): void {
     if (isCommand(event) && !shiftKey) {
       keys = {
         ...actions.commands,
-        KeyK: focusSearch,
+        KeyB: actions.onToggleSidebar,
+        KeyK: actions.onSearch,
         Slash: actions.onShowHelp,
         ...(!isTyping && { ...listKeys, KeyZ: actions.onUndo }),
       };
@@ -86,7 +89,7 @@ export function useShortcuts(actions: ShortcutActions): void {
         ? { ArrowDown: focusBookmarks, Escape: actions.onEscape }
         : {
             ...listKeys,
-            Slash: shiftKey ? actions.onShowHelp : focusSearch,
+            Slash: shiftKey ? actions.onShowHelp : actions.onSearch,
             KeyN: actions.onAddBookmark,
             KeyF: actions.onAddFolder,
             ArrowDown: () => moveFocus(1),

@@ -40,7 +40,7 @@ export function AccountButton({
         popoverTarget={ACCOUNT_MENU}
         aria-label={name ?? label}
         title={name ?? label}
-        className="grid size-control shrink-0 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-foreground/30 md:hidden pointer-coarse:-mr-1.5 pointer-coarse:size-touch"
+        className="grid size-control shrink-0 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-foreground/30 pointer-coarse:-mr-1.5 pointer-coarse:size-touch"
       >
         {circle}
       </button>
@@ -51,11 +51,13 @@ export function AccountButton({
       type="button"
       tabIndex={0}
       popoverTarget={ACCOUNT_MENU}
-      className="flex h-11 w-full shrink-0 items-center gap-2.5 rounded-control px-2 text-left outline-none hover:bg-hover focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset"
+      aria-label={name ?? label}
+      title={name ?? label}
+      className="flex h-11 w-full shrink-0 items-center gap-2.5 rounded-control px-2 text-left outline-none hover:bg-hover compact:justify-center compact:px-0 focus-visible:ring-3 focus-visible:ring-foreground/30 focus-visible:ring-inset"
     >
       {circle}
-      <span className="min-w-0 truncate">{name ?? label}</span>
-      <Icon name="switch" className="ml-auto text-faint" />
+      <span className="min-w-0 truncate compact:hidden">{name ?? label}</span>
+      <Icon name="switch" className="ml-auto text-faint compact:hidden" />
     </button>
   );
 }

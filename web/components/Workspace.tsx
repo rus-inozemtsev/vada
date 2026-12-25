@@ -3,6 +3,7 @@
  */
 import { AccountMenu } from "@/components/AccountMenu";
 import { ActionButton } from "@/components/ActionButton";
+import { AppearanceWatch } from "@/components/AppearanceWatch";
 import { BookmarkList } from "@/components/BookmarkList";
 import { BottomBar } from "@/components/BottomBar";
 import { Brand } from "@/components/Brand";
@@ -20,9 +21,9 @@ import { SessionButton } from "@/components/SessionButton";
 import { SessionStart } from "@/components/SessionStart";
 import { SettingsDialog } from "@/components/SettingsDialog";
 import { Shell } from "@/components/Shell";
+import { SidebarHeader } from "@/components/SidebarHeader";
 import { ShortcutsDialog } from "@/components/ShortcutsDialog";
 import { SyncState } from "@/components/SyncState";
-import { ThemeWatch } from "@/components/ThemeWatch";
 import { Toolbar } from "@/components/Toolbar";
 import { UndoNotice } from "@/components/UndoNotice";
 import { UpdateNotice } from "@/components/UpdateNotice";
@@ -89,9 +90,16 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
     <>
       <Shell
         heading={
-          <div className="flex h-bar shrink-0 items-center px-2">
-            <Brand locale={locale} href={APP_PATH} />
-          </div>
+          <SidebarHeader
+            texts={{
+              addBookmark: texts.addBookmark,
+              bookmarks: texts.bookmarks,
+              compactPanel: texts.compactPanel,
+              keys: texts.keys,
+              widePanel: texts.widePanel,
+            }}
+            addKeys="N"
+          />
         }
         sectionsLabel={texts.folders}
         sections={sections}
@@ -99,7 +107,7 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
         search={<SearchField label={texts.keys.search} />}
         status={<SyncState isSignedIn={isSignedIn} texts={device.state} />}
         header={
-          <header className="sticky top-0 z-10 border-b border-line bg-background px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2.5 md:hidden">
+          <header className="sticky top-0 z-10 border-b border-line bg-background px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] pb-2.5 not-phone:hidden">
             <div className="mb-2 flex items-center justify-between">
               <Brand locale={locale} href={APP_PATH} />
               {accountButton(true)}
@@ -248,7 +256,7 @@ export function Workspace({ locale, session, section }: WorkspaceProps) {
       </UndoNotice>
       <Keyboard />
       <SessionStart session={session} />
-      <ThemeWatch />
+      <AppearanceWatch />
     </>
   );
 }

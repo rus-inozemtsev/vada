@@ -12,7 +12,7 @@ interface EmptyStateProps {
 /** Message in place of an empty list. */
 export function EmptyState({ picture, text, children }: EmptyStateProps) {
   return (
-    <div className="m-auto flex max-w-sm flex-col items-center gap-2 px-4 py-12 max-md:mt-0 max-md:py-6 text-center">
+    <div className="m-auto flex max-w-sm flex-col items-center gap-2 px-4 py-12 phone:mt-0 phone:py-6 text-center">
       <div className="mb-3 text-muted">{picture}</div>
       <p className="text-pretty text-base">{text}</p>
       {children && (
