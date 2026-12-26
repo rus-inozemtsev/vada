@@ -21,14 +21,19 @@ function required(name: string): string {
  * Reads a required environment variable that holds a list separated by commas.
  *
  * - reads the value
- * - splits it by commas and removes the spaces around the items
- * - returns the items that are not empty
+ * - splits it by commas and removes the spaces and the empty items
+ * - throws an error if no items are left
+ * - returns the items
  */
 function requiredList(name: string): string[] {
-  return required(name)
+  const items = required(name)
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
+  if (items.length === 0) {
+    throw new Error(`Environment variable ${name} has no values`);
+  }
+  return items;
 }
 
 /** Settings of the service. All of them come from the environment. */
