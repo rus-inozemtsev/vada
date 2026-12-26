@@ -26,7 +26,7 @@ export const en: LegalTexts = {
       {
         heading: "Your account",
         paragraphs: [
-          "One Plotno account works for all our services. It is kept by [auth.plotno.by](https://auth.plotno.by).",
+          "One Plotno account works for all our services. It is kept by [account.plotno.by](https://account.plotno.by).",
         ],
         items: [
           "We store your name, your email and a hash of your password. We do not store the password itself.",

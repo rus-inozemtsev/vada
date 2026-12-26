@@ -26,7 +26,7 @@ export const be: LegalTexts = {
       {
         heading: "Ваш акаўнт",
         paragraphs: [
-          "Адзін акаўнт Plotno працуе ва ўсіх нашых сэрвісах. Ён захоўваецца на [auth.plotno.by](https://auth.plotno.by).",
+          "Адзін акаўнт Plotno працуе ва ўсіх нашых сэрвісах. Ён захоўваецца на [account.plotno.by](https://account.plotno.by).",
         ],
         items: [
           "Мы захоўваем ваша імя, пошту і хэш пароля. Сам пароль мы не захоўваем.",
