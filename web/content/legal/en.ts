@@ -5,7 +5,7 @@ export const en: LegalTexts = {
   privacy: {
     title: "Privacy Policy",
     description: "What data Vada receives and what happens to it.",
-    date: "Effective from 24 December 2026.",
+    date: "Effective from 27 December 2026.",
     intro:
       "Vada has no ads and no analytics. Without an account, your bookmarks stay on your device. If you sign in, we store your bookmarks and what we need to let you sign in.",
     sections: [
@@ -50,7 +50,7 @@ export const en: LegalTexts = {
           "We set cookies only for signing in and for the language. The sign-in cookies work on all plotno.by sites, so you sign in once. When you sign out, they are deleted. One more cookie remembers the language for a year. All plotno.by sites share it. If you are signed in, the language is also kept in your account.",
           "In a browser, Vada keeps your bookmarks and folders on your device, and your name and email if you are signed in, so that it works offline. When you sign out, all of this is deleted. Without an account, you can delete the data in the settings of Vada.",
           "The local storage of your browser keeps a mark that you have closed the message about cookies.",
-          "The site works through Cloudflare. It receives your IP address and browser details to deliver the pages and protect them from attacks, and may set its own technical cookies for that. See its [privacy policy](https://www.cloudflare.com/privacypolicy/).",
+          "The website is served through our server in Russia. It passes encrypted requests to the main server and sees your IP address, but not the contents of the requests.",
         ],
       },
       {
