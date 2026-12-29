@@ -89,20 +89,20 @@ export function Dialog({
         </div>
         <div className="ui-dialog-buttons">
           <button
-            type="submit"
-            tabIndex={0}
-            disabled={isPending}
-            className={`ui-button ${isDangerous ? "ui-button-danger" : "ui-button-primary"}`}
-          >
-            {submitLabel ?? texts.save}
-          </button>
-          <button
             type="button"
             tabIndex={0}
             onClick={() => ref.current?.close()}
             className="ui-button ui-button-quiet"
           >
             {texts.cancel}
+          </button>
+          <button
+            type="submit"
+            tabIndex={0}
+            disabled={isPending}
+            className={`ui-button ${isDangerous ? "ui-button-danger" : "ui-button-primary"}`}
+          >
+            {submitLabel ?? texts.save}
           </button>
         </div>
       </form>

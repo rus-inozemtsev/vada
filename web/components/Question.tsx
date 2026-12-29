@@ -21,15 +21,15 @@ export function Question({ id, title, text, action, cancel }: QuestionProps) {
         <h2 className="ui-dialog-title">{title}</h2>
         <p>{text}</p>
         <div className="ui-dialog-buttons">
+          <button type="submit" className="ui-button ui-button-quiet">
+            {cancel}
+          </button>
           <button
             type="submit"
             value={CONFIRMED}
             className="ui-button ui-button-danger"
           >
             {action}
-          </button>
-          <button type="submit" className="ui-button ui-button-quiet">
-            {cancel}
           </button>
         </div>
       </form>
