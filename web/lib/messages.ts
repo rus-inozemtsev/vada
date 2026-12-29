@@ -80,7 +80,7 @@ export const messages: Record<Locale, Messages> = {
     },
     cookies: {
       title: "Паведамленне пра cookie",
-      text: "Мы ставім cookie толькі для ўваходу і мовы. Рэкламы і аналітыкі ў нас няма.",
+      text: "Мы ставім cookie толькі для ўваходу і мовы. Для рэкламы і аналітыкі мы іх не ставім.",
       more: "Падрабязней",
       close: "Зразумела",
     },
@@ -189,7 +189,7 @@ export const messages: Record<Locale, Messages> = {
     },
     cookies: {
       title: "Сообщение о cookie",
-      text: "Мы ставим cookie только для входа и языка. Рекламы и аналитики у нас нет.",
+      text: "Мы ставим cookie только для входа и языка. Для рекламы и аналитики мы их не ставим.",
       more: "Подробнее",
       close: "Понятно",
     },
@@ -298,7 +298,7 @@ export const messages: Record<Locale, Messages> = {
     },
     cookies: {
       title: "Cookie notice",
-      text: "We set cookies only for signing in and for the language. We have no ads and no analytics.",
+      text: "We set cookies only for signing in and for the language. We set none for ads or analytics.",
       more: "Learn more",
       close: "Got it",
     },
